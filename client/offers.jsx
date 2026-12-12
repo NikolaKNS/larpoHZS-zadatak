@@ -16,6 +16,7 @@ import {
   PublishFields,
 } from './ui';
 import { DailyCard } from './daily';
+import { Deck } from './deck';
 
 const statuses = {
   submitted: 'Na pregledu',
@@ -142,7 +143,7 @@ function MoreOffers({ onMore }) {
 }
 
 export function Feed({ savedOnly }) {
-  const { offers, saved, me } = useApp();
+  const { offers, saved, me, companies, applications, run } = useApp();
   const prior = history.state?.feed;
   const restored = prior?.user === me.key ? prior : null;
   const [limit, setLimit] = useState(restored?.limit ?? batchSize);
@@ -255,7 +256,7 @@ export function Feed({ savedOnly }) {
             )
           )}
         </Panel>
-      ) : (
+      ) : savedOnly ? (
         <div id="offers">
           {matches.slice(0, limit).map((o) => (
             <Card key={o.id} offer={o} notify={notify} />
@@ -281,6 +282,15 @@ export function Feed({ savedOnly }) {
             </div>
           )}
         </div>
+      ) : (
+        <Deck
+          offers={matches}
+          saved={saved}
+          companies={companies}
+          applications={applications}
+          run={run}
+          notify={notify}
+        />
       )}
       {message && (
         <div id="toast" role="status">
