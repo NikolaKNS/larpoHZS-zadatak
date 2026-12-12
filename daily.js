@@ -285,13 +285,14 @@ function swapQuestions(a, b) {
 swapQuestions('q14', 'q15');
 swapQuestions('q13', 'q18');
 
+const belgradeDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Belgrade',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 function belgradeToday(now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Belgrade',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now);
+  return belgradeDate.format(now);
 }
 
 function shiftDate(iso, days) {

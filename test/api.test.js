@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { once } = require('node:events');
+const { WebSocket } = require('ws');
 const { createServer } = require('../server');
 async function demo(t, initial) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'korak-'));
@@ -10,7 +12,7 @@ async function demo(t, initial) {
   if (initial) fs.writeFileSync(file, JSON.stringify(initial));
   let server, url;
   async function start() {
-    server = createServer(file);
+    server = createServer(path.join(dir, 'data.sqlite3'), { legacyFile: file });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     url = 'http://127.0.0.1:' + server.address().port;
   }
@@ -23,9 +25,30 @@ async function demo(t, initial) {
     close();
     fs.rmSync(dir, { recursive: true, force: true });
   });
+  const sessions = new Map();
+  async function auth(body, token, status = 200) {
+    const response = await fetch(url + '/api/auth', {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token && { Authorization: 'Bearer ' + token }),
+      },
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    assert.equal(response.status, status, data.error);
+    return data;
+  }
+  async function session(key) {
+    if (!sessions.has(key)) sessions.set(key, (await auth({ action: 'demo', key })).token);
+    return sessions.get(key);
+  }
   async function api(key, action, fields = {}, status = 200) {
     const response = await fetch(url + '/api', {
-      headers: { cookie: 'role=' + key, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: 'Bearer ' + (await session(key)),
+        'Content-Type': 'application/json',
+      },
       method: action ? 'POST' : 'GET',
       body: action ? JSON.stringify({ action, key, ...fields }) : undefined,
     });
@@ -35,6 +58,8 @@ async function demo(t, initial) {
   }
   return {
     api,
+    session,
+    auth,
     url,
     restart: async () => {
       close();
@@ -60,6 +85,10 @@ test('React entry points, bookmarks and original JSON survive restart', async (t
   for (const route of [
     '/',
     '/daily',
+    '/settings',
+    '/profile',
+    '/static/inter-latin-opsz-normal.woff2',
+    '/static/inter-latin-ext-opsz-normal.woff2',
     '/applications/',
     '/apply/1',
     '/static/korak.css',
@@ -207,7 +236,10 @@ test('daily question is answered once and keeps streak and class stats', async (
   const after = await api(mina);
   assert.equal(after.daily.distribution[q.answer].count, 2);
   assert.equal(after.daily.distribution[wrong].count, 1);
-  assert.equal(after.daily.distribution.reduce((sum, row) => sum + row.count, 0), 3);
+  assert.equal(
+    after.daily.distribution.reduce((sum, row) => sum + row.count, 0),
+    3,
+  );
 
   await restart();
   await api(mina, 'daily', { choice: q.answer }, 400);
@@ -246,30 +278,93 @@ test('mentor sees assigned daily results and can be asked in a confirmed room', 
   await api('students-3', 'askMentor', { id: 1 }, 400);
   await api(mina, 'askMentor', { id: 99 }, 400);
 });
-test('mobile role header and CORS preflight leave the cookie path unchanged', async (t) => {
+test('Expo accepts Bearer auth and legacy identity claims cannot switch accounts', async (t) => {
   const { url, api } = await demo(t);
   const preflight = await fetch(url + '/api', {
     method: 'OPTIONS',
     headers: {
       Origin: 'http://localhost:8081',
       'Access-Control-Request-Method': 'POST',
-      'Access-Control-Request-Headers': 'content-type,x-korak-role',
+      'Access-Control-Request-Headers': 'content-type,authorization',
     },
   });
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get('access-control-allow-origin'), 'http://localhost:8081');
-  assert.match(preflight.headers.get('access-control-allow-headers'), /X-Korak-Role/i);
-  const header = await fetch(url + '/api', { headers: { 'x-korak-role': 'mentors-2' } });
-  assert.equal(header.status, 200);
-  assert.equal((await header.json()).me.key, 'mentors-2');
-  const both = await fetch(url + '/api', {
-    headers: { cookie: 'role=students-1', 'x-korak-role': 'companies-2' },
+  assert.match(preflight.headers.get('access-control-allow-headers'), /Authorization/i);
+  const headers = { cookie: 'role=students-1', 'x-korak-role': 'companies-2' };
+  assert.equal((await fetch(url + '/api', { headers })).status, 401);
+  await api(mina, 'switch', { key: company }, 400);
+  await api(mina, 'save', { key: vuk, id: 1 }, 400);
+  assert.deepEqual((await api(vuk)).saved, []);
+});
+
+test('live updates respect pair consent and session revocation', { timeout: 10000 }, async (t) => {
+  const { api, url, session, auth } = await demo(t);
+  async function open(token) {
+    const socket = new WebSocket(url.replace('http:', 'ws:') + '/api/live');
+    await once(socket, 'open');
+    socket.send(token);
+    return socket;
+  }
+  async function next(socket) {
+    const [data] = await once(socket, 'message');
+    return JSON.parse(data);
+  }
+  const token = await session(vuk);
+  const student = await open(token);
+  assert.equal((await next(student)).me.key, vuk);
+  const host = await open(await session(company));
+  assert.equal((await next(host)).me.key, company);
+  const invite = Promise.all([next(student), next(host)]);
+  await api(mina, 'apply', { id: 1, answer: 'Plan', partner: 2 });
+  const [partnerView, hostView] = await invite;
+  assert.equal(partnerView.applications[0].status, 'invited');
+  assert.deepEqual(hostView.applications, []);
+  const submission = next(host);
+  await api(vuk, 'confirm', { id: 1 });
+  assert.equal((await submission).applications[0].answer, 'Plan');
+  const closed = once(student, 'close');
+  await auth({ action: 'logout' }, token);
+  assert.equal((await closed)[0], 4401);
+  const rejected = await open(token);
+  assert.equal((await once(rejected, 'close'))[0], 4401);
+  await api(vuk, undefined, {}, 401);
+});
+
+test('registration refreshes other sessions and cannot create a demo shortcut', async (t) => {
+  const { auth, url, session } = await demo(t);
+  const credentials = { email: 'student@example.test', password: 'test-only-123' };
+  const socket = new WebSocket(url.replace('http:', 'ws:') + '/api/live');
+  await once(socket, 'open');
+  socket.send(await session(mina));
+  const [first] = await once(socket, 'message');
+  const update = once(socket, 'message');
+  const registered = await auth({
+    action: 'register',
+    role: 'students',
+    name: 'Ana',
+    ...credentials,
   });
-  assert.equal((await both.json()).me.name, 'Most Softver');
-  const ignored = await fetch(url + '/api', {
-    headers: { cookie: 'role=students-2', 'x-korak-role': 'not a role' },
+  const data = JSON.parse((await update)[0]);
+  assert.equal(data.version, JSON.parse(first).version + 1);
+  assert.equal(data.students.at(-1).name, 'Ana');
+  assert.ok(!JSON.stringify(data).includes(credentials.email));
+  const { demoAccounts } = await (await fetch(url + '/api/auth')).json();
+  assert.ok(!demoAccounts.some((a) => a.key === registered.me.key));
+  assert.deepEqual(demoAccounts.find((a) => a.key === mina), {
+    key: mina,
+    role: 'students',
+    name: 'Mina',
   });
-  assert.equal((await ignored.json()).me.key, 'students-2');
-  assert.equal((await api(mina)).me.name, 'Mina');
-  assert.equal((await api(mentor)).me.name, 'Una');
+  assert.deepEqual(demoAccounts.find((a) => a.key === mentor), {
+    key: mentor,
+    role: 'mentors',
+    name: 'Una',
+    specialty: 'Dizajn igara',
+    companyName: 'Nordeus',
+  });
+  await auth({ action: 'demo', key: registered.me.key }, null, 400);
+  const login = await auth({ action: 'login', ...credentials });
+  assert.deepEqual(login.me, registered.me);
+  assert.notEqual(login.token, registered.token);
 });

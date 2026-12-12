@@ -1,23 +1,20 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { roleLabels } from '../labels';
 import { useKorak } from '../state';
-import { byId } from '../types';
 import { Button } from '../ui';
 import { colors } from '../theme';
 
 export function RolePicker() {
   const insets = useSafeAreaInsets();
-  const { data, loading, error, roleKey, baseUrl, switchRole, setBaseUrl, setPicking, reload, clearError } =
+  const { data, demoAccounts, loading, error, baseUrl, switchRole, setBaseUrl, setPicking, reload, clearError } =
     useKorak();
+  const roleKey = data?.me.key;
   const [pending, setPending] = useState('');
-  const [address, setAddress] = useState(baseUrl);
+  const [draft, setAddress] = useState<string | null>(null);
+  const address = draft ?? baseUrl;
   const [savingAddress, setSavingAddress] = useState(false);
-
-  useEffect(() => {
-    setAddress(baseUrl);
-  }, [baseUrl]);
 
   async function choose(key: string) {
     if (pending) return;
@@ -58,47 +55,47 @@ export function RolePicker() {
             <Text style={styles.lead}>Učitavanje…</Text>
           </View>
         ) : null}
-        {!loading && !data ? (
+        {!loading && !demoAccounts.length ? (
           <Button label="Pokušaj ponovo" onPress={() => void reload()} />
         ) : null}
-        {data ? (
+        {demoAccounts.length ? (
           <View style={styles.groups}>
             <Group title={roleLabels.students}>
-              {data.students.map((person) => (
+              {demoAccounts.filter((a) => a.role === 'students').map((person) => (
                 <PersonCard
-                  key={`students-${person.id}`}
+                  key={person.key}
                   name={person.name}
                   detail="Učenik · prijave, termin i portfolio"
-                  active={roleKey === `students-${person.id}`}
-                  busy={pending === `students-${person.id}`}
-                  disabled={!!pending}
-                  onPress={() => void choose(`students-${person.id}`)}
+                  active={roleKey === person.key}
+                  busy={pending === person.key}
+                  disabled={!!pending || savingAddress}
+                  onPress={() => void choose(person.key)}
                 />
               ))}
             </Group>
             <Group title={roleLabels.companies}>
-              {data.companies.map((person) => (
+              {demoAccounts.filter((a) => a.role === 'companies').map((person) => (
                 <PersonCard
-                  key={`companies-${person.id}`}
+                  key={person.key}
                   name={person.name}
                   detail="Kompanija · bira ko dobija mentora"
-                  active={roleKey === `companies-${person.id}`}
-                  busy={pending === `companies-${person.id}`}
-                  disabled={!!pending}
-                  onPress={() => void choose(`companies-${person.id}`)}
+                  active={roleKey === person.key}
+                  busy={pending === person.key}
+                  disabled={!!pending || savingAddress}
+                  onPress={() => void choose(person.key)}
                 />
               ))}
             </Group>
             <Group title={roleLabels.mentors}>
-              {data.mentors.map((person) => (
+              {demoAccounts.filter((a) => a.role === 'mentors').map((person) => (
                 <PersonCard
-                  key={`mentors-${person.id}`}
+                  key={person.key}
                   name={person.name}
-                  detail={`${person.specialty} · ${byId(data.companies, person.companyId)?.name || 'Kompanija'}`}
-                  active={roleKey === `mentors-${person.id}`}
-                  busy={pending === `mentors-${person.id}`}
-                  disabled={!!pending}
-                  onPress={() => void choose(`mentors-${person.id}`)}
+                  detail={`${person.specialty} · ${person.companyName || 'Kompanija'}`}
+                  active={roleKey === person.key}
+                  busy={pending === person.key}
+                  disabled={!!pending || savingAddress}
+                  onPress={() => void choose(person.key)}
                 />
               ))}
             </Group>
@@ -122,7 +119,7 @@ export function RolePicker() {
           <Button
             label={savingAddress ? 'Proveravam…' : 'Sačuvaj adresu'}
             kind="secondary"
-            disabled={savingAddress || address.trim().replace(/\/$/, '') === baseUrl}
+            disabled={loading || !!pending || savingAddress || address.trim().replace(/\/$/, '') === baseUrl}
             onPress={() => void saveAddress()}
           />
         </View>

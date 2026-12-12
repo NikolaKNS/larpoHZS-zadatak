@@ -2,14 +2,13 @@ import { createRoot } from 'react-dom/client';
 import { useState, useEffect, useRef } from 'react';
 import { Glass } from 'glisse';
 import { State, useApp, Icon, byId } from './ui';
+import { signIn, useSession } from './session';
 import LineWaves from './line-waves';
 import { Feed, Apply, Applications, Publish } from './offers';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor, Challenge } from './work';
 import { Daily } from './daily';
 
 const path = location.pathname.replace(/\/$/, '') || '/';
-const roles = { students: 'Učenici', companies: 'Kompanije', mentors: 'Mentori' };
-const showRoleSwitcher = false;
 const loginKey = 'korak-login';
 // Mock only: known addresses map onto the existing demo people. Any other address opens as Mina.
 const demoAccounts = [
@@ -39,9 +38,9 @@ function readLogin() {
   try {
     const data = JSON.parse(localStorage.getItem(loginKey) || 'null');
     const accounts = Array.isArray(data?.accounts) ? data.accounts.filter(validAccount) : [];
-    return { session: validAccount(data?.session) ? data.session : null, accounts };
+    return accounts;
   } catch {
-    return { session: null, accounts: [] };
+    return [];
   }
 }
 function MentroMark() {
@@ -90,29 +89,12 @@ const links = {
 };
 function Header() {
   const app = useApp();
-  const { me, run, logout } = app;
+  const { me, logout } = app;
   const nav = links[me.role];
-  const picker = useRef();
   const account = useRef(null);
   const accountTrigger = useRef(null);
   const accountMenu = useRef(null);
   const [accountOpen, setAccountOpen] = useState(false);
-  useEffect(() => {
-    const menu = picker.current;
-    function dismiss(e) {
-      if (!menu?.open) return;
-      if (e.key === 'Escape') {
-        menu.open = false;
-        menu.querySelector('summary').focus();
-      } else if (e.type === 'click' && !menu.contains(e.target)) menu.open = false;
-    }
-    document.addEventListener('click', dismiss);
-    document.addEventListener('keydown', dismiss);
-    return () => {
-      document.removeEventListener('click', dismiss);
-      document.removeEventListener('keydown', dismiss);
-    };
-  }, []);
   useEffect(() => {
     if (!accountOpen) return;
     const root = account.current;
@@ -203,45 +185,13 @@ function Header() {
               </div>
             )}
           </div>
-          {showRoleSwitcher && (
-            <details ref={picker} className="switch">
-              <summary className="role-trigger" title="Promeni demo ulogu">
-                Uloga
-                <Icon name="down" />
-              </summary>
-              <div className="panel stack">
-                <strong>Promeni demo ulogu</strong>
-                {Object.entries(roles).map(([role, label]) => (
-                  <section key={role}>
-                    <h3>{label}</h3>
-                    <div className="row">
-                      {app[role].map((p) => (
-                        <button
-                          className={
-                            'secondary' + (role === me.role && p.id === me.id ? ' active' : '')
-                          }
-                          key={p.id}
-                          onClick={() =>
-                            run({ action: 'switch', key: role + '-' + p.id }, links[role][0][0])
-                          }
-                        >
-                          {p.name}
-                        </button>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
-            </details>
-          )}
         </div>
       </div>
     </header>
   );
 }
 function AccountSettings() {
-  const { me } = useApp();
-  const session = readLogin().session;
+  const { me, account: session } = useApp();
   return (
     <div className="narrow stack">
       <h1>Podešavanja naloga</h1>
@@ -278,23 +228,8 @@ function Page() {
     </a>
   );
 }
-async function request(body) {
-  const response = await fetch(
-    '/api',
-    body
-      ? {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }
-      : {},
-  );
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error);
-  return data;
-}
 function Login({ onEnter }) {
-  const [accounts, setAccounts] = useState(() => readLogin().accounts);
+  const [accounts, setAccounts] = useState(readLogin);
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -302,7 +237,6 @@ function Login({ onEnter }) {
     setBusy(true);
     setMessage('');
     try {
-      await request({ action: 'switch', key: account.key });
       const photo = photoFor(account);
       const next = {
         email: account.email,
@@ -310,10 +244,11 @@ function Login({ onEnter }) {
         key: account.key,
         ...(photo ? { photo } : {}),
       };
-      const saved = [next, ...readLogin().accounts.filter((item) => item.email !== next.email)];
-      localStorage.setItem(loginKey, JSON.stringify({ session: next, accounts: saved }));
+      const session = await signIn(next);
+      const saved = [next, ...readLogin().filter((item) => item.email !== next.email)];
+      localStorage.setItem(loginKey, JSON.stringify({ accounts: saved }));
       setAccounts(saved);
-      onEnter(next);
+      onEnter(session);
     } catch (e) {
       setMessage(e.message);
       setBusy(false);
@@ -424,43 +359,8 @@ function Login({ onEnter }) {
   );
 }
 function App() {
-  const [data, set] = useState(),
-    [error, fail] = useState(''),
-    [session, setSession] = useState(() => readLogin().session);
-  useEffect(() => {
-    if (!session) return;
-    let ignore = false;
-    request()
-      .then((next) => {
-        if (!ignore) set(next);
-      })
-      .catch((e) => {
-        if (!ignore) fail(e.message);
-      });
-    return () => {
-      ignore = true;
-    };
-  }, [session]);
-  function logout() {
-    const saved = readLogin();
-    localStorage.setItem(loginKey, JSON.stringify({ session: null, accounts: saved.accounts }));
-    fail('');
-    set(null);
-    setSession(null);
-  }
-  async function run(body, to) {
-    fail('');
-    try {
-      const updated = await request({ key: data.me.key, ...body });
-      if (to) location.assign(to);
-      else set(updated);
-      return true;
-    } catch (e) {
-      fail(e.message);
-      return false;
-    }
-  }
-  if (!session) return <Login onEnter={setSession} />;
+  const { session, data, error, fail, run, logout, enter } = useSession();
+  if (!session) return <Login onEnter={enter} />;
   return (
     <>
       {data && error && (
@@ -469,7 +369,7 @@ function App() {
         </button>
       )}
       {data ? (
-        <State.Provider value={{ ...data, run, logout }}>
+        <State.Provider value={{ ...data, run, logout, account: session.account }}>
           <Header />
           <main>
             <Page />

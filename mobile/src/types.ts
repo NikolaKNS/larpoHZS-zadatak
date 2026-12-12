@@ -134,6 +134,7 @@ export type DailyReportRow = {
 };
 
 export type Snapshot = {
+  version: number;
   me: Me;
   students: Person[];
   saved: number[];

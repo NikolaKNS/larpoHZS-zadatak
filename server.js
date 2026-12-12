@@ -1,7 +1,9 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { prepare, actor, snapshot, mutate, Invalid } = require('./model');
+const { WebSocketServer, WebSocket } = require('ws');
+const { Invalid } = require('./model');
+const { openDatabase, Unauthorized } = require('./database');
 const root = path.join(__dirname, 'client');
 const html = fs
   .readFileSync(path.join(root, 'index.html'), 'utf8')
@@ -28,7 +30,8 @@ function bundle() {
   }).outputFiles[0].contents;
 }
 async function read(req) {
-  if (req.headers['content-type'] !== 'application/json') throw new Invalid('Potreban je JSON.');
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json')
+    throw new Invalid('Potreban je JSON.');
   const chunks = [];
   let length = 0;
   for await (const chunk of req) {
@@ -42,46 +45,25 @@ async function read(req) {
     throw new Invalid('Neispravan JSON.');
   }
 }
-function roleKey(req) {
-  // Mobile fetch does not keep the HttpOnly cookie. A valid X-Korak-Role wins so the
-  // app can send the stored role explicitly; browsers that only send the cookie are unchanged.
-  const header = req.headers['x-korak-role'];
-  const fromHeader = String(Array.isArray(header) ? header[0] : header || '').trim();
-  if (/^\w+-\d+$/.test(fromHeader)) return fromHeader;
-  const cookies = req.headers.cookie || '';
-  return (
-    cookies.match(/(?:^|; *)role=(\w+-\d+)/)?.[1] ||
-    'students-' + (cookies.match(/(?:^|; *)student=(\d+)/)?.[1] || 1)
-  );
-}
 function allowMobile(req, res) {
   const origin = req.headers.origin;
-  if (!origin) return;
+  if (!origin || !/^https?:\/\/(localhost|127\.0\.0\.1):8081$/.test(origin)) return;
   res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Korak-Role');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Max-Age', '600');
 }
-function createServer(file) {
+function createServer(file, options) {
   const js = bundle();
-  function save(data) {
-    fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2));
-    fs.renameSync(file + '.tmp', file);
-  }
-  let db;
-  if (fs.existsSync(file)) db = prepare(JSON.parse(fs.readFileSync(file, 'utf8')));
-  else {
-    db = prepare();
-    save(db);
-  }
-  return http.createServer(async (req, res) => {
+  const db = openDatabase(file, options);
+  const server = http.createServer(async (req, res) => {
     function send(status, body, type = 'application/json') {
       res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
       res.end(type === 'application/json' ? JSON.stringify(body) : body);
     }
     const url = (req.url || '/').split('?')[0].replace(/\/$/, '') || '/';
-    if (url === '/api') {
+    if (url === '/api' || url === '/api/auth') {
       allowMobile(req, res);
       if (req.method === 'OPTIONS') {
         res.writeHead(204);
@@ -103,39 +85,90 @@ function createServer(file) {
         )
       )
         return send(200, html, 'text/html; charset=utf-8');
-      if (url !== '/api' || (!get && req.method !== 'POST'))
+      if (!['/api', '/api/auth'].includes(url) || (!get && req.method !== 'POST'))
         return send(404, { error: 'Stranica nije pronađena.' });
-      const key = roleKey(req);
-      const b = get ? null : await read(req);
-      if (b?.action === 'switch') {
-        const next = actor(db, String(b.key));
-        res.setHeader(
-          'Set-Cookie',
-          'role=' + next.role + '-' + next.id + '; Path=/; SameSite=Lax; HttpOnly',
-        );
-        return send(200, snapshot(db, next));
+      const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
+      const body = get ? null : await read(req);
+      if (url === '/api/auth') {
+        if (get) return send(200, { demoAccounts: db.demoAccounts });
+        if (body?.action === 'logout') {
+          db.logout(token);
+          for (const client of live.clients) {
+            if (client.token === token) client.close(4401);
+          }
+          return send(200, {});
+        }
+        const next = await db.authenticate(body);
+        if (body.action === 'register') broadcast();
+        return send(200, { token: next, me: db.view(next).me });
       }
-      const me = actor(db, key);
-      if (!get) {
-        if (b?.key !== key) throw new Invalid('Uloga je promenjena. Osveži stranicu.');
-        // Commit the entire transition synchronously after the request body arrives.
-        const next = structuredClone(db);
-        mutate(next, me, b);
-        save(next);
-        db = next;
-      }
-      send(200, snapshot(db, me));
+      if (get) return send(200, db.view(token));
+      const updated = db.change(token, body);
+      send(200, updated);
+      broadcast();
     } catch (error) {
+      if (error instanceof Unauthorized) return send(401, { error: error.message });
       if (error instanceof Invalid) return send(400, { error: error.message });
       console.error(error);
       send(500, { error: 'Greška servera.' });
     }
   });
+
+  // Authenticate the first frame so session tokens never appear in URLs or access logs.
+  const live = new WebSocketServer({ server, path: '/api/live', maxPayload: 256 });
+  function refresh(client) {
+    if (client.readyState !== WebSocket.OPEN || !client.token) return;
+    if (client.bufferedAmount > 1024 * 1024) return client.terminate();
+    try {
+      client.send(JSON.stringify(db.view(client.token)));
+    } catch (error) {
+      if (error instanceof Unauthorized) return client.close(4401);
+      console.error(error);
+      client.close(1011);
+    }
+  }
+  function broadcast() {
+    for (const client of live.clients) refresh(client);
+  }
+  live.on('connection', (client) => {
+    client.on('error', () => client.terminate());
+    client.on('pong', () => {
+      client.alive = true;
+    });
+    client.alive = true;
+    client.on('message', (data) => {
+      if (client.token || !data.length) return client.close(4401);
+      client.token = data.toString();
+      refresh(client);
+    });
+  });
+  const heartbeat = setInterval(() => {
+    for (const client of live.clients) {
+      if (!client.alive || !client.token) client.terminate();
+      else {
+        client.alive = false;
+        client.ping();
+      }
+    }
+  }, 25000).unref();
+  // HTTP close does not close upgraded sockets.
+  const close = server.close.bind(server);
+  server.close = (callback) => {
+    clearInterval(heartbeat);
+    for (const client of live.clients) client.terminate();
+    live.close();
+    return close(callback);
+  };
+  server.once('close', db.close);
+  return server;
 }
 if (require.main === module) {
   const host = process.env.HOST || '127.0.0.1';
   const port = Number(process.env.PORT || 8011);
-  createServer(process.env.KORAK_DB_FILE || path.join(__dirname, 'korak-node.json')).listen(
+  const source = process.env.KORAK_DB_FILE || path.join(__dirname, 'korak-node.json');
+  const legacyFile = source.endsWith('.json') ? source : undefined;
+  const database = source.replace(/\.json$/, '.sqlite3');
+  createServer(database, { legacyFile, demo: process.env.KORAK_DEMO !== '0' }).listen(
     port,
     host,
     () => console.log('Korak http://' + host + ':' + port),
