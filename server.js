@@ -13,6 +13,10 @@ for (const file of ['korak.css', 'korak.svg', 'game.webp', 'web.webp', 'qa.webp'
     fs.readFileSync(path.join(root, 'static', file)),
   ]);
 }
+const interFiles = path.join(__dirname, 'node_modules', '@fontsource-variable', 'inter', 'files');
+for (const file of ['inter-latin-opsz-normal.woff2', 'inter-latin-ext-opsz-normal.woff2']) {
+  assets.set('/static/' + file, ['font/woff2', fs.readFileSync(path.join(interFiles, file))]);
+}
 assets.set('/app.css', ['text/css', fs.readFileSync(path.join(root, 'app.css'))]);
 function bundle() {
   return require('esbuild').buildSync({
@@ -100,7 +104,7 @@ function createServer(file) {
       if (get && url === '/app.js') return send(200, js, 'text/javascript');
       if (
         get &&
-        /^\/(daily|applications|profile|ideas(\/new|\/competitions\/new)?|challenge|search|saved|apply\/\d+|company(\/new)?|mentor|mentoring\/\d+)?$/.test(
+        /^\/(daily|applications|profile|settings|ideas(\/new|\/competitions\/new)?|challenge|saved|apply\/\d+|company(\/new)?|mentor|mentoring\/\d+)?$/.test(
           url,
         )
       )

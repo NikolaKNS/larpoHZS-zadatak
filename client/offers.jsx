@@ -142,6 +142,105 @@ function MoreOffers({ onMore }) {
   );
 }
 
+function DiscoverStage({ head, deck }) {
+  const introRef = useRef(null);
+  useLayoutEffect(() => {
+    const intro = introRef.current;
+    const bar = document.querySelector('.top');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const root = document.documentElement;
+    let settleTimer = 0;
+
+    function stageNode() {
+      return document.querySelector('.discover');
+    }
+
+    function layout() {
+      const barH = bar ? bar.offsetHeight : 80;
+      root.style.setProperty('--bar', barH + 'px');
+      const introH = intro ? intro.offsetHeight : 0;
+      root.style.setProperty('--intro', introH + 'px');
+      const stage = stageNode();
+      if (reduce.matches) {
+        root.style.setProperty('--p', '0');
+        root.style.setProperty('--travel', '0px');
+        stage?.classList.add('is-open');
+        return 0;
+      }
+      const travel = Math.round(
+        Math.min(Math.max(introH * 0.72, 280), window.innerHeight * 0.5),
+      );
+      root.style.setProperty('--travel', travel + 'px');
+      const p = travel > 0 ? Math.min(1, Math.max(0, window.scrollY / travel)) : 1;
+      root.style.setProperty('--p', p.toFixed(4));
+      return travel;
+    }
+
+    // The decision bar waits until scrolling has settled on the full deck.
+    // It does not follow an in-between scroll position.
+    function syncOpen(travel, settled) {
+      const stage = stageNode();
+      if (!stage || reduce.matches || travel <= 0) return;
+      const y = window.scrollY;
+      const open = stage.classList.contains('is-open');
+      if (open) {
+        if (y < travel - 12) stage.classList.remove('is-open');
+      } else if (settled && y >= travel - 2) {
+        stage.classList.add('is-open');
+      }
+    }
+
+    function apply(settled) {
+      const travel = layout();
+      if (!reduce.matches) syncOpen(travel, settled);
+    }
+
+    function onScroll() {
+      apply(false);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => apply(true), 160);
+    }
+
+    function onSettle() {
+      window.clearTimeout(settleTimer);
+      apply(true);
+    }
+
+    apply(true);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', onSettle);
+    window.addEventListener('resize', onSettle);
+    const watch = new ResizeObserver(onSettle);
+    if (intro) watch.observe(intro);
+    if (bar) watch.observe(bar);
+    reduce.addEventListener('change', onSettle);
+    return () => {
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', onSettle);
+      window.removeEventListener('resize', onSettle);
+      watch.disconnect();
+      reduce.removeEventListener('change', onSettle);
+      root.style.removeProperty('--p');
+      root.style.removeProperty('--travel');
+      root.style.removeProperty('--intro');
+      root.style.removeProperty('--bar');
+      stageNode()?.classList.remove('is-open');
+    };
+  }, []);
+  return (
+    <div className="discover-runway">
+      <div className="discover-pin">
+        <div className="discover-intro">
+          <div className="discover-intro-inner wrap" ref={introRef}>
+            {head}
+          </div>
+        </div>
+        <div className="discover-stage">{deck}</div>
+      </div>
+    </div>
+  );
+}
 export function Feed({ savedOnly }) {
   const { offers, saved, me, companies, applications, run } = useApp();
   const prior = history.state?.feed;
@@ -179,8 +278,9 @@ export function Feed({ savedOnly }) {
     setQuery(next);
     setLimit(batchSize);
   }
-  return (
-    <section id="feed" className="wrap">
+  const deckMode = !savedOnly && matches.length > 0;
+  const head = (
+    <>
       <div className="between feed-title">
         <h1>
           {savedOnly ? 'Sačuvano' : 'Otkrij prilike'}
@@ -234,7 +334,9 @@ export function Feed({ savedOnly }) {
       <span className="sr-only" role="status">
         Prikazano {Math.min(limit, matches.length)} od {matches.length} prilika
       </span>
-      {!matches.length ? (
+    </>
+  );
+  const body = !matches.length ? (
         <Panel>
           <h2>
             {filtered
@@ -291,7 +393,10 @@ export function Feed({ savedOnly }) {
           run={run}
           notify={notify}
         />
-      )}
+      );
+  return (
+    <section id="feed" className={deckMode ? 'discover' : 'wrap'}>
+      {deckMode ? <DiscoverStage head={head} deck={body} /> : <>{head}{body}</>}
       {message && (
         <div id="toast" role="status">
           {message}

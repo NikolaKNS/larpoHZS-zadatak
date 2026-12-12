@@ -28,8 +28,10 @@ async function checkFeed(browser, width, height) {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     await page.goto('http://127.0.0.1:' + server.address().port);
+    await page.getByRole('button', { name: 'Nastavi sa Google' }).click();
     await page.waitForSelector('.deck-card');
-    await page.waitForSelector('.app-tabs');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForSelector('.discover.is-open');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     const first = await page.locator('.deck-card h2').last().textContent();
     await page.getByRole('button', { name: 'Preskoči' }).click();
