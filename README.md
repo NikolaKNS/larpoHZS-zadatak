@@ -19,6 +19,8 @@ Start as Mina and switch roles from the name in the header. Scroll vertically th
 
 Apply alone or invite Vuk. Switch to Vuk to confirm. As Nordeus, accept a submission and assign Una. Return as Mina to propose a time, confirm as mentor Una, then exchange messages and revise the solution. Refresh to see changes from another window. The Ideas page supports private pitches, company feedback and competitions. The 2:1 exercise saves a design in the portfolio.
 
+**Pitanje dana** is on the top of **Otkrij** and at `/daily`. As Mina, answer the multiple-choice question once. The same question is shown to every student for the current date in Europe/Belgrade. Afterward you see whether you were right, a short explanation, and what share of students picked each option. The streak and the total of correct answers stay on **Portfolio**. After Una confirms a mentoring time, **Pitaj mentora** posts the question into that room. As mentor Una, **Mentorstvo** lists how assigned students did on the last seven days.
+
 The React entry point is `client/main.jsx`. `GET /api` returns the current demo role's view. `POST /api` accepts JSON with an action, the current role key and action fields. The switch action takes the destination key. `model.js` implements visibility and transitions. `npm test` runs HTTP integration tests against temporary files.
 
 [Product plan](MENTORSTVO-PLAN.md) · [HZS brief](PREZENTACIJAhzs.pdf) · [Earlier audit](MENTORSTVO-AUDIT.md)

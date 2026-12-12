@@ -3,12 +3,14 @@ import { useState, useEffect, useRef } from 'react';
 import { State, useApp, Icon, byId } from './ui';
 import { Feed, Apply, Applications, Publish } from './offers';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor, Challenge } from './work';
+import { Daily } from './daily';
 
 const path = location.pathname.replace(/\/$/, '') || '/';
 const roles = { students: 'Učenici', companies: 'Kompanije', mentors: 'Mentori' };
 const links = {
   students: [
     ['/', 'discover', 'Otkrij'],
+    ['/daily', 'quiz', 'Pitanje'],
     ['/saved', 'save', 'Sačuvano'],
     ['/applications', 'send', 'Moje prijave'],
     ['/ideas', 'bulb', 'Ideje'],
@@ -98,6 +100,7 @@ function Page() {
   if (path.startsWith('/mentoring/') && byId(rooms, id)) return <Room room={byId(rooms, id)} />;
   if (path.startsWith('/apply/') && byId(offers, id)) return <Apply offer={byId(offers, id)} />;
   if (student) {
+    if (path === '/daily') return <Daily />;
     if (path === '/saved' || path === '/') return <Feed savedOnly={path === '/saved'} />;
 
     if (path === '/applications') return <Applications />;

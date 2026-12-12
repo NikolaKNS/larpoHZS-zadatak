@@ -8,6 +8,15 @@ export const date = (value) =>
     timeStyle: 'short',
     timeZone: 'Europe/Belgrade',
   });
+export function dayLabel(iso) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('sr-Latn-RS', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
 export const open = (c) => !c.closed && Date.parse(c.deadline) > Date.now();
 export const kinds = { workshop: 'Radionica', internship: 'Praksa', event: 'Događaj' };
 export function Icon({ name }) {

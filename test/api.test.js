@@ -59,6 +59,7 @@ test('React entry points, bookmarks and original JSON survive restart', async (t
   const { api, url, restart } = await demo(t, old);
   for (const route of [
     '/',
+    '/daily',
     '/applications/',
     '/apply/1',
     '/static/korak.css',
@@ -143,4 +144,105 @@ test('ideas remain private until sent and only one winner can be chosen', async 
   await api(company, 'winner', { id: 1, competitionId: 1 }, 400);
   assert.equal((await api(mina)).competitions[0].winner, 1);
   assert.deepEqual((await api('companies-2')).projects, []);
+});
+test('daily question is answered once and keeps streak and class stats', async (t) => {
+  const { belgradeToday, shiftDate, questionFor } = require('../daily');
+  const today = belgradeToday();
+  const q = questionFor(today);
+  const initial = structuredClone(require('../seed'));
+  initial.dailyAnswers = [
+    { studentId: 1, date: shiftDate(today, -1), questionId: 'q01', choice: 0, correct: true },
+    { studentId: 1, date: shiftDate(today, -2), questionId: 'q02', choice: 0, correct: true },
+    { studentId: 2, date: shiftDate(today, -2), questionId: 'q01', choice: 0, correct: true },
+    { studentId: 3, date: shiftDate(today, -1), questionId: 'q01', choice: 1, correct: false },
+    { studentId: 3, date: shiftDate(today, -2), questionId: 'q02', choice: 0, correct: true },
+  ];
+  const { api, restart } = await demo(t, initial);
+  const minaView = await api(mina);
+  const vukView = await api(vuk);
+  assert.equal(minaView.daily.question.id, q.id);
+  assert.equal(vukView.daily.question.id, q.id);
+  assert.equal(minaView.daily.date, today);
+  assert.equal(minaView.daily.question.answer, undefined);
+  assert.equal(minaView.daily.question.explain, undefined);
+  assert.equal(minaView.daily.distribution, null);
+  assert.equal(minaView.daily.streak, 2);
+  assert.equal(minaView.daily.correct, 2);
+  assert.equal(vukView.daily.streak, 0);
+  assert.equal((await api('students-3')).daily.streak, 0);
+  assert.equal((await api(company)).daily, undefined);
+
+  await api(mina, 'daily', { choice: 4 }, 400);
+  await api(mina, 'daily', { choice: 1.5 }, 400);
+  await api(company, 'daily', { choice: q.answer }, 400);
+  await api(mentor, 'daily', { choice: q.answer }, 400);
+  assert.equal((await api(mina)).daily.mine, null);
+
+  const wrong = (q.answer + 1) % 4;
+  const vukAnswered = await api(vuk, 'daily', { choice: wrong });
+  assert.equal(vukAnswered.daily.mine.correct, false);
+  assert.equal(vukAnswered.daily.mine.choice, wrong);
+  assert.equal(vukAnswered.daily.question.answer, q.answer);
+  assert.equal(vukAnswered.daily.question.explain, q.explain);
+  assert.equal(vukAnswered.daily.streak, 0);
+  assert.equal(vukAnswered.daily.correct, 1);
+  assert.equal(vukAnswered.daily.distribution[wrong].count, 1);
+  assert.equal(vukAnswered.daily.distribution[wrong].share, 100);
+  await api(vuk, 'daily', { choice: q.answer }, 400);
+
+  const minaAnswered = await api(mina, 'daily', { choice: q.answer });
+  assert.equal(minaAnswered.daily.mine.correct, true);
+  assert.equal(minaAnswered.daily.streak, 3);
+  assert.equal(minaAnswered.daily.correct, 3);
+  assert.equal(
+    minaAnswered.daily.distribution.reduce((sum, row) => sum + row.share, 0),
+    100,
+  );
+  assert.equal(minaAnswered.daily.distribution[q.answer].count, 1);
+  assert.equal(minaAnswered.daily.distribution[wrong].count, 1);
+
+  const una = await api('students-3', 'daily', { choice: q.answer });
+  assert.equal(una.daily.streak, 1);
+  assert.equal(una.daily.correct, 2);
+  const after = await api(mina);
+  assert.equal(after.daily.distribution[q.answer].count, 2);
+  assert.equal(after.daily.distribution[wrong].count, 1);
+  assert.equal(after.daily.distribution.reduce((sum, row) => sum + row.count, 0), 3);
+
+  await restart();
+  await api(mina, 'daily', { choice: q.answer }, 400);
+  assert.equal((await api(mina)).daily.streak, 3);
+  assert.equal((await api(vuk)).daily.mine.correct, false);
+});
+test('mentor sees assigned daily results and can be asked in a confirmed room', async (t) => {
+  const { api } = await demo(t);
+  const { questionFor, belgradeToday, mentorQuestionText } = require('../daily');
+  const today = belgradeToday();
+  const q = questionFor(today);
+  await api(mina, 'daily', { choice: q.answer });
+  await api(mina, 'askMentor', { id: 1 }, 400);
+  await api(mina, 'apply', { id: 1, answer: 'Plan', partner: 2 });
+  await api(vuk, 'confirm', { id: 1 });
+  await api(company, 'accept', { id: 1, mentorId: 1 });
+  await api(mina, 'askMentor', { id: 1 }, 400);
+  const report = await api(mentor);
+  assert.deepEqual(
+    report.dailyReport.map((row) => row.studentId),
+    [1, 2],
+  );
+  assert.equal(report.dailyReport[0].recent[0].correct, true);
+  assert.equal(report.dailyReport[0].recent[0].date, today);
+  assert.equal(report.dailyReport[0].recent[0].prompt, q.prompt);
+  assert.deepEqual(report.dailyReport[1].recent, []);
+  assert.equal((await api('mentors-2')).dailyReport.length, 0);
+
+  await api(mina, 'book', { id: 1, time: (await api(mina)).mentors[0].free[0] });
+  await api(mentor, 'approve', { id: 1 });
+  const asked = await api(mina, 'askMentor', { id: 1 });
+  const expected = mentorQuestionText(q, today, q.answer);
+  assert.equal(asked.rooms[0].messages.at(-1).text, expected);
+  assert.equal((await api(mentor)).rooms[0].messages.at(-1).author, 'Mina');
+  assert.ok(!expected.includes(q.explain));
+  await api('students-3', 'askMentor', { id: 1 }, 400);
+  await api(mina, 'askMentor', { id: 99 }, 400);
 });

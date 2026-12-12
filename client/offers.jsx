@@ -15,6 +15,7 @@ import {
   RoomLink,
   PublishFields,
 } from './ui';
+import { DailyCard } from './daily';
 
 const statuses = {
   submitted: 'Na pregledu',
@@ -194,6 +195,7 @@ export function Feed({ savedOnly }) {
           <Icon name="filter" /> Filteri {count || ''}
         </button>
       </div>
+      {!savedOnly && <DailyCard />}
       <div className="categories" role="group" aria-label="Vrsta prilike">
         {Object.entries(categories).map(([kind, label]) => (
           <button
