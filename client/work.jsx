@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StudentProfile } from './profile';
 import {
   Notes,
   useApp,
@@ -232,6 +233,7 @@ export function Portfolio() {
   return (
     <section className="narrow stack">
       <h1>Portfolio</h1>
+      <StudentProfile />
       {daily && (
         <Panel>
           <span className="eyebrow">Pitanje dana</span>
@@ -251,7 +253,7 @@ export function Portfolio() {
       <Notes items={notes} />
       {!projects.length && !work.length && (
         <Panel>
-          Ovde će se čuvati tvoji projekti i rešenja.<Link href="/ideas/new">Nova ideja</Link>
+          Ovde će se čuvati tvoje ideje i rešenja.<Link href="/ideas/new">Nova ideja</Link>
         </Panel>
       )}
       {projects.map((p) => (

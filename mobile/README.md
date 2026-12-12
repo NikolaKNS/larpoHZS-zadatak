@@ -4,19 +4,19 @@ Expo (React Native, TypeScript) client for the same Node API as the web app. The
 
 What works:
 
-- Demo role picker (Mina, Vuk, student Una, Nordeus, Most Softver, mentor Una, Luka — whoever `GET /api` returns)
-- **Otkrij**: vertical swipe through offers, photos, bookmark, kind filter
+- Demo role picker (Mina, Vuk, student Una, Nordeus, Most Softver, mentor Una, Luka — from `GET /api/auth`)
+- **Otkrij**: swipe right to save or left to skip. The info button flips the card. Apply from the back.
 - Apply, pair invite, **Moje prijave**, propose and confirm a mentor slot, team room chat, revise the solution
 - Mentor: assigned teams and slot confirmation
 - Company: read a submission, assign a mentor, or decline with a note
-- Portfolio, including the daily-question streak
+- Portfolio with editable school, bio, tags, interests, personal projects and the daily-question streak
 - **Pitanje**: the shared daily question, one answer, explanation, class percentages, and **Pitaj mentora** after a confirmed slot. Mentors see their students' last seven days.
 
 Not ported: ideas, competitions, publishing a new offer, the 2:1 challenge.
 
 ## Run on a Mac (iOS Simulator)
 
-Terminal 1, repository root — the API:
+Use Node.js 24 or newer. In the first terminal start the API from the repository root.
 
 ```bash
 npm ci
@@ -29,7 +29,7 @@ Terminal 2:
 
 ```bash
 cd mobile
-npm install
+npm ci
 npx expo start
 ```
 
@@ -59,9 +59,9 @@ Or type the same URL into **Adresa servera** on the role screen and tap **Sačuv
 
 An Android emulator uses `http://10.0.2.2:8011` instead of `localhost`.
 
-## Role
+## Sessions
 
-The app stores the role key (`students-1`, `companies-1`, `mentors-1`, …) and sends it on every request. On a phone it also sends `Cookie: role=<key>`, because React Native does not keep the HttpOnly cookie. Browsers cannot set that header, so the app also sends `X-Korak-Role`. The server still accepts the original cookie. The header is used only when it matches `role-id`.
+Choose a demo account when starting the app. The app saves the server address and holds its bearer token in memory. Selecting another role or changing servers signs the old session out. The app receives live snapshots over `/api/live` and reconnects automatically. Use fictional data on a trusted network. Anyone who selects the same demo account can see its profile.
 
 ## Check
 
@@ -71,4 +71,4 @@ npx tsc --noEmit
 npx expo export --platform web
 ```
 
-From the repository root, `npm test` still covers the API, including the new header.
+From the repository root, `npm test` still covers the API, including live reconnection and logout.

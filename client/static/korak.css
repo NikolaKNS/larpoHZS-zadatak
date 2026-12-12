@@ -94,3 +94,15 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--purple);vertical-
   nav a{font-size:11px;padding:7px 9px}
   .idea-banner h1{font-size:24px}
 }
+/* Student profile */
+.profile-identity{display:flex;align-items:center;gap:16px;flex:1 1 260px;min-width:0}
+.profile-identity .avatar{flex:none}
+.profile-labels{gap:8px}
+.profile-labels strong{font-size:.9rem;margin-right:6px}
+.profile-project{border-top:1px solid var(--line);padding-top:20px}
+.profile-project .row{margin-left:auto}
+.profile-project .profile-remove{color:#ad2646}
+@media(max-width:520px){
+  .profile-identity .avatar{width:54px;height:54px;font-size:24px}
+  .profile-labels strong{width:100%}
+}

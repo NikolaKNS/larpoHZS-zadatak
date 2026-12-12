@@ -4,12 +4,30 @@ class Invalid extends Error {}
 function check(ok, message = 'Ova radnja nije dostupna. Osveži stranicu.') {
   if (!ok) throw new Invalid(message);
 }
-function field(value, max = 1200) {
+function field(value, max = 1200, optional = false) {
   check(
-    typeof value === 'string' && value.trim() && value.length <= max,
+    typeof value === 'string' && (optional || value.trim()) && value.length <= max,
     'Proveri dužinu i sadržaj polja.',
   );
   return value.trim();
+}
+const optionalField = (value = '', max) => field(value, max, true);
+function labels(values) {
+  check(Array.isArray(values) && values.length <= 12, 'Unesi najviše 12 stavki po polju.');
+  const result = [];
+  for (const value of values) {
+    const label = field(value, 40);
+    check(!label.includes(','), 'Odvoji stavke zarezima.');
+    if (!result.some((item) => item.toLowerCase() === label.toLowerCase())) result.push(label);
+  }
+  return result;
+}
+function profileFor({ bio = '', school = '', tags = [], interests = '', profileProjects = [] }) {
+  // Seed and legacy students store interests as a comma-separated string.
+  if (typeof interests === 'string') {
+    interests = interests.split(',').map((s) => s.trim()).filter(Boolean);
+  }
+  return { bio, school, tags, interests, projects: profileProjects };
 }
 function add(list, data) {
   const item = { ...data, id: list.reduce((n, x) => Math.max(n, x.id), 0) + 1 };
@@ -94,7 +112,7 @@ function snapshot(db, me) {
       winner: requests.some((r) => r.id === winner) ? winner : undefined,
       finished: !!winner,
     })),
-    ...(student ? { daily: dailyView(db, id) } : {}),
+    ...(student ? { daily: dailyView(db, id), profile: profileFor(find(db.students, id)) } : {}),
     ...(role === 'mentors' ? { dailyReport: mentorDaily(db, id) } : {}),
   };
 }
@@ -146,6 +164,46 @@ function mutate(db, me, b) {
     entry.status = o.selective ? 'submitted' : 'registered';
   }
   switch (b.action) {
+    case 'profile': {
+      check(student);
+      Object.assign(find(db.students, id), {
+        bio: optionalField(b.bio),
+        school: optionalField(b.school, 120),
+        tags: labels(b.tags),
+        interests: labels(b.interests),
+      });
+      break;
+    }
+    case 'profileProject':
+    case 'removeProfileProject': {
+      check(student);
+      const owner = find(db.students, id);
+      const projects = (owner.profileProjects ??= []);
+      const project = projects.find((item) => item.id === b.id);
+      if (b.action === 'removeProfileProject') {
+        check(project);
+        projects.splice(projects.indexOf(project), 1);
+        break;
+      }
+      const url = optionalField(b.url, 500);
+      if (url) {
+        const link = URL.parse(url);
+        check(
+          link && /^https?:\/\//i.test(url) && !link.username && !link.password,
+          'Unesi ispravan http ili https link do projekta.',
+        );
+      }
+      const fields = { title: field(b.title, 100), body: optionalField(b.body), url };
+      if (b.id === undefined) {
+        // A stale editor in another tab must never overwrite a new project after deletion.
+        owner.lastProfileProjectId = (owner.lastProfileProjectId ?? 0) + 1;
+        projects.push({ ...fields, id: owner.lastProfileProjectId });
+      } else {
+        check(project);
+        Object.assign(project, fields);
+      }
+      break;
+    }
     case 'save': {
       check(student && o);
       const s = find(db.students, id);

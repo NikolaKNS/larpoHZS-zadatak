@@ -4,6 +4,7 @@ import { useKorak } from '../state';
 import { byId } from '../types';
 import { Button, Eyebrow, Frame, Panel, Tag, Title } from '../ui';
 import { colors } from '../theme';
+import { StudentProfile } from './StudentProfile';
 
 export function PortfolioScreen() {
   const { data, setPicking } = useKorak();
@@ -23,6 +24,7 @@ export function PortfolioScreen() {
           <Text style={styles.role}>Portfolio · učenik</Text>
         </View>
       </View>
+      {data.profile ? <StudentProfile key={data.me.key} profile={data.profile} /> : null}
       {data.daily ? (
         <Panel>
           <Eyebrow>Pitanje dana</Eyebrow>
@@ -50,7 +52,7 @@ export function PortfolioScreen() {
       ))}
       {data.projects.length === 0 && work.length === 0 ? (
         <Panel>
-          <Text style={styles.body}>Ovde će se čuvati tvoji projekti i rešenja.</Text>
+          <Text style={styles.body}>Ovde će se čuvati tvoje ideje i rešenja.</Text>
         </Panel>
       ) : null}
       {data.projects.map((project) => {

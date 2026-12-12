@@ -133,8 +133,19 @@ export type DailyReportRow = {
   recent: { date: string; correct: boolean; prompt: string }[];
 };
 
+export type ProfileProject = { id: number; title: string; body: string; url: string };
+
+export type StudentProfile = {
+  bio: string;
+  school: string;
+  tags: string[];
+  interests: string[];
+  projects: ProfileProject[];
+};
+
 export type Snapshot = {
   version: number;
+  profile?: StudentProfile;
   me: Me;
   students: Person[];
   saved: number[];
@@ -151,7 +162,7 @@ export type Snapshot = {
   dailyReport?: DailyReportRow[];
 };
 
-export type ActionBody = Record<string, string | number | boolean | undefined>;
+export type ActionBody = Record<string, string | string[] | number | boolean | undefined>;
 
 export function byId<T extends { id: number }>(list: T[] | undefined, id: number | null | undefined) {
   if (id == null || !list) return undefined;

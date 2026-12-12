@@ -1,0 +1,72 @@
+// Optional live profile regression check. See README for Chromium setup.
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { chromium } = require('playwright-core');
+const { createServer } = require('../server');
+
+async function run() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const server = createServer(':memory:');
+  try {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const context = await browser.newContext();
+    context.setDefaultTimeout(8000);
+    const url = 'http://127.0.0.1:' + server.address().port + '/profile';
+    async function login(name) {
+      const page = await context.newPage();
+      await page.goto(url);
+      const email = page.getByLabel('Unesi email');
+      await email.fill(name + '@korak.dev');
+      await email.press('Enter');
+      await page.getByText('Uredi profil').waitFor();
+      return page;
+    }
+    const page = await login('mina');
+    const mirror = await login('mina');
+    const other = await login('vuk');
+    const click = (name) => page.getByRole('button', { name, exact: true }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await click('Uredi profil');
+    await page.getByLabel('Škola').fill('Gimnazija');
+    await page.getByLabel('O meni').fill('Pravim igre.');
+    await page.getByLabel('Tagovi').fill('Figma, React');
+    await page.getByLabel('Interesovanja').fill('Animacija, muzika');
+    await click('Sačuvaj profil');
+    await mirror.getByText('Pravim igre.').waitFor();
+    await click('Dodaj projekat');
+    await page.getByLabel('Naziv projekta').fill('Igra za dvoje');
+    await page.getByLabel('Opis projekta').fill('Prototip');
+    await page.getByLabel('Link do projekta').fill('https://example.org/game');
+    await click('Sačuvaj projekat');
+    await mirror.getByText('Igra za dvoje').waitFor();
+    await page.reload();
+    await page.getByText('Igra za dvoje').waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    for (const text of ['Gimnazija', 'Pravim igre.', 'Figma', 'Animacija', 'Prototip']) {
+      assert.ok(await page.getByText(text, { exact: true }).isVisible());
+      assert.equal(await other.getByText(text, { exact: true }).count(), 0);
+    }
+    assert.equal(await page.getByText('Otvori projekat').getAttribute('href'), 'https://example.org/game');
+    await click('Uredi');
+    await page.getByLabel('Naziv projekta').fill('Nova igra');
+    await click('Sačuvaj projekat');
+    await mirror.getByText('Nova igra').waitFor();
+    page.once('dialog', (dialog) => dialog.accept());
+    await click('Ukloni');
+    await mirror.getByText('Nova igra').waitFor({ state: 'detached' });
+    await click('Mina');
+    await page.getByRole('menuitem', { name: 'Odjava' }).click();
+    await page.getByLabel('Unesi email').waitFor();
+    await mirror.reload();
+    await mirror.getByText('Pravim igre.').waitFor();
+    console.log('Live student profiles, project editing, isolation and logout passed.');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+run().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
