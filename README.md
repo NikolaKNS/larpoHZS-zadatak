@@ -1,5 +1,16 @@
 # Korak · local MVP
 
+## Node.js version
+
+The app can be run without Python or third-party Node packages:
+
+```bash
+node --check server.js
+node server.js
+```
+
+Open [the feed](http://127.0.0.1:8011/). The Node.js version stores its local rehearsal data in `korak-node.json` (or the file named by `KORAK_DB_FILE`) and keeps the original artwork and styles from `demo/korak/static/`.
+
 [Product plan](MENTORSTVO-PLAN.md) · [HZS brief](PREZENTACIJAhzs.pdf) · [Earlier audit](MENTORSTVO-AUDIT.md)
 
 Explore game development, web development and software testing in Serbian, register solo or in a pair, answer a company challenge and keep the work in a portfolio. A company publishes the offer and decides which applicants receive mentoring. The selected students can book a time, talk to the assigned mentor and revise their solution.
