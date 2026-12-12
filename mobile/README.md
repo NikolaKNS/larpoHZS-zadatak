@@ -9,8 +9,8 @@ What works:
 - Apply, pair invite, **Moje prijave**, propose and confirm a mentor slot, team room chat, revise the solution
 - Mentor: assigned teams and slot confirmation
 - Company: read a submission, assign a mentor, or decline with a note
-- Portfolio
-- **Pitanje** tab is a placeholder until the daily question lands on the same `/api`
+- Portfolio, including the daily-question streak
+- **Pitanje**: the shared daily question, one answer, explanation, class percentages, and **Pitaj mentora** after a confirmed slot. Mentors see their students' last seven days.
 
 Not ported: ideas, competitions, publishing a new offer, the 2:1 challenge.
 

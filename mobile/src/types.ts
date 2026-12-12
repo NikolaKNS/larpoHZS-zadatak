@@ -106,6 +106,33 @@ export type AdviceRequest = {
   feedback?: string;
 };
 
+export type DailyQuestion = {
+  id: string;
+  prompt: string;
+  code: string;
+  options: string[];
+  difficulty: string;
+  topic: string;
+  answer?: number;
+  explain?: string;
+};
+
+export type DailyShare = { count: number; share: number };
+
+export type DailyView = {
+  date: string;
+  question: DailyQuestion;
+  mine: { choice: number; correct: boolean } | null;
+  distribution: DailyShare[] | null;
+  streak: number;
+  correct: number;
+};
+
+export type DailyReportRow = {
+  studentId: number;
+  recent: { date: string; correct: boolean; prompt: string }[];
+};
+
 export type Snapshot = {
   me: Me;
   students: Person[];
@@ -119,6 +146,8 @@ export type Snapshot = {
   requests: AdviceRequest[];
   projects: Project[];
   competitions: Competition[];
+  daily?: DailyView;
+  dailyReport?: DailyReportRow[];
 };
 
 export type ActionBody = Record<string, string | number | boolean | undefined>;

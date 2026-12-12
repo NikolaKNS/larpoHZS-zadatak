@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatDate } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
-import { Button, Frame, Panel, Tag, Title } from '../ui';
+import { Button, Eyebrow, Frame, Panel, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
 export function PortfolioScreen() {
@@ -23,6 +23,21 @@ export function PortfolioScreen() {
           <Text style={styles.role}>Portfolio · učenik</Text>
         </View>
       </View>
+      {data.daily ? (
+        <Panel>
+          <Eyebrow>Pitanje dana</Eyebrow>
+          <View style={styles.stats}>
+            <View style={styles.stat}>
+              <Text style={styles.statNum}>{data.daily.streak}</Text>
+              <Text style={styles.statLabel}>Uzastopni dani</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statNum}>{data.daily.correct}</Text>
+              <Text style={styles.statLabel}>Tačni odgovori</Text>
+            </View>
+          </View>
+        </Panel>
+      ) : null}
       {data.notes.map((note) => (
         <View key={note.id} style={styles.note}>
           <Text style={styles.noteAuthor}>
@@ -98,6 +113,10 @@ const styles = StyleSheet.create({
   avatarText: { color: colors.avatarInk, fontSize: 28, fontWeight: '800' },
   heroText: { flex: 1, gap: 2 },
   role: { color: colors.soft, fontWeight: '600' },
+  stats: { flexDirection: 'row', gap: 12 },
+  stat: { flex: 1, gap: 2 },
+  statNum: { fontSize: 28, fontWeight: '800', color: colors.ink },
+  statLabel: { color: colors.soft, fontSize: 14 },
   heading: { fontSize: 22, fontWeight: '800', color: colors.ink },
   body: { color: colors.ink, lineHeight: 22 },
   strong: { fontWeight: '700', color: colors.ink },

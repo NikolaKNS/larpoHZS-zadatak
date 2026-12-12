@@ -42,6 +42,21 @@ export function places(number: number) {
   return number + (number % 10 === 1 && number % 100 !== 11 ? ' mesto' : ' mesta');
 }
 
+export function dayLabel(iso: string) {
+  const [year, month, day] = String(iso).split('-').map(Number);
+  if (!year || !month || !day) return iso;
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('sr-Latn-RS', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+export function answersLabel(count: number) {
+  return count + (count % 10 === 1 && count % 100 !== 11 ? ' odgovor' : ' odgovora') + ' danas';
+}
+
 export function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
