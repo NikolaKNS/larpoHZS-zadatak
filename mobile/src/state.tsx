@@ -21,6 +21,7 @@ type KorakContextValue = {
   reload: () => Promise<boolean>;
   run: (body: ActionBody) => Promise<boolean>;
   switchRole: (key: string) => Promise<boolean>;
+  logout: () => Promise<void>;
   setBaseUrl: (url: string) => Promise<boolean>;
 };
 
@@ -137,6 +138,12 @@ export function KorakProvider({ children }: { children: ReactNode }) {
     [baseUrl, roleKey],
   );
 
+  const logout = useCallback(async () => {
+    setRoleKey(null);
+    setPickingState(true);
+    await AsyncStorage.removeItem(ROLE_STORAGE_KEY);
+  }, []);
+
   const setBaseUrl = useCallback(
     async (url: string) => {
       const next = url.trim().replace(/\/$/, '');
@@ -173,6 +180,7 @@ export function KorakProvider({ children }: { children: ReactNode }) {
         reload,
         run,
         switchRole,
+        logout,
         setBaseUrl,
       }}
     >

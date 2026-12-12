@@ -1,6 +1,6 @@
 # Korak mobile
 
-Expo SDK 58 (React Native, TypeScript) client for the same Node API as the web app. The UI is Serbian (Latin) and black-first: background `#000000`, cards `#051923`, accents `#00A6FB` and `#0582CA`. It runs in Expo Go, including the iOS Simulator, with no custom native build. The student home is the swipe deck. An icon-only bottom tab bar opens Pitanje dana, the 2:1 challenge, competitions, and search. About 375 generated demo postings (see the repository README) are fictional examples.
+Expo SDK 58 (React Native, TypeScript) client for the same Node API as the web app. The UI is Serbian (Latin) and follows Mentro: paper `#f7f8fc`, ink `#171928`, accent `#5b3de4`. It runs in Expo Go, including the iOS Simulator, with no custom native build. Sign-in matches the web gate (email or Nastavi sa Google). The student tabs are Otkrij, Sačuvano, Prijave, Ideje, and Portfolio. About 375 generated demo postings (see the repository README) are fictional examples.
 
 ![Otkrij](screenshots/02-otkrij.png)
 

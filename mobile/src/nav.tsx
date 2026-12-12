@@ -1,23 +1,22 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { BlurView } from 'expo-blur';
 import { StyleSheet, View } from 'react-native';
 import { GlassSurface } from './glass';
 import { ApplicationsScreen } from './screens/Applications';
 import { ApplyScreen } from './screens/Apply';
 import { ChallengeScreen } from './screens/Challenge';
 import { CompanyHome } from './screens/CompanyHome';
-import { CompetitionsScreen } from './screens/Competitions';
 import { DiscoverScreen } from './screens/Discover';
+import { IdeasScreen } from './screens/Ideas';
 import { MentorHome } from './screens/MentorHome';
 import { PortfolioScreen } from './screens/Portfolio';
 import { ProfileScreen } from './screens/Profile';
 import { QuestionScreen } from './screens/Question';
-import { SearchScreen } from './screens/Search';
+import { SavedScreen } from './screens/Saved';
 import { RoleHome } from './screens/RoleHome';
 import { RoomScreen } from './screens/Room';
 import { AppIcon } from './symbol';
-import { tokens, usePalette } from './theme';
+import { usePalette } from './theme';
 import { ShowsTabBar } from './ui';
 import type { SFSymbol } from 'expo-symbols';
 import type { ComponentProps } from 'react';
@@ -32,11 +31,7 @@ function TabGlass() {
 }
 
 function StudentTabBackground() {
-  return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(5, 25, 35, 0.92)' }]}>
-      <BlurView tint="dark" intensity={48} style={StyleSheet.absoluteFill} />
-    </View>
-  );
+  return <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.94)' }]} />;
 }
 
 function icon(ios: SFSymbol, fallback: ComponentProps<typeof Ionicons>['name']) {
@@ -98,14 +93,14 @@ const StudentStack = createNativeStackNavigator();
 function useStudentTabOptions() {
   return {
     headerShown: false,
-    tabBarShowLabel: false,
+    tabBarShowLabel: true,
     animation: 'fade' as const,
-    tabBarActiveTintColor: tokens.sky,
-    tabBarInactiveTintColor: '#8E8E93',
+    tabBarActiveTintColor: '#5b3de4',
+    tabBarInactiveTintColor: '#585f73',
     tabBarStyle: {
       backgroundColor: 'transparent',
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: 'rgba(0, 166, 251, 0.28)',
+      borderTopColor: '#e4e3ec',
       elevation: 0,
     },
     tabBarBackground: () => <StudentTabBackground />,
@@ -119,32 +114,29 @@ function StudentDock() {
   return (
     <Tabs.Navigator screenOptions={options}>
       <Tabs.Screen
-        name="Pocetna"
+        name="Otkrij"
         component={DiscoverScreen}
-        options={{ tabBarAccessibilityLabel: 'Početna', tabBarIcon: icon('house.fill', 'home') }}
+        options={{ title: 'Otkrij', tabBarAccessibilityLabel: 'Otkrij', tabBarIcon: icon('safari', 'compass-outline') }}
       />
       <Tabs.Screen
-        name="Pitanje"
-        component={QuestionScreen}
-        options={{
-          tabBarAccessibilityLabel: 'Pitanje dana',
-          tabBarIcon: icon('questionmark.bubble', 'chatbubble-ellipses-outline'),
-        }}
+        name="Sacuvano"
+        component={SavedScreen}
+        options={{ title: 'Sačuvano', tabBarAccessibilityLabel: 'Sačuvano', tabBarIcon: icon('bookmark', 'bookmark-outline') }}
       />
       <Tabs.Screen
-        name="Izazov"
-        component={ChallengeScreen}
-        options={{ tabBarAccessibilityLabel: '2:1 izazov', tabBarIcon: icon('bolt', 'flash-outline') }}
+        name="Prijave"
+        component={ApplicationsScreen}
+        options={{ title: 'Prijave', tabBarAccessibilityLabel: 'Moje prijave', tabBarIcon: icon('paperplane', 'paper-plane-outline') }}
       />
       <Tabs.Screen
-        name="Takmicenja"
-        component={CompetitionsScreen}
-        options={{ tabBarAccessibilityLabel: 'Takmičenja', tabBarIcon: icon('trophy', 'trophy-outline') }}
+        name="Ideje"
+        component={IdeasScreen}
+        options={{ title: 'Ideje', tabBarAccessibilityLabel: 'Ideje', tabBarIcon: icon('lightbulb', 'bulb-outline') }}
       />
       <Tabs.Screen
-        name="Pretraga"
-        component={SearchScreen}
-        options={{ tabBarAccessibilityLabel: 'Pretraga', tabBarIcon: icon('magnifyingglass', 'search-outline') }}
+        name="Portfolio"
+        component={PortfolioScreen}
+        options={{ title: 'Portfolio', tabBarAccessibilityLabel: 'Portfolio', tabBarIcon: icon('briefcase', 'briefcase-outline') }}
       />
     </Tabs.Navigator>
   );
@@ -157,9 +149,9 @@ export function StudentTabs() {
       <StudentStack.Navigator screenOptions={stackOptions}>
         <StudentStack.Screen name="Tabs" component={StudentDock} />
         <StudentStack.Screen name="Apply" component={ApplyScreen} />
-        <StudentStack.Screen name="Prijave" component={ApplicationsScreen} />
         <StudentStack.Screen name="Room" component={RoomScreen} />
-        <StudentStack.Screen name="Portfolio" component={PortfolioScreen} />
+        <StudentStack.Screen name="Pitanje" component={QuestionScreen} />
+        <StudentStack.Screen name="Izazov" component={ChallengeScreen} />
         <StudentStack.Screen name="Profil" component={ProfileScreen} />
       </StudentStack.Navigator>
     </ShowsTabBar.Provider>

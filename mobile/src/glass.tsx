@@ -54,18 +54,18 @@ export function GlassSurface({
       </GlassView>
     );
   }
-  const veil = fallbackColor ?? 'rgba(0, 53, 84, 0.72)';
+  const veil = fallbackColor ?? 'rgba(255, 255, 255, 0.86)';
   const edge =
     separator === 'bottom'
-      ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(0, 166, 251, 0.35)' }
+      ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(23, 25, 40, 0.12)' }
       : separator === 'top'
-        ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(0, 166, 251, 0.35)' }
+        ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(23, 25, 40, 0.12)' }
         : null;
   return (
     <View style={[style, { overflow: 'hidden', backgroundColor: veil }, edge]} {...rest}>
       <BlurView
         intensity={effect === 'clear' ? 40 : 76}
-        tint="systemChromeMaterialDark"
+        tint="systemChromeMaterialLight"
         {...(Platform.OS === 'android' ? { blurMethod: 'dimezisBlurViewSdk31Plus' as const } : {})}
         pointerEvents="none"
         style={StyleSheet.absoluteFill}

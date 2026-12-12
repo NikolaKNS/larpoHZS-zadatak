@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import { GlassSurface } from './glass';
@@ -20,6 +21,15 @@ export function BrandBar({ onHeight }: { onHeight?: (height: number) => void }) 
   const insets = useSafeAreaInsets();
   const p = usePalette();
   const { data, setPicking } = useKorak();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  function openAccount() {
+    const names = [
+      ...(navigation.getState()?.routeNames ?? []),
+      ...(navigation.getParent()?.getState()?.routeNames ?? []),
+    ];
+    if (names.includes('Profil')) navigation.navigate('Profil');
+    else setPicking(true);
+  }
   return (
     <View
       onLayout={(event) => onHeight?.(event.nativeEvent.layout.height)}
@@ -31,15 +41,16 @@ export function BrandBar({ onHeight }: { onHeight?: (height: number) => void }) 
         style={[styles.brandBar, { paddingTop: insets.top + 8 }]}
       >
         <View style={styles.brandMark}>
-          <AppIcon ios="chevron.right" fallback="chevron-forward" size={14} color={p.inkHex} />
-          <AppIcon ios="chevron.right" fallback="chevron-forward" size={14} color={p.inkHex} />
-          <Text style={[styles.brand, { color: p.ink }]}>Korak</Text>
+          <View style={[styles.monogram, { borderColor: p.purple }]}>
+            <Text style={[styles.monogramText, { color: p.purple }]}>M</Text>
+          </View>
+          <Text style={[styles.brand, { color: p.ink }]}>Mentro</Text>
         </View>
         {data ? (
           <PressableScale
             accessibilityRole="button"
-            accessibilityLabel={`Promeni demo ulogu, sada ${data.me.name}`}
-            onPress={() => setPicking(true)}
+            accessibilityLabel={`Nalog, ${data.me.name}`}
+            onPress={openAccount}
             style={styles.roleHit}
           >
             <GlassSurface effect="clear" style={styles.roleChip}>
@@ -307,7 +318,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  brandMark: { flexDirection: 'row', alignItems: 'center', gap: 0 },
+  brandMark: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  monogram: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  monogramText: { fontSize: 14, fontWeight: '800' },
   brand: { fontSize: 22, lineHeight: 28, fontWeight: '800', letterSpacing: -0.4 },
   roleHit: { minHeight: 44, justifyContent: 'center' },
   roleChip: {

@@ -1,32 +1,28 @@
-import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CompanyTabs, MentorTabs, StudentTabs } from './src/nav';
-import { RolePicker } from './src/screens/RolePicker';
+import { LoginScreen } from './src/screens/Login';
 import { KorakProvider, useKorak } from './src/state';
-import { colors, usePalette } from './src/theme';
+import { usePalette } from './src/theme';
 import { ErrorToast } from './src/ui';
 
 function Root() {
   const { loading, picking, data } = useKorak();
-  const scheme = useColorScheme();
-  const dark = scheme === 'dark';
-  const base = dark ? DarkTheme : DefaultTheme;
   const navTheme = {
-    ...base,
+    ...DefaultTheme,
     colors: {
-      ...base.colors,
-      background: dark ? '#0c0b12' : '#f8f8fc',
-      card: dark ? '#1c1b26' : '#ffffff',
-      primary: colors.purple,
-      text: dark ? '#f4f2fa' : '#1b1929',
-      border: dark ? '#3a3750' : '#e4e3ec',
-      notification: colors.purple,
+      ...DefaultTheme.colors,
+      background: '#f7f8fc',
+      card: '#ffffff',
+      primary: '#5b3de4',
+      text: '#171928',
+      border: '#e4e3ec',
+      notification: '#5b3de4',
     },
   };
-  if (loading || picking || !data) return <RolePicker />;
+  if (loading || picking || !data) return <LoginScreen />;
   const tabs =
     data.me.role === 'companies' ? (
       <CompanyTabs />
@@ -48,7 +44,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: p.paperHex }}>
       <SafeAreaProvider>
         <KorakProvider>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Root />
           <ErrorToast />
         </KorakProvider>
