@@ -16,6 +16,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { GlassSurface } from '../glass';
+import { AppIcon } from '../symbol';
 import { hapticImpact, hapticSelection } from '../haptics';
 import { kinds, unavailable } from '../labels';
 import { EXIT_SPRING, POP_SPRING, PressableScale } from '../motion';
@@ -35,6 +36,7 @@ export function DiscoverScreen() {
   const matches = useMemo(() => {
     if (!data) return [];
     return data.offers.filter((offer) => {
+      // Saved offers stay swipeable. Only this visit's swipes leave the stack.
       if (unavailable(offer)) return false;
       if (track && offer.track !== track) return false;
       return true;
@@ -145,7 +147,7 @@ export function DiscoverScreen() {
       {top ? (
         <View style={styles.actions}>
           <Round label="Preskoči" onPress={() => exitRef.current(-1)}>
-            <Text style={{ color: p.skip, fontSize: 26, fontWeight: '700' }}>×</Text>
+            <AppIcon ios="xmark" fallback="close" size={26} color={p.skip} />
           </Round>
           <Round
             label="Vrati poslednju preskočenu"
@@ -164,10 +166,10 @@ export function DiscoverScreen() {
               });
             }}
           >
-            <Text style={{ color: p.ink, fontSize: 18 }}>↩</Text>
+            <AppIcon ios="arrow.uturn.backward" fallback="arrow-undo" size={20} color={p.inkHex} />
           </Round>
           <Round label="Sačuvaj" fill onPress={() => exitRef.current(1)}>
-            <Text style={{ color: p.onAccent, fontSize: 22 }}>♥</Text>
+            <AppIcon ios="heart.fill" fallback="heart" size={22} color={p.onAccent} />
           </Round>
           <Round
             label={applied ? 'Otvori prijavu' : 'Prijavi se'}
@@ -176,7 +178,7 @@ export function DiscoverScreen() {
               else navigation.navigate('Apply', { offerId: top.id });
             }}
           >
-            <Text style={{ color: p.purple, fontSize: 22, fontWeight: '800' }}>i</Text>
+            <AppIcon ios="info.circle" fallback="information" size={26} color={p.purple} />
           </Round>
         </View>
       ) : null}

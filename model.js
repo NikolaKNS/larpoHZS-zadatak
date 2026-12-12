@@ -27,12 +27,37 @@ const times = ['Subota 14:00', 'Subota 14:30'];
 function free(db, id) {
   return times.filter((time) => !db.rooms.some((r) => r.mentorId === id && r.time === time));
 }
+const SCHEMA = 2;
+
+function mergeSeed(data) {
+  let changed = (data.schema || 0) < SCHEMA;
+  data.companies ??= [];
+  data.offers ??= [];
+  const companyIds = new Set(data.companies.map((company) => company.id));
+  for (const company of seed.companies) {
+    if (!companyIds.has(company.id)) {
+      data.companies.push(structuredClone(company));
+      changed = true;
+    }
+  }
+  const offerIds = new Set(data.offers.map((offer) => offer.id));
+  for (const offer of seed.offers) {
+    if (!offerIds.has(offer.id)) {
+      data.offers.push(structuredClone(offer));
+      changed = true;
+    }
+  }
+  data.schema = SCHEMA;
+  return changed;
+}
+
 function prepare(data = structuredClone(seed)) {
   data.competitions ??= structuredClone(seed.competitions);
   data.requests ??= [];
   data.rooms ??= [];
   data.notes ??= [];
   data.dailyAnswers ??= [];
+  mergeSeed(data);
   return data;
 }
 function actor(db, key) {
@@ -357,4 +382,4 @@ function mutate(db, me, b) {
       throw new Invalid('Nepoznata radnja.');
   }
 }
-module.exports = { prepare, actor, snapshot, mutate, Invalid };
+module.exports = { prepare, mergeSeed, actor, snapshot, mutate, Invalid };

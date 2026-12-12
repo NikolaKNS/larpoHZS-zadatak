@@ -283,6 +283,7 @@ export function DeckHome() {
     const timer = setTimeout(() => notify(''), 2300);
     return () => clearTimeout(timer);
   }, [message]);
+  // Bookmarks stay in the deck. A card leaves only after it is swiped in this visit.
   const matches = offers.filter((offer) => open(offer) && offer.left >= 1 && (!track || offer.track === track));
   return (
     <section className="deck-home" aria-label="Otkrij">

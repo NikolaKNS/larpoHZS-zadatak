@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Notes,
+  Icon,
   useApp,
   byId,
   date,
@@ -182,7 +183,7 @@ export function Ideas() {
                         </Form>
                       )}
                       <a className="link" href={'/ideas/new?competition=' + c.id}>
-                        Prijavi novu ideju →
+                        <Icon name="arrow" /> Prijavi novu ideju
                       </a>
                     </>
                   ))}

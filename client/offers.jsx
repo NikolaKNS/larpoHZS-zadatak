@@ -330,7 +330,7 @@ export function Apply({ offer: o }) {
   return (
     <section className="narrow stack">
       <a className="link" href="/">
-        ← Otkrij
+        <Icon name="back" /> Otkrij
       </a>
       <Panel>
         <span className="eyebrow">
@@ -437,7 +437,7 @@ export function Applications({ company }) {
                 {o.left} slobodnih mesta · {o.schedule}
               </p>
               <a className="link" href={'/apply/' + o.id} target="_blank">
-                Link za učenike ↗
+                <Icon name="external" /> Link za učenike
               </a>
             </Panel>
           ))}

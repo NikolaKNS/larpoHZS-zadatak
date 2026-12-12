@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import { GlassSurface } from './glass';
+import { AppIcon } from './symbol';
 import { hapticSelection } from './haptics';
 import { enterDown, enterReveal, FocusFade, layoutSpring, PressableScale } from './motion';
 import { useKorak } from './state';
@@ -29,7 +30,11 @@ export function BrandBar({ onHeight }: { onHeight?: (height: number) => void }) 
         separator="bottom"
         style={[styles.brandBar, { paddingTop: insets.top + 8 }]}
       >
-        <Text style={[styles.brand, { color: p.ink }]}>❯❯ Korak</Text>
+        <View style={styles.brandMark}>
+          <AppIcon ios="chevron.right" fallback="chevron-forward" size={14} color={p.inkHex} />
+          <AppIcon ios="chevron.right" fallback="chevron-forward" size={14} color={p.inkHex} />
+          <Text style={[styles.brand, { color: p.ink }]}>Korak</Text>
+        </View>
         {data ? (
           <PressableScale
             accessibilityRole="button"
@@ -265,7 +270,8 @@ export function BackLink({ label = 'Nazad', onPress }: { label?: string; onPress
   const p = usePalette();
   return (
     <PressableScale accessibilityRole="button" onPress={onPress} style={styles.backHit}>
-      <Text style={[styles.back, { color: p.purpleText }]}>← {label}</Text>
+      <AppIcon ios="chevron.left" fallback="chevron-back" size={18} color={p.purple} />
+      <Text style={[styles.back, { color: p.purpleText }]}>{label}</Text>
     </PressableScale>
   );
 }
@@ -301,6 +307,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  brandMark: { flexDirection: 'row', alignItems: 'center', gap: 0 },
   brand: { fontSize: 22, lineHeight: 28, fontWeight: '800', letterSpacing: -0.4 },
   roleHit: { minHeight: 44, justifyContent: 'center' },
   roleChip: {
@@ -370,7 +377,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   choiceText: { fontWeight: '600', fontSize: 16, lineHeight: 21 },
-  backHit: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  backHit: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   back: { fontWeight: '600', fontSize: 17, lineHeight: 22 },
   toast: {
     position: 'absolute',

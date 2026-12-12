@@ -247,6 +247,36 @@ test('mentor sees assigned daily results and can be asked in a confirmed room', 
   await api('students-3', 'askMentor', { id: 1 }, 400);
   await api(mina, 'askMentor', { id: 99 }, 400);
 });
+test('old database gains missing seed offers without losing saved work', async (t) => {
+  const old = structuredClone(require('../seed'));
+  old.schema = 1;
+  old.offers = old.offers.filter((offer) => !offer.isDemo);
+  old.companies = old.companies.filter((company) => !company.demo);
+  old.offers[0] = { ...old.offers[0], title: 'Sacuvani naslov' };
+  old.students[0].saved = [1];
+  old.applications = [
+    {
+      id: 1,
+      studentId: 1,
+      partnerId: null,
+      offerId: 1,
+      answer: 'Plan',
+      status: 'submitted',
+      created: '2026-01-01T00:00:00.000Z',
+    },
+  ];
+  const { api } = await demo(t, old);
+  const view = await api(mina);
+  assert.equal(view.offers.find((offer) => offer.id === 1).title, 'Sacuvani naslov');
+  assert.deepEqual(view.saved, [1]);
+  assert.equal(view.applications[0].answer, 'Plan');
+  assert.ok(view.offers.some((offer) => offer.id === 1));
+  const demoOffers = view.offers.filter((offer) => offer.isDemo);
+  assert.ok(demoOffers.length >= 350 && demoOffers.length <= 400);
+  for (const track of ['Data Science', 'Mašinsko učenje', 'AI inženjering', 'Softverski inženjering', 'Sajber bezbednost', 'Infrastruktura']) {
+    assert.ok(demoOffers.some((offer) => offer.track === track));
+  }
+});
 test('generated demo offers stay in range and cover every track', () => {
   const { generate, TRACKS } = require('../scripts/generate-offers');
   const file = require('../data/offers-demo.json');

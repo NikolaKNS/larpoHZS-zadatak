@@ -66,8 +66,14 @@ function createServer(file) {
     fs.renameSync(file + '.tmp', file);
   }
   let db;
-  if (fs.existsSync(file)) db = prepare(JSON.parse(fs.readFileSync(file, 'utf8')));
-  else {
+  if (fs.existsSync(file)) {
+    const stored = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const offerCount = stored.offers?.length || 0;
+    const companyCount = stored.companies?.length || 0;
+    db = prepare(stored);
+    if (db.offers.length !== offerCount || db.companies.length !== companyCount || stored.schema !== db.schema)
+      save(db);
+  } else {
     db = prepare();
     save(db);
   }

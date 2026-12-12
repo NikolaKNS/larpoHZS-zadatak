@@ -146,7 +146,7 @@ export function Daily() {
         </div>
       )}
       <a className="link" href="/">
-        ← Otkrij prilike
+        <Icon name="back" /> Otkrij prilike
       </a>
     </section>
   );

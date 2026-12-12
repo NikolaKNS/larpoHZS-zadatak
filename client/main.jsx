@@ -204,7 +204,7 @@ function Page() {
   if (!student) return <Mentor />;
   return (
     <a className="link" href="/">
-      ← Otkrij prilike
+      <Icon name="back" /> Otkrij prilike
     </a>
   );
 }

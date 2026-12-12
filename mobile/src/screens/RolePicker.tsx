@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassSurface } from '../glass';
+import { AppIcon } from '../symbol';
 import { hapticSuccess } from '../haptics';
 import { roleLabels } from '../labels';
 import { Enter, PressableScale } from '../motion';
@@ -58,7 +59,8 @@ export function RolePicker() {
         </Text>
         {roleKey ? (
           <PressableScale accessibilityRole="button" onPress={() => setPicking(false)} style={styles.back}>
-            <Text style={[styles.backText, { color: p.purpleText }]}>← Nazad</Text>
+            <AppIcon ios="chevron.left" fallback="chevron-back" size={18} color={p.purple} />
+            <Text style={[styles.backText, { color: p.purpleText }]}>Nazad</Text>
           </PressableScale>
         ) : null}
         {error ? (
@@ -145,7 +147,11 @@ export function RolePicker() {
       </ScrollView>
       <View onLayout={(event) => setHeader(event.nativeEvent.layout.height)} style={styles.header} pointerEvents="box-none">
         <GlassSurface separator="bottom" style={[styles.headerBar, { paddingTop: insets.top + 8 }]}>
-          <Text style={[styles.brand, { color: p.ink }]}>❯❯ Korak</Text>
+          <View style={styles.brandMark}>
+            <AppIcon ios="chevron.right" fallback="chevron-forward" size={14} color={p.inkHex} />
+            <AppIcon ios="chevron.right" fallback="chevron-forward" size={14} color={p.inkHex} />
+            <Text style={[styles.brand, { color: p.ink }]}>Korak</Text>
+          </View>
         </GlassSurface>
       </View>
     </View>
@@ -212,7 +218,8 @@ const styles = StyleSheet.create({
   kicker: { fontWeight: '700', letterSpacing: 0.4, fontSize: 13, lineHeight: 18 },
   title: { ...font.largeTitle, marginTop: 8 },
   lead: font.body,
-  back: { minHeight: 44, justifyContent: 'center' },
+  brandMark: { flexDirection: 'row', alignItems: 'center' },
+  back: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 },
   backText: { fontWeight: '600', fontSize: 17, lineHeight: 22 },
   error: { borderRadius: 14, padding: 12, minHeight: 44, justifyContent: 'center' },
   errorText: { fontWeight: '600', textAlign: 'center' },
