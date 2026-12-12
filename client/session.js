@@ -13,33 +13,9 @@ function currentSession() {
   }
 }
 
-const aliases = {
-  'students-1': 'mina',
-  'students-2': 'vuk',
-  'students-3': 'una',
-  'companies-1': 'nordeus',
-  'companies-2': 'most',
-  'mentors-1': 'una.mentor',
-  'mentors-2': 'luka',
-};
-
-export async function demoAccounts() {
-  const { demoAccounts } = await request(base, '/api/auth');
-  return demoAccounts.map((account) => ({
-    ...account,
-    email: aliases[account.key] + '@korak.dev',
-  }));
-}
-
 export async function signIn(credentials) {
-  const demo = !credentials.action;
-  const { token, me } = await request(
-    base,
-    '/api/auth',
-    undefined,
-    demo ? { action: 'demo', key: credentials.key } : credentials,
-  );
-  const account = { ...me, demo, email: credentials.email.trim().toLowerCase() };
+  const { token, me } = await request(base, '/api/auth', undefined, credentials);
+  const account = { ...me, demo: false, email: credentials.email.trim().toLowerCase() };
   const session = { token, account };
   sessionStorage.setItem(sessionKey, JSON.stringify(session));
   return session;

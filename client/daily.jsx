@@ -16,11 +16,6 @@ export function DailyCard() {
       <div>
         <span className="eyebrow">Pitanje dana · {q.topic}</span>
         <h2>{q.prompt}</h2>
-        {q.code && (
-          <pre className="daily-code">
-            <code>{q.code}</code>
-          </pre>
-        )}
         <p>
           <span className="tag">{q.difficulty}</span>{' '}
           {daily.mine

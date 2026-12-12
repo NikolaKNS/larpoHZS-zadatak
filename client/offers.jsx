@@ -16,7 +16,7 @@ import {
   RoomLink,
   PublishFields,
 } from './ui';
-import { ChallengeCard } from './challenge';
+import { ChallengeLink } from './challenge';
 import { NextSteps } from './meetings';
 import { DailyCard } from './daily';
 import { Deck, OfferFacts } from './deck';
@@ -180,6 +180,7 @@ export function Feed({ savedOnly }) {
             <path d="M6 17 10 4M16 23 30 9M23 33 36 29" />
           </svg>
         </h1>
+        {!savedOnly && <ChallengeLink />}
         <button
           aria-expanded={filters}
           className={'secondary' + (count || filters ? ' active' : '')}
@@ -188,7 +189,12 @@ export function Feed({ savedOnly }) {
           <Icon name="filter" /> Filteri {count || ''}
         </button>
       </div>
-      {!savedOnly && <><NextSteps /><ChallengeCard /><DailyCard /></>}
+      {!savedOnly && (
+        <>
+          <NextSteps />
+          <DailyCard />
+        </>
+      )}
       <div className="categories" role="group" aria-label="Vrsta prilike">
         {Object.entries(categories).map(([kind, label]) => (
           <button
@@ -290,7 +296,7 @@ export function Feed({ savedOnly }) {
       );
   return (
     <section id="feed" className={savedOnly ? 'wrap' : 'wrap discover'}>
-      <div>{head}</div>
+      <div className="feed-intro">{head}</div>
       {body}
       {message && (
         <div id="toast" role="status">

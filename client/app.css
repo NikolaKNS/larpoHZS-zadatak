@@ -606,29 +606,60 @@ html {
     transition: none;
   }
 }
+body:has(.discover .deck-block) footer {
+  display: none;
+}
 main:has(#feed.discover) {
+  padding-block: 22px 12px;
   overflow-x: clip;
 }
-.discover {
-  display: grid;
-  align-items: start;
-  gap: 6px;
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 900px) {
-  .discover {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
-    gap: clamp(32px, 5vw, 72px);
-    padding-top: 12px;
-  }
+.discover .feed-intro {
+  max-width: 992px;
+  margin-inline: auto;
+  padding-bottom: 8px;
 }
 .deck-block {
+  --min-card: 360px;
+  display: grid;
+  grid-template-rows: minmax(var(--min-card), 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
   width: min(440px, 100%);
-  margin: 6px auto 0;
+  height: min(800px, 100dvh - var(--bar, 80px) - 24px);
+  margin-inline: auto;
 }
 .deck {
   position: relative;
-  height: clamp(390px, 62vh, 540px);
+  min-height: var(--min-card);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck {
+    max-height: var(--card-space);
+  }
+}
+@media (max-height: 640px) {
+  .deck-block .deck-hint {
+    display: none;
+  }
+  .deck-block .deck-actions {
+    margin-top: 10px;
+    padding: 5px;
+  }
+  .deck-block .deck-actions .deck-round {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-height: 560px) {
+  html:has(.discover) {
+    scroll-padding-top: 12px;
+  }
+  body:has(.discover) .top {
+    position: static;
+  }
+  .deck-block {
+    --min-card: clamp(220px, 100dvh - 90px, 360px);
+  }
 }
 .deck-card {
   position: absolute;
@@ -642,43 +673,47 @@ main:has(#feed.discover) {
 .deck-card:active {
   cursor: grabbing;
 }
-.deck-turn,
+@keyframes reveal-details {
+  from {
+    transform: rotateY(-75deg) scale(0.84);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck-back {
+    animation: reveal-details 240ms ease-out;
+  }
+}
 .deck-front,
 .deck-back {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-}
-.deck-turn {
-  transform-style: preserve-3d;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .deck-turn {
-    transition: transform 420ms cubic-bezier(0.22, 0.65, 0.35, 1);
-  }
-}
-.deck-turn.flipped,
-.deck-back {
-  transform: rotateY(180deg);
-}
-.deck-front,
-.deck-back {
-  backface-visibility: hidden;
   overflow: hidden;
   background: var(--ink);
   box-shadow: 0 18px 44px #1719282b;
 }
 .deck-back {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: clamp(20px, 4vw, 28px);
+  --inset: clamp(16px, 4vw, 26px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   background: white;
-  overflow-y: auto;
+  color: var(--ink);
   font-size: 15px;
+  cursor: auto;
 }
-.deck-back:focus-visible {
+.deck-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: var(--inset) var(--inset) 16px;
+  overflow-y: auto;
+  mask-image: linear-gradient(black calc(100% - 10px), transparent);
+}
+.deck-details:focus-visible {
   outline-offset: -4px;
+  border-radius: 28px 28px 0 0;
 }
 .deck-back .prose {
   color: var(--soft);
@@ -690,7 +725,20 @@ main:has(#feed.discover) {
   border-block: 1px solid var(--line);
 }
 .deck-back .button {
-  margin-top: auto;
+  margin: 10px var(--inset) var(--inset);
+}
+@media (max-height: 700px) {
+  .deck-details {
+    gap: 8px;
+    padding-block: 16px 10px;
+  }
+  .deck-back .facts {
+    gap: 6px;
+    padding-block: 10px;
+  }
+  .deck-back .button {
+    margin-block: 6px 14px;
+  }
 }
 .deck-card img[src$='/game.webp'] {
   object-position: 76% 50%;
@@ -739,6 +787,18 @@ main:has(#feed.discover) {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+@media (max-height: 420px) {
+  .deck-copy {
+    padding: 16px;
+  }
+  .deck-copy h2 {
+    -webkit-line-clamp: 2;
+    font-size: 26px;
+  }
+  .deck-copy p {
+    -webkit-line-clamp: 2;
+  }
 }
 .deck-kind {
   width: fit-content;
@@ -876,9 +936,6 @@ main:has(#feed.discover) {
   justify-self: center;
 }
 @media (max-width: 640px) {
-  .deck {
-    height: clamp(360px, 58vh, 480px);
-  }
   .deck-stamp {
     font-size: 16px;
     letter-spacing: 0.08em;
@@ -907,17 +964,6 @@ main:has(#feed.discover) {
 .daily-card p {
   margin: 8px 0 0;
   color: #514669;
-}
-.daily-card .daily-code {
-  display: none;
-}
-@media (min-width: 900px) {
-  .daily-card .daily-code {
-    display: block;
-    margin: 14px 0;
-    white-space: pre-wrap;
-    font-size: 13px;
-  }
 }
 .daily-side,
 .daily-stats {
@@ -1019,7 +1065,7 @@ button.daily-option.is-wrong {
   height: 100%;
   background: var(--purple);
 }
-@media (max-width: 640px), (min-width: 900px) {
+@media (max-width: 640px) {
   .daily-card {
     flex-direction: column;
     align-items: stretch;
@@ -1119,60 +1165,34 @@ button.daily-option.is-wrong {
   width: 34px;
   height: 34px;
 }
-.gate-intro {
-  color: var(--soft);
-  font-size: 15px;
-  margin-bottom: 20px;
-}
-.gate-group {
+.gate-google {
+  width: 100%;
   margin-top: 12px;
-}
-.gate-group > span,
-.gate-form label {
-  font-size: 14px;
-  font-weight: 650;
-}
-.gate-accounts {
-  display: flex;
-  gap: 8px;
-  margin-top: 5px;
-}
-.gate-accounts button {
-  flex: 1;
-  min-height: 44px;
-  padding: 8px 4px;
-  color: var(--ink);
-  border: 1px solid #cccbd8;
-  background: rgb(255 255 255 / 70%);
-}
-.gate-accounts button:hover,
-.gate-accounts button:focus-visible {
-  color: var(--purple);
-  background: var(--pale);
-  border-color: var(--purple);
-}
-.gate-form {
-  display: grid;
-  gap: 6px;
-  margin-top: 20px;
-  border-top: 1px solid #d7d5e0;
-  padding-top: 16px;
-}
-.gate-field {
-  display: flex;
-  gap: 8px;
-}
-.gate-card input[type='email'] {
-  margin: 0;
   border-color: #cccbd8;
 }
-.gate-field button {
-  padding: 0;
-  width: 48px;
+.google-g {
+  width: 18px;
+  height: 18px;
   flex: none;
+  stroke: none;
+}
+.google-g path {
+  stroke: none;
+}
+.google-g .g-y {
+  fill: #fbbc05;
+}
+.google-g .g-r {
+  fill: #ea4335;
+}
+.google-g .g-g {
+  fill: #34a853;
+}
+.google-g .g-b {
+  fill: #4285f4;
 }
 .gate-status {
-  margin: 0;
+  margin: 12px 0 0;
   color: #9f1239;
   font-size: 15px;
   font-weight: 600;
@@ -1191,7 +1211,7 @@ button.daily-option.is-wrong {
   margin: 20px 0;
 }
 .auth-modes button {
-  flex: 1 0 auto;
+  flex: 1;
   background: transparent;
   color: var(--soft);
   font-size: 14px;
@@ -1203,12 +1223,6 @@ button.daily-option.is-wrong {
   background: white;
   color: var(--purple);
 }
-.gate-card .credentials input[type='email'] {
-  margin-top: 6px;
-}
-.gate-status {
-  margin-top: 12px;
-}
 .account-name {
   max-width: clamp(70px, 12vw, 160px);
   white-space: nowrap;
@@ -1219,43 +1233,41 @@ button.daily-option.is-wrong {
   flex: none;
 }
 
-.challenge-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 16px 0;
-  padding: 18px;
-  border-radius: 20px;
-  background: #181b36;
-  color: white;
-  font-size: 14px;
-}
-.challenge-card:hover {
-  background: #26294c;
-}
-.challenge-card strong {
-  display: block;
-  font-size: 20px;
-  letter-spacing: -0.03em;
-}
-.challenge-card small {
-  color: #cac1ff;
-  font-weight: 600;
-  font-size: 13px;
-}
-.challenge-card svg {
+.challenge-link {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--purple);
+  padding-inline: 10px;
+  border-radius: 12px;
 }
-.score {
-  flex: none;
-  white-space: nowrap;
-  background: #c9fc77;
-  color: #182317;
-  border-radius: 16px;
-  font-size: 26px;
-  font-weight: 850;
-  letter-spacing: -0.04em;
-  padding: 12px;
+.challenge-link:hover {
+  background: var(--pale);
+}
+@media (max-width: 560px) {
+  .challenge-link span {
+    display: none;
+  }
+  .challenge-link {
+    font-size: 14px;
+    padding-inline: 3px;
+  }
+  .discover .feed-title {
+    gap: 6px;
+  }
+}
+@media (max-width: 390px) {
+  .discover .feed-title h1 {
+    font-size: 22px;
+  }
+  .discover .feed-title h1 svg,
+  .discover .feed-title button svg {
+    display: none;
+  }
 }
 .game-screen {
   background: radial-gradient(ellipse at top, #434287, #14162c 80%);
@@ -1301,17 +1313,6 @@ button.daily-option.is-wrong {
 @media (max-width: 520px) {
   .screen-actions {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .challenge-card {
-    gap: 10px;
-    padding: 14px;
-  }
-  .challenge-card strong {
-    font-size: 17px;
-  }
-  .score {
-    padding: 8px;
-    font-size: 21px;
   }
 }
 

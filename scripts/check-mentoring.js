@@ -1,6 +1,7 @@
 // Optional browser regression check. See README for Chromium setup.
 const { chromium } = require('playwright-core');
 const { createServer } = require('../server');
+const { openAs } = require('./browser-session');
 const assert = require('node:assert/strict');
 const { mkdtempSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
@@ -15,22 +16,19 @@ async function run() {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const origin = 'http://127.0.0.1:' + server.address().port;
-    async function login(name, path, width = 390) {
+    async function login(key, path, width = 390) {
       const page = await browser.newPage({ viewport: { width, height: 844 } });
       page.setDefaultTimeout(5000);
-      await page.goto(origin + path);
-      const email = page.getByLabel('Unesi email');
-      await email.fill(name + '@korak.dev');
-      await email.press('Enter');
+      await openAs(page, origin + path, key);
       await page.locator('main h1').waitFor();
       return page;
     }
     const click = (page, name) => page.getByRole('button', { name, exact: true }).click();
     const [student, partner, company, mentor] = await Promise.all([
-      login('mina', '/apply/1'),
-      login('vuk', '/applications'),
-      login('nordeus', '/company', 1280),
-      login('una.mentor', '/mentor', 1280),
+      login('students-1', '/apply/1'),
+      login('students-2', '/applications'),
+      login('companies-1', '/company', 1280),
+      login('mentors-1', '/mentor', 1280),
     ]);
     await company.getByRole('link', { name: /Pregled i link/ }).click();
     assert.equal(await company.getByLabel('Link za učenike').inputValue(), origin + '/apply/1');

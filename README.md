@@ -15,17 +15,19 @@ Open [Korak](http://127.0.0.1:8011/). The Node HTTP server bundles the React cli
 
 The default database is `korak-node.sqlite3`. On first use the server imports an existing `korak-node.json` without changing it. A legacy `KORAK_DB_FILE=example.json` imports into `example.sqlite3` in the same way. Subsequent changes go to SQLite. For a fresh rehearsal run `KORAK_DB_FILE=practice.sqlite3 npm start`. Use one process per database. The default host is loopback and the port can be changed with `PORT`.
 
-## Demo accounts and live updates
+## Accounts and live updates
 
-On the Mentro website, choose a demo account by role or enter a demo address. Try `mina@korak.dev`, `vuk@korak.dev`, `nordeus@korak.dev` and `una.mentor@korak.dev` in separate tabs. Each tab holds its own session. Use the account menu to sign out and return to the role picker.
+On the Mentro website, choose **Registracija** to create an account. Use **Prijava** to sign in with your email and password. **Nastavi sa Google** is a visual placeholder. Each browser tab holds its own session. Use the account menu to sign out.
 
-**Use fictional data only.** Anyone with server access can select a demo account and view its profile. Set `KORAK_DEMO=0` to disable demo login and revoke demo sessions. For a fresh password-only website use `KORAK_DEMO=0 KORAK_DB_FILE=practice-auth.sqlite3 npm start`. Choose **Registracija** to create a company and open **Moj nalog → Pozovi mentora**. Use that code when registering a mentor in another tab. Check the mentor’s affiliation in **Moj nalog** and publish an opening in **Mentorstvo → Moji termini**. A new student can use the challenge below without waiting for an offer. Sign back in under **Prijava**. The web forms use the existing local account API. The Expo role picker still requires demo mode.
+**Use fictional data only.** The API still supports demo accounts by default for Expo and local browser tests. Anyone with server access can select a demo account and view its profile. Set `KORAK_DEMO=0` to disable demo login and revoke demo sessions. For a fresh password-only server use `KORAK_DEMO=0 KORAK_DB_FILE=practice-auth.sqlite3 npm start`.
 
-Apply alone or invite Vuk. As Vuk, confirm the invitation. Confirming a team or submitting a solo application withdraws competing invitations for the same opportunity. As Nordeus, accept the submission and assign Una. Propose a time as Mina, confirm as mentor Una (the web client sends the proposed `time` with `approve` to detect a changed booking), then exchange messages and revise the solution. Connected sessions update automatically.
+Register a company and open **Moj nalog → Pozovi mentora**. Use that code when registering a mentor in another tab. Check the mentor’s affiliation in **Moj nalog** and publish an opening in **Mentorstvo → Moji termini**. A new student can use the challenge below without waiting for an offer.
+
+For a team application, publish an opportunity as the company and register two students in separate tabs. Apply alone or invite the second student to confirm. Confirming a team or submitting a solo application withdraws competing invitations for the same opportunity. As the company, accept the submission and assign the mentor. Propose a time as the student, confirm as the mentor (the web client sends the proposed `time` with `approve` to detect a changed booking), then exchange messages and revise the solution. Connected sessions update automatically.
 
 ## Web challenge, testing and mentorship
 
-1. From **Otkrij**, open **Revanš ili savet?**, make a choice, predict the beginner result and design two buttons. The example numbers are fictional. Save privately or choose a company to request feedback.
+1. From **Otkrij**, select **Izazov** to open **Revanš ili savet?**, make a choice, predict the beginner result and design two buttons. The example numbers are fictional. Save privately or choose a company to request feedback.
 2. On the saved idea invite one other student to try the buttons. You can withdraw the invitation until their first tap. They see the test in **Otkrij** and **Ideje**. Their first tap is final. They see the prediction only after explaining the choice. The author and assigned mentors receive the result.
 3. Under **Ideje**, the company can provide advice and assign a mentor now or later. The room shows the question, original design, company advice and any peer result. After confirmation, exchange messages and revise the labels. The portfolio retains both versions and the explanation.
 4. **Mentorstvo** shows pending proposals, unanswered student messages, missing availability and unreviewed revisions. Reply to clear a question and mark revisions reviewed separately. The filter **Čeka me** shows only rooms needing action.
@@ -38,7 +40,7 @@ In **Otkrij**, tap the info button to flip the current card. Tap it again to fli
 
 Open **Portfolio → Uredi profil** to change school, bio, tags and interests. Separate tags and interests with commas. Under **Moji projekti**, students can add, edit or remove a project and include an optional web link. These details are visible only to sessions for that student account. Ideas, competition entries and application solutions stay separate.
 
-**Pitanje dana** is on the top of **Otkrij** and at `/daily`. As Mina, answer the multiple-choice question once. The same question is shown to every student for the current date in Europe/Belgrade. Afterward you see whether you were right, a short explanation, and what share of students picked each option. The streak and the total of correct answers stay on **Portfolio**. After Una confirms a mentoring time, **Pitaj mentora** posts the question into that room. As mentor Una, **Mentorstvo** lists how assigned students did on the last seven days.
+**Pitanje dana** is on the top of **Otkrij** and at `/daily`. As a student, answer the multiple-choice question once. The same question is shown to every student for the current date in Europe/Belgrade. Afterward you see whether you were right, a short explanation, and what share of students picked each option. The streak and the total of correct answers stay on **Portfolio**. After your mentor confirms a mentoring time, **Pitaj mentora** posts the question into that room. For mentors, **Mentorstvo** lists how assigned students did on the last seven days.
 
 ## API
 

@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useState, useEffect, useRef } from 'react';
 import { Glass } from 'glisse';
 import { State, useApp, Icon, byId } from './ui';
-import { demoAccounts, signIn, useSession } from './session';
+import { signIn, useSession } from './session';
 import LineWaves from './line-waves';
 import { Feed, Apply, Applications, Publish } from './offers';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor } from './work';
@@ -17,6 +17,28 @@ function MentroMark() {
     <svg className="mentro-mark" viewBox="0 0 32 32" aria-hidden="true">
       <circle cx="16" cy="16" r="13.2" />
       <path d="M9.1 22.2V10.1L16 16.15 22.9 10.1v12.1" />
+    </svg>
+  );
+}
+function GoogleMark() {
+  return (
+    <svg className="google-g" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        className="g-y"
+        d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+      />
+      <path
+        className="g-r"
+        d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
+      />
+      <path
+        className="g-g"
+        d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
+      />
+      <path
+        className="g-b"
+        d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"
+      />
     </svg>
   );
 }
@@ -306,18 +328,9 @@ function PasswordForm({ mode, busy, enter }) {
 }
 
 function Login({ onEnter }) {
-  const [accounts, setAccounts] = useState(null);
-  const [mode, setMode] = useState('demo');
+  const [mode, setMode] = useState('login');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    demoAccounts()
-      .then((items) => {
-        setAccounts(items);
-        if (!items.length) setMode('login');
-      })
-      .catch(() => setMessage('Nalozi nisu učitani. Proveri vezu.'));
-  }, []);
 
   async function enter(account) {
     if (busy) return;
@@ -331,13 +344,6 @@ function Login({ onEnter }) {
       setMessage(e.message);
       setBusy(false);
     }
-  }
-  function submit(e) {
-    e.preventDefault();
-    const email = e.currentTarget.elements.email.value.trim().toLowerCase();
-    const account = accounts.find((item) => item.email === email);
-    if (account) enter(account);
-    else setMessage('Nepoznata demo adresa. Izaberi nalog iznad.');
   }
   return (
     <main className="gate">
@@ -371,87 +377,33 @@ function Login({ onEnter }) {
           <MentroMark />
           <span>Mentro</span>
         </div>
-        {accounts && (
-          <div className="auth-modes">
-            {Object.entries({
-              ...(accounts.length && { demo: 'Demo' }),
-              login: 'Prijava',
-              register: 'Registracija',
-            }).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                disabled={busy}
-                aria-pressed={mode === value}
-                onClick={() => {
-                  setMode(value);
-                  setMessage('');
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        {accounts && mode !== 'demo' ? (
-          <PasswordForm key={mode} mode={mode} busy={busy} enter={enter} />
-        ) : accounts?.length > 0 ? (
-          <>
-            <p className="gate-intro">Izaberi demo nalog i istraži mentorstvo.</p>
-            {Object.entries(roles).map(([role, label]) => {
-              const group = accounts.filter((item) => item.role === role);
-              return (
-                group.length > 0 && (
-                  <div className="gate-group" role="group" aria-label={label} key={role}>
-                    <span>{label}</span>
-                    <div className="gate-accounts">
-                      {group.map((account) => (
-                        <button
-                          type="button"
-                          key={account.key}
-                          title={account.email}
-                          disabled={busy}
-                          onClick={() => enter(account)}
-                        >
-                          {account.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )
-              );
-            })}
-            <form className="gate-form" onSubmit={submit}>
-              <label htmlFor="demo-email">Ili unesi demo adresu</label>
-              <div className="gate-field">
-                <input
-                  id="demo-email"
-                  aria-label="Unesi email"
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="mina@korak.dev"
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={busy}
-                />
-                <button type="submit" className="primary" disabled={busy} aria-label="Prijavi se">
-                  <Icon name="arrow" />
-                </button>
-              </div>
-            </form>
-          </>
-        ) : message ? (
-          <button className="secondary" onClick={() => location.reload()}>
-            Pokušaj ponovo
-          </button>
-        ) : (
-          <p role="status">Učitavanje…</p>
-        )}
+        <div className="auth-modes">
+          {Object.entries({ login: 'Prijava', register: 'Registracija' }).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              disabled={busy}
+              aria-pressed={mode === value}
+              onClick={() => {
+                setMode(value);
+                setMessage('');
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <PasswordForm key={mode} mode={mode} busy={busy} enter={enter} />
         {message && (
           <p className="gate-status" role="status">
             {message}
           </p>
+        )}
+        {mode === 'login' && (
+          <button type="button" className="secondary gate-google" aria-disabled="true">
+            <GoogleMark />
+            Nastavi sa Google
+          </button>
         )}
       </Glass>
     </main>

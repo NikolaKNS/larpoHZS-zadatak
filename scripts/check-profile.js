@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const { chromium } = require('playwright-core');
 const { createServer } = require('../server');
+const { openAs } = require('./browser-session');
 
 async function run() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -13,18 +14,15 @@ async function run() {
     const context = await browser.newContext();
     context.setDefaultTimeout(8000);
     const url = 'http://127.0.0.1:' + server.address().port + '/profile';
-    async function login(name) {
+    async function login(key) {
       const page = await context.newPage();
-      await page.goto(url);
-      const email = page.getByLabel('Unesi email');
-      await email.fill(name + '@korak.dev');
-      await email.press('Enter');
+      await openAs(page, url, key);
       await page.getByText('Uredi profil').waitFor();
       return page;
     }
-    const page = await login('mina');
-    const mirror = await login('mina');
-    const other = await login('vuk');
+    const page = await login('students-1');
+    const mirror = await login('students-1');
+    const other = await login('students-2');
     const click = (name) => page.getByRole('button', { name, exact: true }).click();
     async function checkInvalid(label, value, submit, message) {
       const input = page.getByLabel(label);
@@ -75,7 +73,7 @@ async function run() {
     await page.setViewportSize({ width: 390, height: 844 });
     await click('Mina');
     await page.getByRole('menuitem', { name: 'Odjava' }).click();
-    await page.getByLabel('Unesi email').waitFor();
+    await page.getByLabel('Imejl adresa').waitFor();
     await mirror.reload();
     await mirror.getByText('Pravim igre.').waitFor();
     console.log('Live student profiles, project editing, isolation and logout passed.');

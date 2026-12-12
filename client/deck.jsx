@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { byId, date, Icon, kinds, Link } from './ui';
 
@@ -63,9 +63,9 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, a
   const leaving = useRef(false);
   const details = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!flipped) return;
-    details.current.scrollTop = 0;
+    details.current.closest('.deck-block').scrollIntoView({ block: 'start' });
     details.current.focus({ preventScroll: true });
   }, [flipped]);
 
@@ -112,26 +112,9 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, a
       }}
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 25 }}
     >
-      <div className={'deck-turn' + (flipped ? ' flipped' : '')}>
-        <div className="deck-front" inert={flipped}>
-          <img src={'/static/' + offer.art + '.webp'} alt="" draggable="false" />
-          <div className="deck-shade" />
-          <div className="deck-copy">
-            <span className="deck-kind">{kinds[offer.kind]}</span>
-            <h2>{offer.title}</h2>
-            <strong>{company}</strong>
-            <p>{offer.description}</p>
-          </div>
-        </div>
-        {active && (
-          <section
-            className="deck-back"
-            id="offer-details"
-            ref={details}
-            tabIndex={-1}
-            aria-label="Detalji prilike"
-            inert={!flipped}
-          >
+      {flipped ? (
+        <section className="deck-back" id="offer-details" aria-label="Detalji prilike">
+          <div className="deck-details" ref={details} tabIndex={0}>
             <span className="eyebrow">
               {company} · {offer.topic}
             </span>
@@ -149,12 +132,23 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, a
                 <p className="prose">{offer.question}</p>
               </div>
             )}
-            <Link href={applied ? '/applications#app-' + applied.id : '/apply/' + offer.id}>
-              {applied ? 'Otvori prijavu' : 'Prijavi se'}
-            </Link>
-          </section>
-        )}
-      </div>
+          </div>
+          <Link href={applied ? '/applications#app-' + applied.id : '/apply/' + offer.id}>
+            {applied ? 'Otvori prijavu' : 'Prijavi se'}
+          </Link>
+        </section>
+      ) : (
+        <div className="deck-front">
+          <img src={'/static/' + offer.art + '.webp'} alt="" draggable="false" />
+          <div className="deck-shade" />
+          <div className="deck-copy">
+            <span className="deck-kind">{kinds[offer.kind]}</span>
+            <h2>{offer.title}</h2>
+            <strong>{company}</strong>
+            <p>{offer.description}</p>
+          </div>
+        </div>
+      )}
       <motion.span className="deck-stamp skip" style={{ opacity: skipOpacity }} aria-hidden="true">
         PRESKOČI
       </motion.span>
@@ -163,6 +157,39 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, a
       </motion.span>
     </motion.article>
   );
+}
+
+// Keep the controls in normal flow while the centered card grows as the intro scrolls away.
+function useDeckLayout(visible) {
+  const block = useRef(null);
+  useLayoutEffect(() => {
+    const node = block.current;
+    if (!node) return;
+    const header = document.querySelector('.top');
+    const intro = node.previousElementSibling;
+
+    function measure() {
+      const bar = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+      node.style.setProperty('--bar', bar + 'px');
+      expand();
+    }
+    function expand() {
+      const space = window.innerHeight - node.getBoundingClientRect().top - 12;
+      node.style.setProperty('--card-space', space + 'px');
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    observer.observe(intro);
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', expand, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', expand);
+    };
+  }, [visible]);
+  return block;
 }
 
 export function Deck({ offers, saved, companies, applicationFor, run, notify }) {
@@ -183,6 +210,7 @@ export function Deck({ offers, saved, companies, applicationFor, run, notify }) 
     .map((id) => offers.find((offer) => offer.id === id))
     .filter(Boolean);
   const top = cards[0];
+  const block = useDeckLayout(!!top);
   const flipped = flippedId === top?.id;
   const applied = top && applicationFor(top.id);
 
@@ -255,10 +283,11 @@ export function Deck({ offers, saved, companies, applicationFor, run, notify }) 
     );
   }
 
-  const visible = cards.slice(0, 3);
+  const visible = cards.slice(0, flipped ? 1 : 3);
   return (
     <div
       className="deck-block"
+      ref={block}
       onKeyDown={(event) => {
         if (flipped && event.key === 'Escape') {
           setFlippedId(null);
@@ -304,7 +333,7 @@ export function Deck({ offers, saved, companies, applicationFor, run, notify }) 
           ref={infoButton}
           type="button"
           className="deck-round deck-info"
-          aria-controls="offer-details"
+          aria-controls={flipped ? 'offer-details' : undefined}
           aria-expanded={flipped}
           aria-label={flipped ? 'Vrati karticu' : 'Detalji prilike'}
           onClick={() => setFlippedId(flipped ? null : top.id)}
@@ -315,7 +344,9 @@ export function Deck({ offers, saved, companies, applicationFor, run, notify }) 
           <IconHeart />
         </button>
       </div>
-      <p className="deck-hint">← Preskoči · Detalji i prijava ⓘ · Sačuvaj →</p>
+      <p className="deck-hint">
+        ← Preskoči · {flipped ? 'Vrati karticu' : 'Detalji i prijava'} ⓘ · Sačuvaj →
+      </p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // Optional browser regression check. See README for Chromium setup.
 const { chromium } = require('playwright-core');
 const { createServer } = require('../server');
+const { openAs } = require('./browser-session');
 const assert = require('node:assert/strict');
 const { mkdtempSync, writeFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
@@ -14,6 +15,7 @@ async function checkFeed(browser, width, height) {
     id: i + 1,
   }));
   seed.offers[0].location = 'Niš';
+  seed.offers[0].description = (seed.offers[0].description + ' ').repeat(14);
   seed.rooms = [
     { id: 1, mentorId: 1, students: [1], title: 'Prototip', confirmed: true, messages: [] },
   ];
@@ -35,16 +37,15 @@ async function checkFeed(browser, width, height) {
     const button = (name) => page.getByRole('button', { name, exact: true });
     const card = (offer) => page.getByRole('article', { name: offer.title, exact: true });
     const [first, second] = seed.offers;
-    await page.goto(origin);
-    const email = page.getByLabel('Unesi email');
-    await email.fill('mina@korak.dev');
-    await email.press('Enter');
+    await openAs(page, origin, 'students-1');
     await card(first).waitFor();
     await page.waitForSelector('.daily-card');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     const info = button('Detalji prilike');
     assert.equal(await info.isVisible(), true);
-    assert.ok((await page.locator('.deck').boundingBox()).height >= 360);
+    const deck = await page.locator('.deck').boundingBox();
+    assert.ok(deck.height >= Math.min(360, height - 90));
+    assert.ok(Math.abs(deck.x + deck.width / 2 - width / 2) < 1);
     await button('Filteri').click();
     await page.getByLabel('Oblast').selectOption(first.topic);
     await page.getByLabel('Lokacija').selectOption(first.location);
@@ -56,14 +57,42 @@ async function checkFeed(browser, width, height) {
     await button('Poništi').click();
     await button('Filteri').click();
     await info.click();
-    const back = page.locator('#offer-details:not([inert])');
+    const back = page.locator('#offer-details');
     await back.getByText(first.location, { exact: true }).waitFor();
+    assert.equal(await page.locator('.deck-card').count(), 1);
+    assert.equal(await page.locator('.deck-front').count(), 0);
+    await back.evaluate(async (details) => {
+      await Promise.all(details.getAnimations().map((animation) => animation.finished));
+    });
     assert.equal(page.url(), origin + '/');
-    assert.equal(await back.getByRole('link').getAttribute('href'), '/apply/1');
+    const apply = back.getByRole('link');
+    assert.equal(await apply.getAttribute('href'), '/apply/1');
+    const header = await page.locator('.top').boundingBox();
+    const details = back.locator('.deck-details');
+    const area = await details.boundingBox();
+    const link = await apply.boundingBox();
+    assert.ok(area.y >= header.y + header.height);
+    assert.ok(area.y + area.height <= link.y + 1);
+    assert.ok(link.y + link.height <= height);
+    const actions = await page.locator('.deck-actions').boundingBox();
+    assert.ok(actions.y + actions.height <= height);
+    assert.ok(await details.evaluate((node) => node.scrollHeight > node.clientHeight));
+    await details.evaluate((node) => (node.scrollTop = node.scrollHeight));
+    const question = await back.getByText(first.question, { exact: true }).boundingBox();
+    assert.ok(question.y >= area.y && question.y + question.height <= area.y + area.height + 1);
+    assert.ok(Math.abs((await apply.boundingBox()).y - link.y) < 1);
     await button('Vrati karticu').click();
+    assert.equal(await back.count(), 0);
+    assert.equal(await page.locator('.deck-front').count(), 3);
     assert.equal(await info.getAttribute('aria-expanded'), 'false');
     await card(first).waitFor();
     await info.click();
+    await back.waitFor();
+    assert.equal(await details.evaluate((node) => node.scrollTop), 0);
+    await page.keyboard.press('Escape');
+    assert.ok(await info.evaluate((button) => button === document.activeElement));
+    await page.keyboard.press('Enter');
+    await back.waitFor();
     await button('Preskoči').click();
     await card(second).waitFor();
     assert.equal(await info.getAttribute('aria-expanded'), 'false');
@@ -109,6 +138,7 @@ async function run() {
     await checkFeed(browser, 1366, 900);
     await checkFeed(browser, 390, 844);
     await checkFeed(browser, 320, 568);
+    await checkFeed(browser, 844, 390);
   } finally {
     await browser.close();
   }

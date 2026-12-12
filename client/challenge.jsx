@@ -1,16 +1,11 @@
 import { useState } from 'react';
 import { byId, Field, Form, Icon, Panel, useApp } from './ui';
 
-export function ChallengeCard() {
+export function ChallengeLink() {
   return (
-    <a className="challenge-card" href="/challenge">
-      <span className="score">2:1</span>
-      <span>
-        <small>Izazov · Dizajn igre</small>
-        <strong>Revanš ili savet?</strong>
-        <span>Napravi ekran posle poraza.</span>
-      </span>
-      <Icon name="arrow" />
+    <a className="challenge-link" href="/challenge" aria-label="Izazov 2:1 · Revanš ili savet?">
+      <Icon name="controller" />
+      Izazov <span>2:1</span>
     </a>
   );
 }
