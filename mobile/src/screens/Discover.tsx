@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -15,21 +16,19 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { GlassSurface } from '../glass';
 import { AppIcon } from '../symbol';
 import { hapticImpact, hapticSelection } from '../haptics';
 import { kinds, unavailable } from '../labels';
 import { EXIT_SPRING, POP_SPRING, PressableScale } from '../motion';
 import { useKorak } from '../state';
-import { tokens, tracks, usePalette } from '../theme';
+import { tokens, usePalette } from '../theme';
 import { byId, type Offer } from '../types';
 
 export function DiscoverScreen() {
   const { data, baseUrl, run } = useKorak();
   const p = usePalette();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const [track, setTrack] = useState('');
-  const [searching, setSearching] = useState(false);
+  const insets = useSafeAreaInsets();
   const [toast, setToast] = useState('');
   const exitRef = useRef<(dir: 1 | -1) => void>(() => {});
 
@@ -38,10 +37,9 @@ export function DiscoverScreen() {
     return data.offers.filter((offer) => {
       // Saved offers stay swipeable. Only this visit's swipes leave the stack.
       if (unavailable(offer)) return false;
-      if (track && offer.track !== track) return false;
       return true;
     });
-  }, [data, track]);
+  }, [data]);
   const signature = matches.map((offer) => offer.id).join(',');
   const [deck, setDeck] = useState(() => ({
     signature,
@@ -99,28 +97,25 @@ export function DiscoverScreen() {
         accessibilityRole="button"
         accessibilityLabel={`Profil, ${data.me.name}`}
         onPress={() => navigation.navigate('Profil')}
-        style={styles.avatarHit}
+        style={[styles.avatarHit, { top: insets.top + 8 }]}
       >
         <View style={[styles.avatar, { backgroundColor: p.elevated }]}>
           <Text style={{ color: p.purple, fontWeight: '800' }}>{data.me.name[0]}</Text>
         </View>
       </PressableScale>
-      <View style={styles.stage}>
+      <View style={[styles.stage, { marginTop: insets.top + 60 }]}>
         {cards.length === 0 ? (
           <View style={styles.empty}>
-            <Text style={[styles.emptyTitle, { color: p.ink }]}>
-              {track ? 'Nema prilika za ovu oblast' : 'Pogledao si sve ponude'}
-            </Text>
+            <Text style={[styles.emptyTitle, { color: p.ink }]}>Pogledao si sve ponude</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => {
                 void hapticSelection();
                 setDeck({ signature, order: matches.map((offer) => offer.id), skipped: [] });
-                if (track) setTrack('');
               }}
               style={[styles.reset, { backgroundColor: p.purple }]}
             >
-              <Text style={{ color: p.onAccent, fontWeight: '700' }}>{track ? 'Prikaži sve' : 'Prikaži ponovo'}</Text>
+              <Text style={{ color: p.onAccent, fontWeight: '700' }}>Prikaži ponovo</Text>
             </Pressable>
           </View>
         ) : (
@@ -182,20 +177,6 @@ export function DiscoverScreen() {
           </Round>
         </View>
       ) : null}
-      {searching ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tracks} contentContainerStyle={styles.trackContent}>
-          <TrackChip label="Sve" selected={!track} onPress={() => setTrack('')} />
-          {tracks.map((name) => (
-            <TrackChip key={name} label={name} selected={track === name} onPress={() => setTrack(name)} />
-          ))}
-        </ScrollView>
-      ) : null}
-      <GlassSurface tint={tokens.deep} fallbackColor="rgba(0, 53, 84, 0.78)" style={styles.play}>
-        <PlayLink label="Pitanje dana" onPress={() => navigation.navigate('Pitanje')} />
-        <PlayLink label="2:1 izazov" onPress={() => navigation.navigate('Izazov')} />
-        <PlayLink label="Takmičenja" onPress={() => navigation.navigate('Takmicenja')} />
-        <PlayLink label="Pretraga" selected={searching} onPress={() => setSearching((value) => !value)} />
-      </GlassSurface>
       {toast ? (
         <View style={styles.toast} pointerEvents="none">
           <Text style={{ color: p.white, fontWeight: '700' }}>{toast}</Text>
@@ -402,33 +383,11 @@ function Round({
   );
 }
 
-function PlayLink({ label, onPress, selected }: { label: string; onPress: () => void; selected?: boolean }) {
-  const p = usePalette();
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={styles.playHit}>
-      <Text style={[styles.playText, { color: selected ? p.onAccent : p.white }, selected && { backgroundColor: p.purple }]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-function TrackChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  const p = usePalette();
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={styles.trackHit}>
-      <Text style={[styles.trackText, { color: selected ? p.onAccent : p.white, backgroundColor: selected ? p.purple : p.elevated }]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  avatarHit: { position: 'absolute', top: 54, right: 16, zIndex: 20, minWidth: 44, minHeight: 44 },
+  avatarHit: { position: 'absolute', top: 8, right: 16, zIndex: 20, minWidth: 44, minHeight: 44 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  stage: { flex: 1, marginTop: 108, marginHorizontal: 16, marginBottom: 168 },
+  stage: { flex: 1, marginHorizontal: 16, marginBottom: 8 },
   card: { ...StyleSheet.absoluteFill, borderRadius: 28, overflow: 'hidden', backgroundColor: tokens.black },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' },
   copy: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, gap: 4 },
@@ -441,27 +400,11 @@ const styles = StyleSheet.create({
   stampSkip: { left: 18 },
   stampSave: { right: 18 },
   stampText: { fontWeight: '800', letterSpacing: 1, fontSize: 18 },
-  actions: { position: 'absolute', left: 0, right: 0, bottom: 92, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 14 },
+  actions: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 14, paddingBottom: 12 },
   round: { width: 58, height: 58, borderRadius: 29, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   roundSmall: { width: 48, height: 48, borderRadius: 24 },
-  play: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
-    bottom: 16,
-    borderRadius: 22,
-    flexDirection: 'row',
-    padding: 6,
-    gap: 4,
-  },
-  playHit: { flex: 1, minHeight: 44, justifyContent: 'center' },
-  playText: { textAlign: 'center', fontWeight: '700', fontSize: 12, lineHeight: 16, borderRadius: 16, overflow: 'hidden', paddingVertical: 10, paddingHorizontal: 4 },
-  tracks: { position: 'absolute', left: 12, right: 12, bottom: 156, maxHeight: 52 },
-  trackContent: { gap: 8, alignItems: 'center' },
-  trackHit: { minHeight: 44, justifyContent: 'center' },
-  trackText: { overflow: 'hidden', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 10, fontWeight: '700', fontSize: 13 },
   empty: { flex: 1, justifyContent: 'center', gap: 12 },
   emptyTitle: { fontSize: 28, fontWeight: '700' },
   reset: { alignSelf: 'flex-start', minHeight: 44, borderRadius: 13, paddingHorizontal: 16, justifyContent: 'center' },
-  toast: { position: 'absolute', top: 108, alignSelf: 'center', backgroundColor: tokens.deep, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10 },
+  toast: { position: 'absolute', top: 64, alignSelf: 'center', backgroundColor: tokens.deep, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10 },
 });

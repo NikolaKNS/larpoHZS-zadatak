@@ -275,8 +275,6 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
 
 export function DeckHome() {
   const { offers, saved, companies, applications, run } = useApp();
-  const [track, setTrack] = useState('');
-  const [searching, setSearching] = useState(false);
   const [message, notify] = useState('');
   useEffect(() => {
     if (!message) return undefined;
@@ -284,7 +282,7 @@ export function DeckHome() {
     return () => clearTimeout(timer);
   }, [message]);
   // Bookmarks stay in the deck. A card leaves only after it is swiped in this visit.
-  const matches = offers.filter((offer) => open(offer) && offer.left >= 1 && (!track || offer.track === track));
+  const matches = offers.filter((offer) => open(offer) && offer.left >= 1);
   return (
     <section className="deck-home" aria-label="Otkrij">
       <Deck
@@ -295,31 +293,49 @@ export function DeckHome() {
         run={run}
         notify={notify}
       />
-      {searching ? (
-        <div className="track-row" role="group" aria-label="Oblast">
-          <button type="button" aria-pressed={track === ''} onClick={() => setTrack('')}>
-            Sve
-          </button>
-          {tracks.map((name) => (
-            <button key={name} type="button" aria-pressed={track === name} onClick={() => setTrack(name)}>
-              {name}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <nav className="play-bar" aria-label="Igrice">
-        <a href="/daily">Pitanje dana</a>
-        <a href="/challenge">2:1 izazov</a>
-        <a href="/ideas">Takmičenja</a>
-        <button type="button" aria-pressed={searching} onClick={() => setSearching((value) => !value)}>
-          Pretraga
-        </button>
-      </nav>
       {message ? (
         <div id="toast" role="status">
           {message}
         </div>
       ) : null}
+    </section>
+  );
+}
+
+export function SearchPage() {
+  const { offers, companies } = useApp();
+  const [track, setTrack] = useState('');
+  const matches = offers.filter((offer) => open(offer) && offer.left >= 1 && (!track || offer.track === track));
+  return (
+    <section className="narrow stack search-page">
+      <h1>Pretraga</h1>
+      <p>Filtriraj prilike po oblasti. Sačuvane ostaju u špilu.</p>
+      <div className="row" role="group" aria-label="Oblast">
+        <button type="button" className={track === '' ? 'primary' : 'secondary'} aria-pressed={track === ''} onClick={() => setTrack('')}>
+          Sve
+        </button>
+        {tracks.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className={track === name ? 'primary' : 'secondary'}
+            aria-pressed={track === name}
+            onClick={() => setTrack(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p>{matches.length} prilika</p>
+      {matches.slice(0, 40).map((offer) => (
+        <article key={offer.id} className="panel stack">
+          <h2>{offer.title}</h2>
+          <p>{byId(companies, offer.companyId)?.name}</p>
+          <a className="button secondary" href={'/apply/' + offer.id}>
+            Otvori
+          </a>
+        </article>
+      ))}
     </section>
   );
 }

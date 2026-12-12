@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { useState, useEffect, useRef } from 'react';
 import { State, useApp, Icon, byId } from './ui';
 import { Feed, Apply, Applications, Publish } from './offers';
-import { DeckHome } from './deck';
+import { DeckHome, SearchPage } from './deck';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor, Challenge } from './work';
 import { Daily } from './daily';
 import { CustomCursor } from './custom-cursor';
@@ -180,6 +180,77 @@ function QuickAccess() {
     </section>
   );
 }
+function TabIcon({ children }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
+function StudentTabBar() {
+  const items = [
+    {
+      href: '/',
+      label: 'Početna',
+      icon: (
+        <TabIcon>
+          <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" />
+        </TabIcon>
+      ),
+    },
+    {
+      href: '/daily',
+      label: 'Pitanje dana',
+      icon: (
+        <TabIcon>
+          <path d="M6 16.5 4 20l4-1.2A8 8 0 1 0 6 16.5z" />
+          <path d="M9.2 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1 1-1 1.7V14" />
+          <circle cx="12" cy="16.6" r="0.7" fill="currentColor" stroke="none" />
+        </TabIcon>
+      ),
+    },
+    {
+      href: '/challenge',
+      label: '2:1 izazov',
+      icon: (
+        <TabIcon>
+          <path d="M13 3 6 13h6l-1 8 7-11h-6z" />
+        </TabIcon>
+      ),
+    },
+    {
+      href: '/ideas',
+      label: 'Takmičenja',
+      icon: (
+        <TabIcon>
+          <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+          <path d="M8 6H5a4 4 0 0 0 4 4m7-4h3a4 4 0 0 1-4 4M12 13v3m-4 3h8" />
+        </TabIcon>
+      ),
+    },
+    {
+      href: '/search',
+      label: 'Pretraga',
+      icon: (
+        <TabIcon>
+          <circle cx="11" cy="11" r="6" />
+          <path d="m20 20-3.5-3.5" />
+        </TabIcon>
+      ),
+    },
+  ];
+  return (
+    <nav className="app-tabs" aria-label="Odeljci">
+      {items.map((item) => (
+        <a key={item.href} href={item.href} aria-label={item.label} aria-current={path === item.href ? 'page' : undefined}>
+          {item.icon}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 function Page() {
   const { me, offers, rooms } = useApp();
   const id = path.split('/').pop();
@@ -196,6 +267,7 @@ function Page() {
     if (path === '/profile') return <Portfolio />;
     if (path === '/ideas/new') return <Pitch />;
     if (path === '/challenge') return <Challenge />;
+    if (path === '/search') return <SearchPage />;
   }
   if (company && path === '/company/new') return <Publish />;
   if (company && path === '/ideas/competitions/new') return <Contest />;
@@ -259,6 +331,7 @@ function App() {
       )}
       {data ? (
         <State.Provider value={{ ...data, run }}>
+          <div className={data.me.role === 'students' ? 'has-tabs' : undefined}>
           <Header />
           {home && data.me.role !== 'students' && <QuickAccess />}
           {deckHome ? (
@@ -274,6 +347,8 @@ function App() {
             {data.me.role === 'students' && <a href="/challenge"> · Izazov 2:1</a>}
           </footer>
           )}
+          {data.me.role === 'students' ? <StudentTabBar /> : null}
+          </div>
         </State.Provider>
       ) : (
         <main>

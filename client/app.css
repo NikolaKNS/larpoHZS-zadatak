@@ -965,7 +965,11 @@ button.daily-option.is-wrong {
   background: var(--black);
   display: flex;
   flex-direction: column;
-  padding: 64px 16px 112px;
+  padding: 64px 16px calc(72px + env(safe-area-inset-bottom));
+}
+.has-tabs main,
+.has-tabs .search-page {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
 .deck-home .deck-block {
   flex: 1;
@@ -991,66 +995,39 @@ button.daily-option.is-wrong {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.play-bar {
+.app-tabs {
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: 8;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
   display: flex;
-  gap: 8px;
-  width: min(720px, calc(100% - 24px));
-  padding: 8px;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--deep) 78%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sky) 45%, transparent);
-  box-shadow: 0 16px 40px #000000aa;
-  backdrop-filter: blur(22px);
+  align-items: center;
+  height: calc(49px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(5, 25, 35, 0.92);
+  border-top: 1px solid rgba(0, 166, 251, 0.28);
+  backdrop-filter: blur(20px);
 }
-.play-bar a,
-.play-bar button {
+nav.app-tabs a {
   flex: 1;
   min-height: 44px;
-  border-radius: 16px;
-  background: transparent;
-  color: var(--text);
-  border: 0;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.15;
-  padding: 8px 2px;
-  white-space: normal;
-  overflow-wrap: normal;
-}
-.play-bar a:hover,
-.play-bar button:hover,
-.play-bar button[aria-pressed='true'] {
-  background: var(--sky);
-  color: var(--on-sky);
-}
-.track-row {
-  position: fixed;
-  left: 50%;
-  bottom: 84px;
-  transform: translateX(-50%);
-  z-index: 8;
   display: flex;
-  gap: 8px;
-  width: min(720px, calc(100% - 24px));
-  overflow: auto;
-  padding: 8px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--ink) 88%, transparent);
-  border: 1px solid var(--baltic);
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  color: #8e8e93;
+  background: transparent;
+  border-radius: 0;
+  font-size: 0;
 }
-.track-row button {
-  min-height: 44px;
-  white-space: nowrap;
-  background: var(--deep);
-  color: var(--text);
-  border-radius: 999px;
+nav.app-tabs a:hover,
+nav.app-tabs a[aria-current='page'] {
+  background: transparent;
+  color: var(--sky);
 }
-.track-row button[aria-pressed='true'] {
-  background: var(--sky);
-  color: var(--on-sky);
+.app-tabs svg {
+  width: 26px;
+  height: 26px;
 }

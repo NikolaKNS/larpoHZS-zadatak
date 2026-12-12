@@ -29,7 +29,7 @@ async function checkFeed(browser, width, height) {
     await once(server, 'listening');
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.waitForSelector('.deck-card');
-    await page.waitForSelector('.play-bar');
+    await page.waitForSelector('.app-tabs');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     const first = await page.locator('.deck-card h2').last().textContent();
     await page.getByRole('button', { name: 'Preskoči' }).click();
@@ -40,9 +40,6 @@ async function checkFeed(browser, width, height) {
     }, first);
     await page.getByRole('button', { name: 'Sačuvaj' }).click();
     await page.waitForSelector('#toast');
-    await page.getByRole('button', { name: 'Pretraga' }).click();
-    await page.getByRole('button', { name: 'Sve' }).click();
-    await page.waitForTimeout(200);
     const titles = await page.locator('.deck-card h2').allTextContents();
     assert.ok(titles.length);
     await page.goto('http://127.0.0.1:' + server.address().port + '/saved');

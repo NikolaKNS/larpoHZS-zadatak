@@ -20,7 +20,7 @@ export function ApplicationsScreen() {
       {applications.length === 0 ? (
         <Panel>
           <Text style={[styles.empty, { color: p.ink }]}>Još nema prijava.</Text>
-          <Button label="Pronađi priliku" onPress={() => navigation.navigate('Otkrij')} />
+          <Button label="Pronađi priliku" onPress={() => navigation.navigate('Tabs', { screen: 'Pocetna' })} />
         </Panel>
       ) : (
         applications.map((application, index) => (

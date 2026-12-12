@@ -100,7 +100,7 @@ function createServer(file) {
       if (get && url === '/app.js') return send(200, js, 'text/javascript');
       if (
         get &&
-        /^\/(daily|applications|profile|ideas(\/new|\/competitions\/new)?|challenge|saved|apply\/\d+|company(\/new)?|mentor|mentoring\/\d+)?$/.test(
+        /^\/(daily|applications|profile|ideas(\/new|\/competitions\/new)?|challenge|search|saved|apply\/\d+|company(\/new)?|mentor|mentoring\/\d+)?$/.test(
           url,
         )
       )

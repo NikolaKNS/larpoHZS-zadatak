@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { StyleSheet } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { StyleSheet, View } from 'react-native';
 import { GlassSurface } from './glass';
 import { ApplicationsScreen } from './screens/Applications';
 import { ApplyScreen } from './screens/Apply';
@@ -12,10 +13,11 @@ import { MentorHome } from './screens/MentorHome';
 import { PortfolioScreen } from './screens/Portfolio';
 import { ProfileScreen } from './screens/Profile';
 import { QuestionScreen } from './screens/Question';
+import { SearchScreen } from './screens/Search';
 import { RoleHome } from './screens/RoleHome';
 import { RoomScreen } from './screens/Room';
 import { AppIcon } from './symbol';
-import { usePalette } from './theme';
+import { tokens, usePalette } from './theme';
 import { ShowsTabBar } from './ui';
 import type { SFSymbol } from 'expo-symbols';
 import type { ComponentProps } from 'react';
@@ -27,6 +29,14 @@ const Tabs = createBottomTabNavigator();
 
 function TabGlass() {
   return <GlassSurface separator="top" style={StyleSheet.absoluteFill} />;
+}
+
+function StudentTabBackground() {
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(5, 25, 35, 0.92)' }]}>
+      <BlurView tint="dark" intensity={48} style={StyleSheet.absoluteFill} />
+    </View>
+  );
 }
 
 function icon(ios: SFSymbol, fallback: ComponentProps<typeof Ionicons>['name']) {
@@ -85,16 +95,68 @@ function CompanyNav() {
 
 const StudentStack = createNativeStackNavigator();
 
+function useStudentTabOptions() {
+  return {
+    headerShown: false,
+    tabBarShowLabel: false,
+    animation: 'fade' as const,
+    tabBarActiveTintColor: tokens.sky,
+    tabBarInactiveTintColor: '#8E8E93',
+    tabBarStyle: {
+      backgroundColor: 'transparent',
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: 'rgba(0, 166, 251, 0.28)',
+      elevation: 0,
+    },
+    tabBarBackground: () => <StudentTabBackground />,
+    tabBarItemStyle: { minHeight: 44 },
+    tabBarHideOnKeyboard: true,
+  };
+}
+
+function StudentDock() {
+  const options = useStudentTabOptions();
+  return (
+    <Tabs.Navigator screenOptions={options}>
+      <Tabs.Screen
+        name="Pocetna"
+        component={DiscoverScreen}
+        options={{ tabBarAccessibilityLabel: 'Početna', tabBarIcon: icon('house.fill', 'home') }}
+      />
+      <Tabs.Screen
+        name="Pitanje"
+        component={QuestionScreen}
+        options={{
+          tabBarAccessibilityLabel: 'Pitanje dana',
+          tabBarIcon: icon('questionmark.bubble', 'chatbubble-ellipses-outline'),
+        }}
+      />
+      <Tabs.Screen
+        name="Izazov"
+        component={ChallengeScreen}
+        options={{ tabBarAccessibilityLabel: '2:1 izazov', tabBarIcon: icon('bolt', 'flash-outline') }}
+      />
+      <Tabs.Screen
+        name="Takmicenja"
+        component={CompetitionsScreen}
+        options={{ tabBarAccessibilityLabel: 'Takmičenja', tabBarIcon: icon('trophy', 'trophy-outline') }}
+      />
+      <Tabs.Screen
+        name="Pretraga"
+        component={SearchScreen}
+        options={{ tabBarAccessibilityLabel: 'Pretraga', tabBarIcon: icon('magnifyingglass', 'search-outline') }}
+      />
+    </Tabs.Navigator>
+  );
+}
+
 export function StudentTabs() {
   const stackOptions = useStackOptions();
   return (
     <ShowsTabBar.Provider value={false}>
       <StudentStack.Navigator screenOptions={stackOptions}>
-        <StudentStack.Screen name="Otkrij" component={DiscoverScreen} />
+        <StudentStack.Screen name="Tabs" component={StudentDock} />
         <StudentStack.Screen name="Apply" component={ApplyScreen} />
-        <StudentStack.Screen name="Pitanje" component={QuestionScreen} />
-        <StudentStack.Screen name="Izazov" component={ChallengeScreen} />
-        <StudentStack.Screen name="Takmicenja" component={CompetitionsScreen} />
         <StudentStack.Screen name="Prijave" component={ApplicationsScreen} />
         <StudentStack.Screen name="Room" component={RoomScreen} />
         <StudentStack.Screen name="Portfolio" component={PortfolioScreen} />
