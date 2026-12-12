@@ -4,7 +4,8 @@ Expo (React Native, TypeScript) client for the same Node API as the web app. The
 
 What works:
 
-- Demo role picker (Mina, Vuk, student Una, Nordeus, Most Softver, mentor Una, Luka — whoever `GET /api` returns)
+- Sign in, register as a student, company or mentor, or pick a demo account when enabled
+- Live updates from the same database as the desktop app
 - **Otkrij**: vertical swipe through offers, photos, bookmark, kind filter
 - Apply, pair invite, **Moje prijave**, propose and confirm a mentor slot, team room chat, revise the solution
 - Mentor: assigned teams and slot confirmation
@@ -16,7 +17,7 @@ Not ported: ideas, competitions, publishing a new offer, the 2:1 challenge.
 
 ## Run on a Mac (iOS Simulator)
 
-Terminal 1, repository root — the API:
+Use Node.js 24 or newer. In terminal 1, run the API from the repository root.
 
 ```bash
 npm ci
@@ -29,7 +30,7 @@ Terminal 2:
 
 ```bash
 cd mobile
-npm install
+npm ci
 npx expo start
 ```
 
@@ -37,7 +38,7 @@ Press `i` for the iOS Simulator. The default API URL is `http://localhost:8011`,
 
 ## Physical phone
 
-1. Put the Mac and the phone on the same Wi-Fi.
+1. Put the Mac and the phone on the same trusted Wi-Fi. Use only fictional data and throwaway passwords on this local HTTP connection.
 2. Read the Mac's LAN address, for example `ipconfig getifaddr en0`.
 3. From the repository root, listen on every interface:
 
@@ -53,15 +54,19 @@ EXPO_PUBLIC_API_URL=http://192.168.1.20:8011
 
 Replace `192.168.1.20` with your LAN address. Then `npx expo start -c`.
 
-Or type the same URL into **Adresa servera** on the role screen and tap **Sačuvaj adresu**. No rebuild.
+Or type the same URL into **Adresa servera** on the login screen and tap **Sačuvaj adresu**. No rebuild.
 
 5. `npx expo start`, then scan the QR code with Expo Go.
 
 An Android emulator uses `http://10.0.2.2:8011` instead of `localhost`.
 
-## Role
+## Accounts and live updates
 
-The app stores the role key (`students-1`, `companies-1`, `mentors-1`, …) and sends it on every request. On a phone it also sends `Cookie: role=<key>`, because React Native does not keep the HttpOnly cookie. Browsers cannot set that header, so the app also sends `X-Korak-Role`. The server still accepts the original cookie. The header is used only when it matches `role-id`.
+Choose **Registruj se** to create an account. To register a mentor, first sign in as the company and tap its name to find the invitation code. Tap your name and **Odjavi se** to sign out before changing accounts or servers.
+
+For a rehearsal, open **Prijave** as Vuk on the phone. Sign in as Mina on the desktop and invite Vuk to the design workshop. The invitation should appear on the phone immediately. Confirm it and watch the company inbox as Nordeus. Set `KORAK_DEMO=0` on the server to disable demo sign-in.
+
+The app saves the server address. It holds the session token in memory, so reopening the app from a cold start requires signing in again. The API uses bearer authorization. The app sends the token in the first WebSocket message on `/api/live`. After a disconnect, **Povezivanje…** indicates that the app is retrying. Reconnecting restores the latest view for the signed-in account.
 
 ## Check
 
@@ -71,4 +76,4 @@ npx tsc --noEmit
 npx expo export --platform web
 ```
 
-From the repository root, `npm test` still covers the API, including the new header.
+From the repository root, `npm test` covers the API and the mobile client's reconnection and logout behavior.

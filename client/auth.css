@@ -1,0 +1,80 @@
+.auth {
+  display: grid;
+  place-items: center;
+  padding-block: 20px;
+}
+.auth-panel {
+  width: min(100%, 960px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  overflow: hidden;
+}
+.auth-form {
+  padding: 32px clamp(30px, 4vw, 56px);
+  align-content: center;
+  gap: 16px;
+}
+.auth-form small {
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+.auth-form [role='alert'] {
+  position: static;
+  transform: none;
+  width: auto;
+  color: #92213d;
+  background: none;
+}
+.auth aside {
+  display: flex;
+  flex-direction: column;
+  background: var(--pale);
+}
+.auth aside > img {
+  flex: 1;
+  width: 100%;
+  min-height: 168px;
+  height: 0;
+  object-fit: cover;
+}
+.auth aside > :last-child {
+  padding: clamp(24px, 3vw, 36px);
+}
+.auth-demo .row {
+  gap: 8px;
+}
+.auth-demo strong {
+  width: 84px;
+  font-size: 0.92rem;
+}
+.auth-demo button {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.auth-demo .link {
+  font-size: 0.92rem;
+}
+.auth-demo svg {
+  transform: rotate(-45deg);
+}
+@media (max-width: 900px) {
+  .auth-demo strong {
+    width: 100%;
+  }
+}
+@media (max-width: 780px) {
+  .auth-panel {
+    max-width: 480px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-form,
+  .auth aside > :last-child {
+    padding: 24px 20px;
+    gap: 16px;
+  }
+  .auth aside > img,
+  .auth aside:not(:has(.auth-demo)) {
+    display: none;
+  }
+}

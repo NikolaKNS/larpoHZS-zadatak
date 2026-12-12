@@ -29,7 +29,7 @@ export function RoleHome() {
       </View>
       <Panel>
         <Text style={styles.body}>{copy}</Text>
-        <Button label="Promeni demo ulogu" onPress={() => setPicking(true)} />
+        <Button label="Moj nalog" onPress={() => setPicking(true)} />
       </Panel>
       <Text style={styles.footer}>Lokalna proba sa izmišljenim timovima.</Text>
     </Frame>

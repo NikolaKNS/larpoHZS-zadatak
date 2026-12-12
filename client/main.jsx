@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { Auth } from './auth';
+import { authenticate, useSession } from './session';
 import { State, useApp, Icon, byId } from './ui';
 import { Feed, Apply, Applications, Publish } from './offers';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor, Challenge } from './work';
@@ -20,7 +22,7 @@ import MentoringIcon from '@hugeicons/core-free-icons/MentoringIcon';
 import Message01Icon from '@hugeicons/core-free-icons/Message01Icon';
 
 const path = location.pathname.replace(/\/$/, '') || '/';
-const roles = { students: 'Učenici', companies: 'Kompanije', mentors: 'Mentori' };
+const roles = { students: 'Učenik', companies: 'Kompanija', mentors: 'Mentor' };
 const links = {
   students: [
     ['/', 'discover', 'Otkrij'],
@@ -37,8 +39,7 @@ const links = {
   mentors: [['/mentor', 'users', 'Mentorstvo']],
 };
 function Header() {
-  const app = useApp();
-  const { me, run } = app;
+  const { me, run, inviteCode, connected } = useApp();
   const nav = links[me.role];
   const picker = useRef();
   useEffect(() => {
@@ -73,33 +74,30 @@ function Header() {
           ))}
         </nav>
         <details ref={picker} className="switch">
-          <summary title="Promeni demo ulogu">
+          <summary title="Moj nalog">
             <span className="avatar">{me.name[0]}</span>
-            {me.name}
+            <span className="identity">
+              <strong>{me.name}</strong>
+              <small role="status" className={connected ? 'online' : ''}>
+                {connected ? 'Uživo' : 'Povezivanje…'}
+              </small>
+            </span>
             <Icon name="down" />
           </summary>
           <div className="panel stack">
-            <strong>Promeni demo ulogu</strong>
-            {Object.entries(roles).map(([role, label]) => (
-              <section key={role}>
-                <h3>{label}</h3>
-                <div className="row">
-                  {app[role].map((p) => (
-                    <button
-                      className={
-                        'secondary' + (role === me.role && p.id === me.id ? ' active' : '')
-                      }
-                      key={p.id}
-                      onClick={() =>
-                        run({ action: 'switch', key: role + '-' + p.id }, links[role][0][0])
-                      }
-                    >
-                      {p.name}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
+            <strong>{me.name} · {roles[me.role]}</strong>
+            {inviteCode && (
+              <label>
+                Pozivni kod za mentore
+                <input readOnly value={inviteCode} onFocus={(e) => e.target.select()} />
+              </label>
+            )}
+            <a className="link" href="/login" target="_blank" rel="noopener">
+              Otvori drugi nalog u novoj kartici ↗
+            </a>
+            <button className="secondary" onClick={() => run({ action: 'logout' })}>
+              Odjavi se
+            </button>
           </div>
         </details>
       </div>
@@ -187,41 +185,16 @@ function Page() {
     </a>
   );
 }
-async function request(body) {
-  const response = await fetch(
-    '/api',
-    body
-      ? {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }
-      : {},
-  );
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error);
-  return data;
-}
 function App() {
-  const [data, set] = useState(),
-    [error, fail] = useState('');
+  const { data, run, connected, error, fail, authPage } = useSession();
   useEffect(() => {
-    request()
-      .then(set)
-      .catch((e) => fail(e.message));
-  }, []);
-  async function run(body, to) {
-    fail('');
-    try {
-      const updated = await request({ key: data.me.key, ...body });
-      if (to) location.assign(to);
-      else set(updated);
-      return true;
-    } catch (e) {
-      fail(e.message);
-      return false;
-    }
-  }
+    if (data?.me) document.title = data.me.name + ' · ' + roles[data.me.role] + ' · Korak';
+    else if (authPage) document.title = (path === '/login' ? 'Prijava' : 'Registracija') + ' · Korak';
+  }, [data?.me?.key]);
+  if (authPage && data)
+    return (
+      <Auth register={path === '/register'} authenticate={authenticate} demoAccounts={data.demoAccounts} />
+    );
   const start = path === '/' && data?.me.role === 'students';
   const home =
     !!data &&
@@ -237,7 +210,7 @@ function App() {
         </button>
       )}
       {data ? (
-        <State.Provider value={{ ...data, run }}>
+        <State.Provider value={{ ...data, connected, run }}>
           {start && <SignalMap />}
           <Header />
           {home && <QuickAccess />}

@@ -6,7 +6,7 @@ export type Person = { id: number; name: string };
 
 export type Mentor = Person & {
   companyId: number;
-  specialty: string;
+  specialty?: string;
   free: string[];
   available: boolean;
 };
@@ -134,6 +134,8 @@ export type DailyReportRow = {
 };
 
 export type Snapshot = {
+  version: number;
+  inviteCode?: string;
   me: Me;
   students: Person[];
   saved: number[];

@@ -13,12 +13,33 @@
 #feed {
   max-width: 1020px;
 }
-.switch h3 {
-  margin-bottom: 8px;
-  font-size: 15px;
+.identity {
+  display: grid;
+  max-width: clamp(90px, 11vw, 160px);
 }
-.switch .row {
-  gap: 6px;
+.identity strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.identity small {
+  font-size: 12px;
+  color: #885113;
+}
+.identity small::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 5px;
+}
+.identity .online {
+  color: #12644d;
+}
+.switch[open] > summary {
+  margin: 0;
 }
 .sr-only {
   position: absolute;
@@ -49,6 +70,11 @@
 [role='alert']:hover {
   transform: translateX(-50%);
 }
+@media (min-width: 1031px) {
+  nav a {
+    padding-inline: 9px;
+  }
+}
 @media (min-width: 781px) {
   .bar {
     width: calc(100% - 48px);
@@ -65,6 +91,28 @@
   }
   nav {
     gap: 1px;
+  }
+}
+@media (min-width: 781px) and (max-width: 930px) {
+  .bar:has(nav a:nth-child(6)) {
+    flex-wrap: wrap;
+    padding-block: 10px;
+    gap: 5px;
+  }
+  nav:has(a:nth-child(6)) {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+  }
+}
+@media (max-width: 520px) {
+  .bar {
+    padding-inline: 8px;
+  }
+  nav a {
+    font-size: clamp(10px, 3vw, 12px);
+    overflow-wrap: normal;
+    text-align: center;
   }
 }
 main:has(#feed) {

@@ -6,21 +6,24 @@ import { cardShadow, colors } from './theme';
 
 export function BrandBar() {
   const insets = useSafeAreaInsets();
-  const { data, setPicking } = useKorak();
+  const { data, setPicking, reconnecting } = useKorak();
   return (
     <View style={[styles.brandBar, { paddingTop: insets.top + 8 }]}>
-      <Text style={styles.brand}>❯❯ Korak</Text>
+      <View>
+        <Text style={styles.brand}>❯❯ Korak</Text>
+        {reconnecting ? <Text style={styles.muted}>Povezivanje…</Text> : null}
+      </View>
       {data ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Promeni demo ulogu, sada ${data.me.name}`}
+          accessibilityLabel={`Nalog, sada ${data.me.name}`}
           onPress={() => setPicking(true)}
           style={({ pressed }) => [styles.roleChip, pressed && styles.pressed]}
         >
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{data.me.name[0]}</Text>
           </View>
-          <Text style={styles.roleName}>{data.me.name}</Text>
+          <Text numberOfLines={1} style={styles.roleName}>{data.me.name}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -223,7 +226,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   brand: { fontSize: 22, fontWeight: '800', letterSpacing: -0.6, color: colors.ink },
-  roleChip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  roleChip: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   avatar: {
     width: 34,
     height: 34,
@@ -233,7 +236,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { color: colors.avatarInk, fontWeight: '700', fontSize: 15 },
-  roleName: { fontWeight: '700', color: colors.ink, fontSize: 15 },
+  roleName: { flexShrink: 1, fontWeight: '700', color: colors.ink, fontSize: 15 },
   scroll: { padding: 16, paddingBottom: 36, gap: 14 },
   panel: {
     backgroundColor: colors.white,

@@ -95,7 +95,7 @@ export function PortfolioScreen() {
           </Panel>
         );
       })}
-      <Button kind="secondary" label="Promeni demo ulogu" onPress={() => setPicking(true)} />
+      <Button kind="secondary" label="Moj nalog" onPress={() => setPicking(true)} />
     </Frame>
   );
 }
