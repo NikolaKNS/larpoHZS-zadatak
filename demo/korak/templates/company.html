@@ -1,0 +1,38 @@
+{% extends "shell.html" %}
+{% block main %}
+<div class="wrap stack">
+  <div class="between">
+    <div>
+      <p class="eyebrow">{{ company.name }} · Kompanija</p>
+      <h1>Prilike i prijave</h1>
+    </div>
+    <a class="button primary" href="{% url 'company_new' %}">+ Nova prilika</a>
+  </div>
+  {% for offer in offers %}
+    <section class="panel stack">
+      <div class="between">
+        <span class="eyebrow">{{ offer.get_kind_display }} · {% if offer.closed %}Prijave zatvorene{% else %}Prijave do {{ offer.deadline|date:"d.m. H:i" }}{% endif %}</span>
+        <span class="tag">Slobodno {{ offer.remaining }} / {{ offer.capacity }} · {% if offer.selective %}prijave{% else %}osobe{% endif %}</span>
+      </div>
+      <div class="between">
+        <h2>{{ offer.title }}</h2>
+        {% if not offer.closed %}<a class="link" href="{% url 'feed' %}?offer={{ offer.pk }}">Otvori oglas ↗</a>{% endif %}
+      </div>
+      <p class="muted">{% if offer.selective %}Izbor po rešenju · {{ offer.mentor.name }} · Odluka {{ offer.decision }}{% else %}Direktna prijava · {{ offer.schedule }}{% endif %}</p>
+      {% for entry in offer.inbox %}
+        <div class="between">
+          <strong>{% if entry.status == "submitted" and not entry.reviewed %}Rešenje #{{ entry.pk }}{% if entry.partner_id %} · Par{% endif %}{% else %}{{ entry.members|join:" i " }}{% endif %}</strong>
+          <div class="row">
+            <span class="tag">{% if entry.delivered %}Ponuda ispunjena{% elif entry.reviewed and entry.status == "submitted" %}Čeka odluku{% else %}{{ entry.get_status_display }}{% endif %}</span>
+            <a class="link" href="{% url 'company_review' entry.pk %}">{% if entry.status == "submitted" %}{% if entry.reviewed %}Odluči{% else %}Pregledaj{% endif %}{% else %}Detalji{% endif %} →</a>
+          </div>
+        </div>
+      {% empty %}
+        <p class="muted">Još nema prijava. Podeli link oglasa sa školama.</p>
+      {% endfor %}
+    </section>
+  {% empty %}
+    <div class="panel">Objavi prvu priliku da bi se ovde pojavile prijave učenika.</div>
+  {% endfor %}
+</div>
+{% endblock %}

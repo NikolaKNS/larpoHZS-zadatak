@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Korak · Od igrača do kreatora</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script defer src="{% static 'play.js' %}"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">❯❯ Korak</a>
+  {% if team or mentor %}
+    <a href="/studio/">{{ team|default:mentor }} · Studio</a>
+    <form method="post" action="/challenge/">{% csrf_token %}<button class="link" name="role" value="exit">Izađi</button></form>
+  {% else %}
+    <a href="#mentor">Ulaz za mentore ↗</a>
+  {% endif %}
+</header>
+<main>{% block main %}{% endblock %}</main>
+<footer>Korak &nbsp; / &nbsp; HZS 9 &nbsp; · &nbsp; Lokalna proba sa izmišljenim timovima. Koristi samo probne podatke.</footer>
+</body></html>

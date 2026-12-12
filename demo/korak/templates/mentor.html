@@ -1,0 +1,40 @@
+{% extends "shell.html" %}
+{% block main %}
+<div class="narrow stack">
+  <div class="between">
+    <div>
+      <div class="eyebrow">{{ mentor.company }} · {{ mentor.name }}</div>
+      <h1>Mentorstvo</h1>
+    </div>
+    <a class="button secondary" href="{% url 'mentor' %}">Osveži</a>
+  </div>
+  <p class="muted">Potvrdi predloge za sastanak i odgovori na rešenja učenika. Termini su po vremenu u Beogradu.</p>
+  {% for item in bookings %}
+    <section class="panel stack">
+      <div class="between">
+        <span class="tag">{% if item.status == "pending" %}Novi predlog{% elif item.revision %}Nova verzija{% else %}Potvrđeno{% endif %}</span>
+        <strong>{{ item.slot.start|date:"d.m. · H:i" }} · 30 min</strong>
+      </div>
+      <div>
+        <h2>{{ item.application.members|join:" i " }}</h2>
+        <p class="muted">{{ item.application.title }}</p>
+      </div>
+      {% if item.status == "pending" %}
+        <form method="post" class="row">{% csrf_token %}
+          <input type="hidden" name="actor" value="mentor:{{ mentor.pk }}">
+          <input type="hidden" name="proposal" value="{{ item.pk }}">
+          <button class="primary" name="action" value="accept">Potvrdi termin</button>
+          <button class="secondary" name="action" value="decline">Zatraži drugi termin</button>
+        </form>
+      {% else %}
+        <div><a class="button" href="{% url 'mentoring' item.application.pk %}">Otvori razgovor →</a></div>
+      {% endif %}
+    </section>
+  {% empty %}
+    <section class="panel stack">
+      <h2>Još nema predloga</h2>
+      <p>Ovde će se pojaviti termin kada učenik iz prihvaćene prijave izabere vreme za sastanak.</p>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "shell.html" %}
+{% load static %}
+{% block main %}
+<div id="feed" class="wrap" data-saved="{{ saved_page|yesno:'yes,no' }}">
+  <div class="between feed-title">
+    <h1>{% if saved_page %}Sačuvano{% else %}Otkrij prilike{% endif %}<svg viewBox="0 0 40 38" aria-hidden="true"><path d="M6 17 11 4M17 22 30 10m-7 21 13-3"/></svg></h1>
+    <div class="row tools">
+      <button class="secondary" id="filter-btn" aria-expanded="false" aria-controls="filters"><svg><use href="#filter"/></svg>Filteri</button>
+      <button class="secondary" id="layout-btn" aria-label="Prikaži mrežu" title="Prikaži mrežu"><svg><use href="#grid"/></svg></button>
+    </div>
+  </div>
+  <form id="filters" class="panel row" hidden>
+    <label>Vrsta<select name="kind"><option value="">Sve prilike</option><option value="internship">Prakse</option><option value="event">Događaji</option><option value="workshop">Radionice</option></select></label>
+    <label>Oblast<select name="topic"><option value="">Sve oblasti</option>{% for topic in topics %}<option>{{ topic }}</option>{% endfor %}</select></label>
+    <label>Lokacija<select name="location"><option value="">Sve lokacije</option>{% for location in locations %}<option>{{ location }}</option>{% endfor %}</select></label>
+    <label>Način prijave<select name="pairs"><option value="">Svi načini</option><option value="yes">Moguće u paru</option></select></label>
+    <button class="secondary" type="reset">Obriši filtere</button>
+  </form>
+  <div class="deck">
+    <div id="offers">
+    {% for offer in offers %}
+      <article class="offer" data-offer="{{ offer.pk }}" data-kind="{{ offer.kind }}" data-topic="{{ offer.topic }}" data-location="{{ offer.location }}" data-pairs="{{ offer.pairs|yesno:'yes,no' }}">
+        <div class="poster">
+          <img draggable="false" src="{% static offer.art|add:'.webp' %}" alt="">
+          <span class="category">{{ offer.get_kind_display }}</span>
+        </div>
+        <div class="info">
+          <div class="between">
+            <div class="host">
+              <span class="software-icon" aria-hidden="true"><svg><use href="{% if offer.company.name == 'Nordeus' %}#controller{% else %}#code{% endif %}"/></svg></span>
+              {% include "company_label.html" with host=offer.company %}
+            </div>
+            {% if student %}
+            <form class="bookmark" method="post" action="{% url 'bookmark' offer.pk %}">{% csrf_token %}
+              <input type="hidden" name="actor" value="{{ student.pk }}">
+              <input type="hidden" name="save" value="{{ offer.bookmarked|yesno:'no,yes' }}">
+              {% if saved_page %}<input type="hidden" name="saved_page" value="yes">{% endif %}
+              <button class="secondary round" aria-label="Sačuvaj" title="{{ offer.bookmarked|yesno:'Ukloni iz sačuvanih,Sačuvaj' }}" aria-pressed="{{ offer.bookmarked|yesno:'true,false' }}"><svg><use href="#save"/></svg></button>
+            </form>
+            {% endif %}
+          </div>
+          <div class="pitch-text">
+            <h2>{{ offer.title }}</h2>
+            <p>{{ offer.description }}</p>
+          </div>
+          <div class="facts">
+            <div><svg><use href="#pin"/></svg>{{ offer.location }}</div>
+            <div><svg><use href="#date"/></svg>{{ offer.schedule }}</div>
+            <div><svg><use href="#users"/></svg>{{ offer.pairs|yesno:"Samostalno ili u paru,Samostalno" }}</div>
+            <div><svg><use href="#star"/></svg>{{ offer.benefit }}</div>
+          </div>
+          <div class="offer-foot">
+            <div class="cutoff"><svg><use href="#clock"/></svg>Prijave do {{ offer.deadline|date:"d.m. H:i" }} <span>·</span> Slobodno {{ offer.left }}/{{ offer.capacity }}</div>
+            {% if student %}
+              {% if offer.entry %}
+                <a class="button primary" href="/applications/#prijava-{{ offer.entry.pk }}">{{ offer.entry.get_status_display }} <svg><use href="#arrow"/></svg></a>
+              {% elif offer.closed or not offer.left %}
+                <a class="button secondary" href="{% url 'apply' offer.pk %}">{% if offer.closed %}Prijave su zatvorene{% else %}Sva mesta su popunjena{% endif %}</a>
+              {% elif offer.selective %}
+                <a class="button primary" href="{% url 'apply' offer.pk %}">Odgovori i prijavi se <svg><use href="#arrow"/></svg></a>
+              {% else %}
+                <p class="muted">{{ offer.eligibility }}</p>
+                <div class="row quick">
+                  <form method="post" action="{% url 'apply' offer.pk %}">{% csrf_token %}
+                    <input type="hidden" name="actor" value="{{ student.pk }}">
+                    <button name="action" value="submit" class="primary">Rezerviši mesto <svg><use href="#arrow"/></svg></button>
+                  </form>
+                  <a class="link" href="{% url 'apply' offer.pk %}">{% if offer.pairs %}Prijava u paru{% else %}Detalji{% endif %}</a>
+                </div>
+              {% endif %}
+            {% else %}
+              <details><summary>Detalji za učenike</summary><p>{{ offer.eligibility }} · {{ offer.question }} {{ offer.criteria }} {{ offer.decision }}</p></details>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+    <div id="controls" hidden>
+      <button aria-label="Prethodna prilika" title="Prethodna prilika" class="secondary round prev"><svg><use href="#arrow"/></svg></button>
+      <div id="pages" aria-live="polite"></div>
+      <button aria-label="Sledeća prilika" title="Sledeća prilika" class="secondary round next"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+  <section id="empty" class="panel stack" hidden>
+    <h2>{% if saved_page %}Nema sačuvanih prilika{% else %}Nema takvih prilika{% endif %}</h2>
+    <p>Proveri filtere ili pogledaj ostale prilike.</p>
+    <div><a href="/" class="button primary">Otkrij prilike →</a></div>
+  </section>
+  <div id="toast" role="status" hidden></div>
+</div>
+{% endblock %}

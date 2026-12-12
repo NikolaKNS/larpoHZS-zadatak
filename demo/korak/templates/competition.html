@@ -1,0 +1,48 @@
+{% extends "shell.html" %}
+{% block main %}
+<div class="narrow stack ideas">
+  <a class="link" href="{% url 'ideas' %}">← Ideje</a>
+  <div class="between"><span class="tag">{{ contest.topic|default:"Slobodna tema" }}</span>{% include "company_label.html" with host=contest.company %}</div>
+  <h1>{{ contest.title }}</h1>
+  <section class="panel stack">
+    <div><span class="eyebrow">Kriterijumi izbora</span><p>{{ contest.criteria }}</p></div>
+    <div class="prize"><svg><use href="#trophy"/></svg>{{ contest.reward }}</div>
+    <p class="muted">{% if contest.closed %}Prijave su zatvorene.{% else %}Prijave do {{ contest.deadline|date:"d.m.Y. H:i" }} · Beograd{% endif %} Jedna prijava po učeniku, jedan pobednik.</p>
+    {% if company %}
+      {% if contest.winner_id %}<strong>Pobednička ideja · {{ contest.winner.title }}</strong>
+      {% elif not contest.closed %}
+        <details>
+          <summary>Zatvori prijave ranije</summary>
+          <form method="post" class="stack">{% csrf_token %}
+            <input type="hidden" name="actor" value="{{ company.pk }}">
+            <p>Posle zatvaranja više ne primaš prijave. Ova odluka je konačna.</p>
+            <button class="danger" name="action" value="close">Potvrdi zatvaranje</button>
+          </form>
+        </details>
+      {% endif %}
+    {% elif mine %}
+      <strong>Tvoja prijava · {{ mine.title }}</strong>
+      {% if contest.winner_id %}<p>{% if contest.winner_id == mine.pk %}Tvoja ideja je pobedila!{% else %}Ovog puta je izabrana druga ideja.{% endif %}</p>{% endif %}
+      <a class="link" href="{% url 'ideas' %}#idea-{{ mine.project_id }}">Pogledaj svoju ideju →</a>
+    {% elif not contest.closed %}
+      {% if pitches %}
+        <form method="post" class="stack">{% csrf_token %}
+          <input type="hidden" name="actor" value="{{ student.pk }}">
+          <label>Izaberi svoju ideju<select name="project" required>
+            <option value="">Moje ideje</option>
+            {% for pitch in pitches %}<option value="{{ pitch.pk }}">{{ pitch.title }}</option>{% endfor %}
+          </select></label>
+          <p class="muted">Kompanija {{ contest.company }} dobija izabranu ideju i tvoje pitanje.</p>
+          <button class="primary">Prijavi izabranu ideju</button>
+        </form>
+      {% endif %}
+      <a class="button {% if pitches %}secondary{% else %}primary{% endif %}" href="{% url 'competition_pitch' contest.pk %}">+ Prijavi novu ideju</a>
+    {% endif %}
+  </section>
+  {% if company %}
+    <h2>Prijave ({{ entries|length }})</h2>
+    {% for entry in entries %}{% include "idea_review.html" %}
+    {% empty %}<p class="muted">Još nema prijava za ovo takmičenje.</p>{% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

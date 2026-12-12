@@ -1,0 +1,38 @@
+<article class="panel stack">
+  <div class="between"><span class="eyebrow">{{ entry.student }}</span>
+    {% if contest.winner_id == entry.pk %}<span class="tag">Pobednik</span>{% endif %}
+  </div>
+  <h3>{{ entry.title }}</h3>
+  <p class="prose">{{ entry.answer }}</p>
+  <strong>{{ entry.question }}</strong>
+  {% if entry.idea_mentor %}
+    <p class="tag">Mentor · {{ entry.idea_mentor.name }}</p>
+    <p>{{ entry.feedback }}</p>
+  {% else %}
+    {% if entry.feedback %}<p>Savet je poslat učeniku.</p>{% endif %}
+    <form class="stack" method="post" action="{% url 'idea_review' entry.pk %}">{% csrf_token %}
+      <input type="hidden" name="actor" value="{{ company.pk }}">
+      <label>Savet učeniku<textarea name="feedback" maxlength="300" required rows="3">{{ entry.feedback }}</textarea></label>
+      <div class="row request-form">
+        <label>Mentorstvo
+          <select name="mentor">
+            <option value="">Samo pisani savet</option>
+            {% for m in reviewers %}<option value="{{ m.pk }}" {% if not m.free %}disabled{% endif %}>{{ m.name }} · {{ m.specialty }} · slobodno {{ m.free }}</option>{% endfor %}
+          </select>
+        </label>
+        <button class="primary">Pošalji odgovor</button>
+      </div>
+    </form>
+  {% endif %}
+  {% if contest.closed and not contest.winner_id %}
+    <details>
+      <summary>Izaberi za pobednika</summary>
+      <form class="stack" method="post">{% csrf_token %}
+        <input type="hidden" name="actor" value="{{ company.pk }}">
+        <input type="hidden" name="entry" value="{{ entry.pk }}">
+        <p>Pobeđuje ideja „{{ entry.title }}”. Izbor je konačan.</p>
+        <button name="action" value="winner">Potvrdi pobednika</button>
+      </form>
+    </details>
+  {% endif %}
+</article>

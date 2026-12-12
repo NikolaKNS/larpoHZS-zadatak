@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <div>
+    <small>01 &nbsp; / &nbsp; Izazov iz studija</small>
+    <h1>Revanš <br>ili savet?</h1>
+    <p>Poraz u poslednjem minutu. Ti praviš igru. Šta prvo nudiš igraču?</p>
+  </div>
+  <div class="pitch">
+    <small>Kraj meča &nbsp; · &nbsp; 90′ + 3</small>
+    <div class="score">2<span>:</span>1</div>
+    <strong>Rival &nbsp; &nbsp; &nbsp; Tvoj tim</strong>
+  </div>
+</section>
+<div class="pair">
+  <button class="vote" data-vote="A"><b>A</b> Odmah revanš</button>
+  <button class="vote" data-vote="B"><b>B</b> Savet pre revanša</button>
+</div>
+<section id="prediction" hidden>
+  <small>Izmišljeni podaci za vežbu</small>
+  <h2>Igralo bi opet <em>60 od 100</em> sa opcijom A i <em>55 od 100</em> sa B.</h2>
+  <p>Koja opcija bolje prolazi kod početnika?</p>
+  <div class="pair">
+    <button data-guess="A">A · Revanš</button><button data-guess="B">B · Savet</button>
+  </div>
+</section>
+<section id="editor" hidden>
+  <small>02 &nbsp; / &nbsp; Pogled analitičara</small>
+  <h2>Početnici češće igraju posle saveta.</h2>
+  <p id="result"></p>
+  <table>
+    <caption>Još jedan meč · izmišljeni podaci</caption>
+    <tr><th>Grupa</th><th>A · Revanš</th><th>B · Savet</th></tr>
+    <tr><td>Početnici</td><td>10 / 40</td><td><strong>20 / 40</strong></td></tr>
+    <tr><td>Iskusni</td><td><strong>50 / 60</strong></td><td>35 / 60</td></tr>
+  </table>
+  <form method="post" id="draft">{% csrf_token %}
+    <input type="hidden" name="choice" id="choice">
+    <h2>Dizajniraj ekran posle poraza</h2>
+    <p>Smisli tekst za dva dugmeta. Kome želiš da pomogneš?</p>
+    {% include "editor.html" %}
+    <label>Za koga praviš ekran i zašto?<textarea required name="reason" maxlength="240"></textarea></label>
+    <details><summary>Primer komentara mentora · pokazna vežba</summary>
+      <p>Šta želiš da igrač primeti bez čitanja uputstva? Pokaži ekran dvoma iz odeljenja. Pitaj gde bi pritisnuli i zašto.</p>
+    </details>
+    <h2>Šta bi dizajner prvo testirao?</h2>
+    <p>Za razgovor je potreban školski tim i potvrđen termin. Bez ekipe možeš da sačuvaš pitanje ovde i poneseš ga nastavniku na sledeći čas. Nacrt ostaje u ovoj kartici.</p>
+    <label>Tvoje pitanje za mentora<textarea required maxlength="240" name="question" placeholder="Šta još želiš da proveriš?"></textarea></label>
+    <div class="pair">
+      <button type="button" class="secondary" id="share">Kopiraj prazan izazov</button>
+      <button type="button" class="secondary" id="save">Sačuvaj za čas</button>
+    </div>
+    <p id="notice" role="status"></p>
+    <label>Proba u ulozi kapitena
+      <select name="role">{% for name in teams %}<option>{{ name }}</option>{% endfor %}</select>
+    </label>
+    <button>Izaberi mentora i termin →</button>
+  </form>
+</section>
+<details id="mentor"><summary>Ulaz za mentore · lokalna proba</summary>
+  <form method="post" class="pair">{% csrf_token %}
+    {% for m in mentors %}<button name="role" value="{{ m.name }}">{{ m.name }} · {{ m.specialty }}</button>
+    {% empty %}Prvo pokreni seed_demo.{% endfor %}
+  </form>
+</details>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "shell.html" %}
+{% block main %}
+<div class="narrow stack">
+  <a class="link" href="{% url 'ideas' %}">← Ideje</a>
+  <h1>Nova ideja</h1>
+  {% if contest %}
+    <div class="panel stack">
+      <span class="eyebrow">{% include "company_label.html" with host=contest.company %} · {{ contest.topic|default:"Slobodna tema" }}</span>
+      <h2>{{ contest.title }}</h2>
+      <p>{{ contest.criteria }}</p>
+      {% if contest.closed %}<strong>Prijave su zatvorene.</strong>{% endif %}
+    </div>
+  {% endif %}
+  {% if not contest.closed %}
+    <form class="panel stack" method="post">{% csrf_token %}
+      <input type="hidden" name="actor" value="{{ student.pk }}">
+      {{ form.as_div }}
+      {% if contest %}
+        <p class="muted">Ideju dobija {{ contest.company }} i čuva se u tvom portfoliju. Možeš da pošalješ jednu prijavu po takmičenju.</p>
+        <button class="primary">Prijavi ideju na takmičenje →</button>
+      {% else %}
+        <label>Ko treba da pregleda ideju?
+          <select name="company">
+            <option value="">Samo sačuvaj privatno</option>
+            {% for c in companies %}<option value="{{ c.pk }}" {% if request_company == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        </label>
+        <p class="muted">Ideja ostaje u tvom portfoliju. Ako izabereš kompaniju, ona dobija tvoju ideju i pitanje. Može da ti pošalje savet ili dodeli mentora.</p>
+        <button class="primary" id="save-pitch">Sačuvaj ideju</button>
+      {% endif %}
+    </form>
+  {% endif %}
+</div>
+{% if not contest %}
+<script>
+  const recipient = document.querySelector('select[name="company"]');
+  function updateAction() {
+    document.getElementById('save-pitch').textContent = recipient.value ? 'Sačuvaj i zatraži savet →' : 'Sačuvaj ideju';
+  }
+  recipient.addEventListener('change', updateAction);
+  updateAction();
+</script>
+{% endif %}
+{% endblock %}

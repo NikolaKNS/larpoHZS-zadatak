@@ -1,0 +1,50 @@
+{% load static %}
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Korak · Softverske prakse i događaji za srednjoškolce</title>
+  <link rel="stylesheet" href="{% static 'korak.css' %}">
+  <link rel="icon" href="{% static 'korak.svg' %}">
+  <script defer src="{% static 'feed.js' %}"></script>
+</head>
+<body>
+{% include "icons.html" %}
+<header class="top"><div class="bar">
+  <a class="logo" href="/"><img src="{% static 'korak.svg' %}" width="36" height="36" alt="">Korak</a>
+  <nav aria-label="Glavni meni">
+    <a href="/" {% if nav == 'feed' or nav == 'apply' %}aria-current="page"{% endif %}><svg><use href="#discover"/></svg>Otkrij</a>
+    {% if student or company %}
+      <a href="{% url 'ideas' %}" {% if nav == 'ideas' or nav == 'pitch' or nav == 'competition' or nav == 'competition_new' or nav == 'competition_pitch' or nav == 'mentoring' and not application.offer_id %}aria-current="page"{% endif %}><svg><use href="#bulb"/></svg>Ideje</a>
+    {% endif %}
+    {% if student %}
+      <a href="/saved/" {% if nav == 'saved' %}aria-current="page"{% endif %}><svg><use href="#save"/></svg>Sačuvano</a>
+      <a href="/applications/" {% if nav == 'applications' or nav == 'mentoring' and application.offer_id %}aria-current="page"{% endif %}><svg><use href="#send"/></svg>Moje prijave</a>
+      <a href="/profile/" {% if nav == 'profile' %}aria-current="page"{% endif %}><svg><use href="#case"/></svg>Portfolio</a>
+    {% elif company %}
+      <a href="/company/" {% if nav == 'company' or nav == 'company_new' or nav == 'company_review' %}aria-current="page"{% endif %}>Prilike i prijave</a>
+    {% elif mentor %}
+      <a href="/mentor/" {% if nav != 'feed' %}aria-current="page"{% endif %}>Mentorstvo</a>
+    {% endif %}
+  </nav>
+  <details class="switch">
+    <summary title="Promeni demo ulogu"><span class="avatar">{{ actor.name|first }}</span>{{ actor.name|default:"Uloge" }}<svg><use href="#down"/></svg></summary>
+    <form method="post" action="/switch/" class="stack panel">{% csrf_token %}
+      <strong>Promeni demo ulogu</strong>
+      <small>Samo za izmišljene podatke.</small>
+      <span class="eyebrow">Učenici</span>
+      <div class="row">{% for s in students %}<button class="{% if student != s %}secondary{% endif %}" name="actor" value="student:{{ s.pk }}">{{ s.name }}</button>{% endfor %}</div>
+      <span class="eyebrow">Kompanije</span>
+      <div class="row">{% for c in companies %}<button class="{% if company != c %}secondary{% endif %}" name="actor" value="company:{{ c.pk }}">{{ c.name }}</button>{% endfor %}</div>
+      <span class="eyebrow">Mentori</span>
+      <div class="row">{% for m in coaches %}<button class="{% if mentor != m %}secondary{% endif %}" name="actor" value="mentor:{{ m.pk }}">{{ m.name }}</button>{% endfor %}</div>
+    </form>
+  </details>
+</div></header>
+<main>
+{% for message in messages %}<p class="wrap notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+{% block main %}{% endblock %}
+</main>
+<footer>Korak · HZS 9 · Demo ponude i takmičenja &nbsp; · &nbsp; <a href="/challenge/">Vežba 2:1 ↗</a></footer>
+</body></html>
