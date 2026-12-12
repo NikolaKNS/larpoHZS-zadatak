@@ -34,7 +34,7 @@ Plan predviđa kratku objavu na srpskom (školski fid ili objava) kao ulaz u prv
 | Ime | Instagram | LinkedIn |
 | --- | --- | --- |
 | Nikola Kolarović | [nikolas.path](https://www.instagram.com/nikolas.path/) | TODO: LinkedIn URL nije poznat |
-| Nikola Gnjatović | TODO: Instagram URL nije poznat | TODO: LinkedIn URL nije poznat |
-| Miloš Vuksan | TODO: Instagram URL nije poznat | TODO: LinkedIn URL nije poznat |
+| Nikola Gnjatović | [apifailed](https://www.instagram.com/apifailed/) | TODO: LinkedIn URL nije poznat |
+| Miloš Vuksan | [milos_vuksan08](https://www.instagram.com/milos_vuksan08/) | TODO: LinkedIn URL nije poznat |
 
 GitHub vlasnika repozitorijuma: [NikolaKNS](https://github.com/NikolaKNS). Repozitorijum: [larpoHZS-zadatak](https://github.com/NikolaKNS/larpoHZS-zadatak).
