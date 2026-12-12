@@ -1,0 +1,319 @@
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKorak } from './state';
+import { cardShadow, colors } from './theme';
+
+export function BrandBar() {
+  const insets = useSafeAreaInsets();
+  const { data, setPicking } = useKorak();
+  return (
+    <View style={[styles.brandBar, { paddingTop: insets.top + 8 }]}>
+      <Text style={styles.brand}>❯❯ Korak</Text>
+      {data ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Promeni demo ulogu, sada ${data.me.name}`}
+          onPress={() => setPicking(true)}
+          style={({ pressed }) => [styles.roleChip, pressed && styles.pressed]}
+        >
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{data.me.name[0]}</Text>
+          </View>
+          <Text style={styles.roleName}>{data.me.name}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function Frame({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.screen}>
+      <BrandBar />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+
+export function Panel({ children }: { children: ReactNode }) {
+  return <View style={styles.panel}>{children}</View>;
+}
+
+export function Title({ children }: { children: string }) {
+  return <Text style={styles.title}>{children}</Text>;
+}
+
+export function Eyebrow({ children }: { children: string }) {
+  return <Text style={styles.eyebrow}>{children}</Text>;
+}
+
+export function Muted({ children }: { children: ReactNode }) {
+  return <Text style={styles.muted}>{children}</Text>;
+}
+
+export function Tag({ label, tone = 'submitted' }: { label: string; tone?: string }) {
+  const palette = tones[tone] || tones.submitted;
+  return (
+    <View style={[styles.tag, { backgroundColor: palette.bg }]}>
+      <Text style={[styles.tagText, { color: palette.fg }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function Button({
+  label,
+  onPress,
+  kind = 'primary',
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  kind?: 'primary' | 'secondary' | 'danger';
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        kind === 'primary' && styles.primary,
+        kind === 'secondary' && styles.secondary,
+        kind === 'danger' && styles.danger,
+        disabled && styles.disabled,
+        pressed && !disabled && styles.pressed,
+      ]}
+    >
+      <Text
+        style={[
+          styles.buttonText,
+          kind === 'secondary' && styles.secondaryText,
+          kind === 'danger' && styles.dangerText,
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+export function Field({
+  label,
+  value,
+  onChangeText,
+  multiline,
+  maxLength = 1200,
+  placeholder,
+  compact,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  multiline?: boolean;
+  maxLength?: number;
+  placeholder?: string;
+  compact?: boolean;
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        multiline={multiline}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        placeholderTextColor={colors.soft}
+        accessibilityLabel={label}
+        style={[styles.input, multiline && styles.area, compact && styles.compact]}
+        textAlignVertical={multiline ? 'top' : 'center'}
+      />
+    </View>
+  );
+}
+
+export function Choice({
+  label,
+  selected,
+  onPress,
+  disabled,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected, disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.choice,
+        selected && styles.choiceOn,
+        disabled && styles.disabled,
+        pressed && !disabled && styles.pressed,
+      ]}
+    >
+      <Text style={[styles.choiceText, selected && styles.choiceTextOn]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function BackLink({ label = 'Nazad', onPress }: { label?: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.backHit}>
+      <Text style={styles.back}>← {label}</Text>
+    </Pressable>
+  );
+}
+
+export function ErrorToast() {
+  const { error, clearError, picking, loading } = useKorak();
+  const insets = useSafeAreaInsets();
+  if (!error || picking || loading) return null;
+  return (
+    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Zatvori poruku"
+        onPress={clearError}
+        style={[styles.toast, { bottom: insets.bottom + 74 }]}
+      >
+        <Text style={styles.toastText}>
+          {error} ×
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const tones: Record<string, { bg: string; fg: string }> = {
+  submitted: { bg: colors.pale, fg: '#4c29b8' },
+  accepted: { bg: colors.greenBg, fg: colors.greenInk },
+  registered: { bg: colors.greenBg, fg: colors.greenInk },
+  invited: { bg: '#fff3d6', fg: '#8a5a00' },
+  declined: { bg: '#fde8ee', fg: colors.alert },
+  withdrawn: { bg: '#eeeef2', fg: colors.soft },
+  confirmed: { bg: colors.greenBg, fg: colors.greenInk },
+  proposed: { bg: '#fff3d6', fg: '#8a5a00' },
+};
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.paper },
+  brandBar: {
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  brand: { fontSize: 22, fontWeight: '800', letterSpacing: -0.6, color: colors.ink },
+  roleChip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  avatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.avatarBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { color: colors.avatarInk, fontWeight: '700', fontSize: 15 },
+  roleName: { fontWeight: '700', color: colors.ink, fontSize: 15 },
+  scroll: { padding: 16, paddingBottom: 36, gap: 14 },
+  panel: {
+    backgroundColor: colors.white,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: 18,
+    gap: 12,
+    ...cardShadow,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+    color: colors.ink,
+  },
+  eyebrow: {
+    color: '#6043c6',
+    fontSize: 12,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    fontWeight: '700',
+  },
+  muted: { color: colors.soft, fontSize: 15, lineHeight: 21 },
+  tag: { borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6, alignSelf: 'flex-start' },
+  tagText: { fontWeight: '700', fontSize: 13 },
+  button: {
+    minHeight: 48,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  primary: { backgroundColor: colors.purple },
+  secondary: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  danger: { backgroundColor: colors.danger },
+  buttonText: { color: colors.white, fontWeight: '700', fontSize: 16 },
+  secondaryText: { color: colors.ink },
+  dangerText: { color: colors.white },
+  disabled: { opacity: 0.55 },
+  pressed: { opacity: 0.82 },
+  field: { gap: 6 },
+  label: { fontWeight: '700', color: colors.ink, fontSize: 14 },
+  input: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.input,
+    borderRadius: 11,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: colors.ink,
+    minHeight: 48,
+  },
+  area: { minHeight: 110, paddingTop: 12 },
+  compact: { minHeight: 72 },
+  choice: {
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  choiceOn: { borderColor: '#c5b9ff', backgroundColor: colors.pale },
+  choiceText: { color: colors.ink, fontWeight: '600' },
+  choiceTextOn: { color: colors.purple },
+  backHit: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  back: { color: colors.purple, fontWeight: '700', fontSize: 16 },
+  toast: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    backgroundColor: colors.alert,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  toastText: { color: colors.white, fontWeight: '600', textAlign: 'center' },
+});

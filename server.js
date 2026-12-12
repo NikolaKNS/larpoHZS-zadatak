@@ -38,6 +38,27 @@ async function read(req) {
     throw new Invalid('Neispravan JSON.');
   }
 }
+function roleKey(req) {
+  // Mobile fetch does not keep the HttpOnly cookie. A valid X-Korak-Role wins so the
+  // app can send the stored role explicitly; browsers that only send the cookie are unchanged.
+  const header = req.headers['x-korak-role'];
+  const fromHeader = String(Array.isArray(header) ? header[0] : header || '').trim();
+  if (/^\w+-\d+$/.test(fromHeader)) return fromHeader;
+  const cookies = req.headers.cookie || '';
+  return (
+    cookies.match(/(?:^|; *)role=(\w+-\d+)/)?.[1] ||
+    'students-' + (cookies.match(/(?:^|; *)student=(\d+)/)?.[1] || 1)
+  );
+}
+function allowMobile(req, res) {
+  const origin = req.headers.origin;
+  if (!origin) return;
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Korak-Role');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Max-Age', '600');
+}
 function createServer(file) {
   const js = bundle();
   function save(data) {
@@ -55,8 +76,16 @@ function createServer(file) {
       res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
       res.end(type === 'application/json' ? JSON.stringify(body) : body);
     }
+    const url = (req.url || '/').split('?')[0].replace(/\/$/, '') || '/';
+    if (url === '/api') {
+      allowMobile(req, res);
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+    }
     try {
-      const url = req.url.split('?')[0].replace(/\/$/, '') || '/';
       const get = req.method === 'GET';
       if (get && assets.has(url)) {
         const [type, content] = assets.get(url);
@@ -72,10 +101,7 @@ function createServer(file) {
         return send(200, html, 'text/html; charset=utf-8');
       if (url !== '/api' || (!get && req.method !== 'POST'))
         return send(404, { error: 'Stranica nije pronađena.' });
-      const cookies = req.headers.cookie || '';
-      const key =
-        cookies.match(/(?:^|; *)role=(\w+-\d+)/)?.[1] ||
-        'students-' + (cookies.match(/(?:^|; *)student=(\d+)/)?.[1] || 1);
+      const key = roleKey(req);
       const b = get ? null : await read(req);
       if (b?.action === 'switch') {
         const next = actor(db, String(b.key));

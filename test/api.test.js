@@ -144,3 +144,30 @@ test('ideas remain private until sent and only one winner can be chosen', async 
   assert.equal((await api(mina)).competitions[0].winner, 1);
   assert.deepEqual((await api('companies-2')).projects, []);
 });
+test('mobile role header and CORS preflight leave the cookie path unchanged', async (t) => {
+  const { url, api } = await demo(t);
+  const preflight = await fetch(url + '/api', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'http://localhost:8081',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type,x-korak-role',
+    },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), 'http://localhost:8081');
+  assert.match(preflight.headers.get('access-control-allow-headers'), /X-Korak-Role/i);
+  const header = await fetch(url + '/api', { headers: { 'x-korak-role': 'mentors-2' } });
+  assert.equal(header.status, 200);
+  assert.equal((await header.json()).me.key, 'mentors-2');
+  const both = await fetch(url + '/api', {
+    headers: { cookie: 'role=students-1', 'x-korak-role': 'companies-2' },
+  });
+  assert.equal((await both.json()).me.name, 'Most Softver');
+  const ignored = await fetch(url + '/api', {
+    headers: { cookie: 'role=students-2', 'x-korak-role': 'not a role' },
+  });
+  assert.equal((await ignored.json()).me.key, 'students-2');
+  assert.equal((await api(mina)).me.name, 'Mina');
+  assert.equal((await api(mentor)).me.name, 'Una');
+});
