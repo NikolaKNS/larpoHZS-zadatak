@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block main %}
+<small>Potvrđeno &nbsp; / &nbsp; {{ item.slot.start|date:"d.m. H:i" }} · Beograd · 30 min · Sto 2</small>
+<h2>{{ item.team }} × {{ item.slot.mentor.name }}</h2>
+<div class="pair">
+  <section><small>Pre · {{ item.draft.choice }}</small>
+    <h3>{{ item.draft.first }} / {{ item.draft.second }}</h3><p>{{ item.draft.reason }}</p>
+  </section>
+  {% if item.revision %}
+    <section><small>Posle · naš test</small>
+      <h3>{{ item.revision.first }} / {{ item.revision.second }}</h3><p>{{ item.revision.reason }}</p>
+    </section>
+  {% endif %}
+</div>
+<h3>{{ item.draft.question }}</h3>
+{% for post in posts %}
+  <p class="post"><b>{% if post.from_mentor %}{{ item.slot.mentor.name }}{% else %}{{ item.team }}{% endif %}</b> · {{ post.body }}</p>
+{% endfor %}
+<form method="post">{% csrf_token %}
+  <label>{% if mentor %}Dodaj ograničenje ili postavi pitanje. Neka tim osmisli rešenje.{% else %}Pitaj mentora ili podeli zapažanje.{% endif %}
+    <textarea name="body" maxlength="600" required></textarea>
+  </label>
+  <div class="pair"><button>Pošalji</button><a class="refresh" href="">↻ Osveži razgovor</a></div>
+</form>
+{% if item.revision %}
+  <p>Pokažite ekran dvoma iz odeljenja bez objašnjenja. Šta bi pritisnuli i zašto? Podelite jedno zapažanje u razgovoru.</p>
+  <a href="https://gejmlab.rs/kursevi/gejm-dizajn/" rel="noreferrer">Gejmlab · Glavna petlja u igrama ↗</a>
+{% elif team and replied %}
+  <form method="post" id="revision">{% csrf_token %}
+    <h2>Izmenite bar jedno dugme</h2>
+    {% include "editor.html" %}
+    <label>Zašto ste promenili ekran i šta očekujete na testu?<textarea required name="reason" maxlength="240"></textarea></label>
+    <button>Sačuvaj drugu verziju</button>
+  </form>
+{% elif team %}<p>Posle odgovora mentora moći ćete da izmenite ekran.</p>{% endif %}
+{% endblock %}
