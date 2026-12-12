@@ -658,15 +658,63 @@ main:has(#feed.discover) {
   position: absolute;
   inset: 0;
   border-radius: 28px;
-  overflow: hidden;
-  background: var(--ink);
-  box-shadow: 0 18px 44px #1719282b;
+  perspective: 1200px;
   cursor: grab;
   user-select: none;
   touch-action: pan-y;
 }
 .deck-card:active {
   cursor: grabbing;
+}
+.deck-turn,
+.deck-front,
+.deck-back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.deck-turn {
+  transform-style: preserve-3d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck-turn {
+    transition: transform 420ms cubic-bezier(0.22, 0.65, 0.35, 1);
+  }
+}
+.deck-turn.flipped,
+.deck-back {
+  transform: rotateY(180deg);
+}
+.deck-front,
+.deck-back {
+  backface-visibility: hidden;
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: 0 18px 44px #1719282b;
+}
+.deck-back {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 4vw, 28px);
+  background: white;
+  overflow-y: auto;
+  font-size: 15px;
+}
+.deck-back:focus-visible {
+  outline-offset: -4px;
+}
+.deck-back .prose {
+  color: var(--soft);
+  margin: 0;
+}
+.deck-back .facts {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 16px;
+  border-block: 1px solid var(--line);
+}
+.deck-back .button {
+  margin-top: auto;
 }
 .deck-card img {
   position: absolute;

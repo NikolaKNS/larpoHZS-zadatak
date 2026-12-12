@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Image,
   PanResponder,
@@ -13,10 +14,10 @@ import { useNavigation, type NavigationProp, type ParamListBase } from '@react-n
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { assetUrl } from '../api';
-import { categories, kinds, unavailable } from '../labels';
+import { categories, formatDate, kinds, places, unavailable } from '../labels';
 import { useKorak } from '../state';
 import { byId, type Offer, type OfferKind } from '../types';
-import { BrandBar } from '../ui';
+import { BrandBar, Button, Eyebrow, Muted } from '../ui';
 import { colors } from '../theme';
 
 const kindColor: Record<OfferKind, string> = {
@@ -25,116 +26,8 @@ const kindColor: Record<OfferKind, string> = {
   event: colors.event,
 };
 
-export function DiscoverScreen() {
-  const { data, baseUrl, run } = useKorak();
-  const [kind, setKind] = useState<'' | OfferKind>('');
-  const [savedOnly, setSavedOnly] = useState(false);
-  const [toast, setToast] = useState('');
-  const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const pan = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(1)).current;
-  const rise = useRef(new Animated.Value(0)).current;
-
-  const matches = useMemo(() => {
-    if (!data) return [];
-    return data.offers.filter((offer) => {
-      if (savedOnly && !data.saved.includes(offer.id)) return false;
-      if (!savedOnly && unavailable(offer)) return false;
-      if (kind && offer.kind !== kind) return false;
-      return true;
-    });
-  }, [data, kind, savedOnly]);
-  const signature = matches.map((offer) => offer.id).join(',');
-  const [deck, setDeck] = useState(() => ({
-    signature,
-    order: matches.map((offer) => offer.id),
-    skipped: [] as number[],
-  }));
-  if (deck.signature !== signature) {
-    setDeck({ signature, order: matches.map((offer) => offer.id), skipped: [] });
-  }
-  const order = deck.signature === signature ? deck.order : matches.map((offer) => offer.id);
-  const skipped = deck.signature === signature ? deck.skipped : [];
-
-  useEffect(() => {
-    pan.setValue(0);
-  }, [signature, pan]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(''), 2300);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  const cards = order
-    .map((id) => matches.find((offer) => offer.id === id))
-    .filter((offer): offer is Offer => !!offer);
-  const top = cards[0];
-  const behind = cards[1];
-  const topId = top?.id;
-
-  useEffect(() => {
-    if (!topId) return;
-    scale.setValue(0.95);
-    rise.setValue(12);
-    Animated.parallel([
-      Animated.spring(scale, { toValue: 1, stiffness: 300, damping: 25, mass: 1, useNativeDriver: true }),
-      Animated.spring(rise, { toValue: 0, stiffness: 300, damping: 25, mass: 1, useNativeDriver: true }),
-    ]).start();
-  }, [topId, rise, scale]);
-
-  const commitRef = useRef<(dir: number) => void>(() => {});
-  commitRef.current = (dir) => {
-    if (!top || !data) return;
-    const id = top.id;
-    pan.setValue(0);
-    if (dir < 0) {
-      setDeck((current) => ({
-        ...current,
-        order: current.order.filter((item) => item !== id),
-        skipped: [...current.skipped, id],
-      }));
-      void pulse(false);
-      return;
-    }
-    setDeck((current) => ({ ...current, order: current.order.filter((item) => item !== id) }));
-    void pulse(true);
-    if (data.saved.includes(id)) {
-      setToast('Prilika je sačuvana.');
-      return;
-    }
-    void run({ action: 'save', id }).then((ok) => {
-      if (ok) setToast('Prilika je sačuvana.');
-      else {
-        setDeck((current) => ({ ...current, order: [id, ...current.order.filter((item) => item !== id)] }));
-      }
-    });
-  };
-
-  function finish(dir: number) {
-    Animated.timing(pan, { toValue: dir * 520, duration: 280, useNativeDriver: true }).start(({ finished }) => {
-      if (finished) commitRef.current(dir);
-    });
-  }
-
-  function undo() {
-    setDeck((current) => {
-      if (!current.skipped.length) return current;
-      const id = current.skipped[current.skipped.length - 1];
-      return {
-        ...current,
-        skipped: current.skipped.slice(0, -1),
-        order: [id, ...current.order.filter((item) => item !== id)],
-      };
-    });
-  }
-
-  function reset() {
-    setDeck({ signature, order: matches.map((offer) => offer.id), skipped: [] });
-    pan.setValue(0);
-  }
-
-  const responder = useMemo(
+function useSwipeResponder(pan: Animated.Value, finish: (dir: number) => void) {
+  return useMemo(
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponder: (_, gesture) =>
@@ -160,8 +53,128 @@ export function DiscoverScreen() {
           Animated.spring(pan, { toValue: 0, stiffness: 300, damping: 25, mass: 1, useNativeDriver: true }).start();
         },
       }),
-    [pan],
+    [pan, finish],
   );
+}
+
+export function DiscoverScreen() {
+  const { data, baseUrl, run } = useKorak();
+  const [kind, setKind] = useState<'' | OfferKind>('');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [toast, setToast] = useState('');
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const [pan] = useState(() => new Animated.Value(0));
+  const [scale] = useState(() => new Animated.Value(1));
+  const [rise] = useState(() => new Animated.Value(0));
+
+  const matches = useMemo(() => {
+    if (!data) return [];
+    return data.offers.filter((offer) => {
+      if (savedOnly && !data.saved.includes(offer.id)) return false;
+      if (!savedOnly && unavailable(offer)) return false;
+      if (kind && offer.kind !== kind) return false;
+      return true;
+    });
+  }, [data, kind, savedOnly]);
+  const [flippedId, setFlippedId] = useState<number | null>(null);
+  const signature = matches.map((offer) => offer.id).join(',');
+  const [deck, setDeck] = useState(() => ({
+    signature,
+    order: matches.map((offer) => offer.id),
+    skipped: [] as number[],
+  }));
+  if (deck.signature !== signature) {
+    setFlippedId(null);
+    setDeck({ signature, order: matches.map((offer) => offer.id), skipped: [] });
+  }
+  const order = deck.signature === signature ? deck.order : matches.map((offer) => offer.id);
+  const skipped = deck.signature === signature ? deck.skipped : [];
+
+  useEffect(() => {
+    pan.setValue(0);
+  }, [signature, pan]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(''), 2300);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const cards = order
+    .map((id) => matches.find((offer) => offer.id === id))
+    .filter((offer): offer is Offer => !!offer);
+  const top = cards[0];
+  const behind = cards[1];
+  const topId = top?.id;
+  const flipped = flippedId === topId;
+
+  useEffect(() => {
+    if (!topId) return;
+    scale.setValue(0.95);
+    rise.setValue(12);
+    Animated.parallel([
+      Animated.spring(scale, { toValue: 1, stiffness: 300, damping: 25, mass: 1, useNativeDriver: true }),
+      Animated.spring(rise, { toValue: 0, stiffness: 300, damping: 25, mass: 1, useNativeDriver: true }),
+    ]).start();
+  }, [topId, signature, rise, scale]);
+
+  const commitRef = useRef<(dir: number) => void>(() => {});
+  function commit(dir: number) {
+    if (!topId || !data) return;
+    const id = topId;
+    setFlippedId(null);
+    pan.setValue(0);
+    if (dir < 0) {
+      setDeck((current) => ({
+        ...current,
+        order: current.order.filter((item) => item !== id),
+        skipped: [...current.skipped, id],
+      }));
+      void pulse(false);
+      return;
+    }
+    setDeck((current) => ({ ...current, order: current.order.filter((item) => item !== id) }));
+    void pulse(true);
+    if (data.saved.includes(id)) {
+      setToast('Prilika je sačuvana.');
+      return;
+    }
+    void run({ action: 'save', id }).then((ok) => {
+      if (ok) setToast('Prilika je sačuvana.');
+      else {
+        setDeck((current) => ({ ...current, order: [id, ...current.order.filter((item) => item !== id)] }));
+      }
+    });
+  }
+  useLayoutEffect(() => {
+    commitRef.current = commit;
+  });
+
+  const finish = useCallback((dir: number) => {
+    Animated.timing(pan, { toValue: dir * 520, duration: 280, useNativeDriver: true }).start(({ finished }) => {
+      if (finished) commitRef.current(dir);
+    });
+  }, [pan]);
+
+  function undo() {
+    setFlippedId(null);
+    setDeck((current) => {
+      if (!current.skipped.length) return current;
+      const id = current.skipped[current.skipped.length - 1];
+      return {
+        ...current,
+        skipped: current.skipped.slice(0, -1),
+        order: [id, ...current.order.filter((item) => item !== id)],
+      };
+    });
+  }
+
+  function reset() {
+    setDeck({ signature, order: matches.map((offer) => offer.id), skipped: [] });
+    pan.setValue(0);
+  }
+
+  const responder = useSwipeResponder(pan, finish);
 
   const rotate = pan.interpolate({
     inputRange: [-200, 0, 200],
@@ -239,7 +252,7 @@ export function DiscoverScreen() {
         ) : (
           <>
             {behind ? (
-              <View pointerEvents="none" style={[styles.card, styles.backCard]}>
+              <View pointerEvents="none" aria-hidden style={[styles.card, styles.backCard]}>
                 <CardFace
                   offer={behind}
                   company={byId(data.companies, behind.companyId)?.name || 'Kompanija'}
@@ -258,10 +271,16 @@ export function DiscoverScreen() {
               ]}
               {...responder.panHandlers}
             >
-              <CardFace
+              <FlippableCard
                 offer={top}
                 company={byId(data.companies, top.companyId)?.name || 'Kompanija'}
                 image={assetUrl(baseUrl, top.art)}
+                flipped={flipped}
+                applied={!!applied}
+                onApply={() => {
+                  if (applied) navigation.navigate('Prijave');
+                  else navigation.navigate('Apply', { offerId: top.id });
+                }}
               />
               <Animated.View style={[styles.stamp, styles.stampSkip, { opacity: skipOpacity }]}>
                 <Text style={styles.stampSkipText}>PRESKOČI</Text>
@@ -285,12 +304,9 @@ export function DiscoverScreen() {
             <Ionicons name="heart" size={26} color={colors.white} />
           </Round>
           <Round
-            label={applied ? 'Otvori prijavu' : 'Prijavi se'}
+            label={flipped ? 'Vrati karticu' : 'Detalji prilike'}
             fill={colors.purple}
-            onPress={() => {
-              if (applied) navigation.navigate('Prijave');
-              else navigation.navigate('Apply', { offerId: top.id });
-            }}
+            onPress={() => setFlippedId(flipped ? null : top.id)}
           >
             <Ionicons name="information" size={26} color={colors.white} />
           </Round>
@@ -340,7 +356,68 @@ function Round({
   );
 }
 
-function CardFace({ offer, company, image }: { offer: Offer; company: string; image: string }) {
+type CardProps = { offer: Offer; company: string; image: string };
+
+function FlippableCard({
+  offer, company, image, flipped, applied, onApply,
+}: CardProps & { flipped: boolean; applied: boolean; onApply: () => void }) {
+  const [turn] = useState(() => new Animated.Value(0));
+  const reduceMotion = useRef(false);
+  useEffect(() => {
+    const update = (value: boolean) => { reduceMotion.current = value; };
+    void AccessibilityInfo.isReduceMotionEnabled().then(update);
+    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
+    return () => listener.remove();
+  }, []);
+  useEffect(() => {
+    const animation = Animated.timing(turn, {
+      toValue: flipped ? 1 : 0,
+      duration: reduceMotion.current ? 0 : 340,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [flipped, turn]);
+
+  function face(back: boolean) {
+    const rotateY = turn.interpolate({
+      inputRange: [0, 1],
+      outputRange: back ? ['-180deg', '0deg'] : ['0deg', '180deg'],
+    });
+    return {
+      ...StyleSheet.absoluteFill,
+      transform: [{ perspective: 1000 }, { rotateY }],
+      backfaceVisibility: 'hidden' as const,
+    };
+  }
+
+  const closed = unavailable(offer);
+  return (
+    <>
+      <Animated.View style={face(false)} aria-hidden={flipped} pointerEvents="none">
+        <CardFace offer={offer} company={company} image={image} />
+      </Animated.View>
+      <Animated.View style={face(true)} aria-hidden={!flipped} pointerEvents={flipped ? 'auto' : 'none'}>
+        <ScrollView style={styles.reverse} contentContainerStyle={styles.details}>
+          <Eyebrow>{company + ' · ' + offer.topic}</Eyebrow>
+          <Text style={styles.detailTitle}>{offer.title}</Text>
+          <Text style={styles.detailText}>{offer.description}</Text>
+          <Text style={styles.detailStrong}>{offer.location} · {offer.schedule}</Text>
+          <Text style={styles.detailText}>{offer.benefit}</Text>
+          {offer.eligibility ? <Muted>{offer.eligibility}</Muted> : null}
+          <Muted>{places(offer.left)} · {offer.pairs && offer.left >= 2 ? 'Samostalno ili u paru' : 'Samostalno'}</Muted>
+          <Muted>Prijave do {formatDate(offer.deadline)}</Muted>
+          {offer.question ? <Text style={styles.detailStrong}>{offer.question}</Text> : null}
+          {!applied && closed ? <Muted>{closed}</Muted> : (
+            <Button label={applied ? 'Otvori prijavu' : 'Prijavi se'} onPress={onApply} disabled={!flipped} />
+          )}
+        </ScrollView>
+      </Animated.View>
+    </>
+  );
+}
+
+function CardFace({ offer, company, image }: CardProps) {
   const [failed, setFailed] = useState(false);
   return (
     <View style={styles.face}>
@@ -406,6 +483,11 @@ const styles = StyleSheet.create({
   },
   backCard: { transform: [{ scale: 0.95 }, { translateY: 12 }] },
   face: { flex: 1 },
+  reverse: { backgroundColor: colors.white },
+  details: { padding: 22, gap: 12 },
+  detailTitle: { fontSize: 24, color: colors.ink, fontWeight: '800' },
+  detailText: { fontSize: 16, color: colors.ink, lineHeight: 22 },
+  detailStrong: { fontSize: 16, color: colors.ink, fontWeight: '700' },
   fallback: { flex: 1 },
   shade: {
     position: 'absolute',

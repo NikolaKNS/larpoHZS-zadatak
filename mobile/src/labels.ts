@@ -71,7 +71,7 @@ export function formatDate(value: string) {
   }
 }
 
-export function names(people: { id: number; name: string }[], ids: Array<number | null | undefined>) {
+export function names(people: { id: number; name: string }[], ids: (number | null | undefined)[]) {
   return ids
     .filter((id): id is number => typeof id === 'number' && id > 0)
     .map((id) => people.find((person) => person.id === id)?.name || 'Učenik')

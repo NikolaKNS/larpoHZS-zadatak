@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import { byId, kinds } from './ui';
+import { byId, date, Icon, kinds, Link } from './ui';
 
 function IconX() {
   return (
@@ -34,7 +34,26 @@ function IconInfo() {
   );
 }
 
-function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
+export function OfferFacts({ offer, children }) {
+  return (
+    <div className="facts">
+      {[
+        ['pin', offer.location],
+        ['date', offer.schedule],
+        ['users', offer.pairs && offer.left >= 2 ? 'Samostalno ili u paru' : 'Samostalno'],
+        ['star', offer.benefit],
+      ].map(([icon, text]) => (
+        <div key={icon}>
+          <Icon name={icon} />
+          {text}
+        </div>
+      ))}
+      {children}
+    </div>
+  );
+}
+
+function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, applied }) {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const opacity = useMotionValue(1);
@@ -42,8 +61,15 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
   const saveOpacity = useTransform(x, [0, 100], [0, 1]);
   const skipOpacity = useTransform(x, [-100, 0], [1, 0]);
   const leaving = useRef(false);
+  const details = useRef(null);
 
-  async function fly(dir, done) {
+  useEffect(() => {
+    if (!flipped) return;
+    details.current.scrollTop = 0;
+    details.current.focus({ preventScroll: true });
+  }, [flipped]);
+
+  async function fly(dir) {
     if (!active || leaving.current) return;
     leaving.current = true;
     const distance = reduce ? 80 : 560;
@@ -52,8 +78,7 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
       animate(x, dir * distance, { duration, ease: 'easeIn' }),
       animate(opacity, 0, { duration }),
     ]);
-    if (done) done();
-    else onCommit(offer.id, dir);
+    onCommit(offer.id, dir);
   }
 
   useEffect(() => {
@@ -87,20 +112,55 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
       }}
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 25 }}
     >
-      <img src={'/static/' + offer.art + '.webp'} alt="" draggable="false" />
-      <div className="deck-shade" />
+      <div className={'deck-turn' + (flipped ? ' flipped' : '')}>
+        <div className="deck-front" inert={flipped}>
+          <img src={'/static/' + offer.art + '.webp'} alt="" draggable="false" />
+          <div className="deck-shade" />
+          <div className="deck-copy">
+            <span className="deck-kind">{kinds[offer.kind]}</span>
+            <h2>{offer.title}</h2>
+            <strong>{company}</strong>
+            <p>{offer.description}</p>
+          </div>
+        </div>
+        {active && (
+          <section
+            className="deck-back"
+            id="offer-details"
+            ref={details}
+            tabIndex={-1}
+            aria-label="Detalji prilike"
+            inert={!flipped}
+          >
+            <span className="eyebrow">
+              {company} · {offer.topic}
+            </span>
+            <h2>{offer.title}</h2>
+            <p className="prose">{offer.description}</p>
+            <OfferFacts offer={offer}>
+              <div>
+                <Icon name="clock" />
+                Prijave do {date(offer.deadline)}
+              </div>
+            </OfferFacts>
+            {offer.question && (
+              <div>
+                <strong>Pitanje za prijavu</strong>
+                <p className="prose">{offer.question}</p>
+              </div>
+            )}
+            <Link href={applied ? '/applications#app-' + applied.id : '/apply/' + offer.id}>
+              {applied ? 'Otvori prijavu' : 'Prijavi se'}
+            </Link>
+          </section>
+        )}
+      </div>
       <motion.span className="deck-stamp skip" style={{ opacity: skipOpacity }} aria-hidden="true">
         PRESKOČI
       </motion.span>
       <motion.span className="deck-stamp save" style={{ opacity: saveOpacity }} aria-hidden="true">
         SAČUVAJ
       </motion.span>
-      <div className="deck-copy">
-        <span className="deck-kind">{kinds[offer.kind]}</span>
-        <h2>{offer.title}</h2>
-        <strong>{company}</strong>
-        <p>{offer.description}</p>
-      </div>
     </motion.article>
   );
 }
@@ -108,23 +168,28 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
 export function Deck({ offers, saved, companies, applications, run, notify }) {
   const [order, setOrder] = useState(() => offers.map((offer) => offer.id));
   const [skipped, setSkipped] = useState([]);
+  const [flippedId, setFlippedId] = useState(null);
+  const infoButton = useRef(null);
   const signature = offers.map((offer) => offer.id).join(',');
   const flyRef = useRef(null);
 
   useEffect(() => {
     setOrder(offers.map((offer) => offer.id));
     setSkipped([]);
+    setFlippedId(null);
   }, [signature]);
 
   const cards = order
     .map((id) => offers.find((offer) => offer.id === id))
     .filter(Boolean);
   const top = cards[0];
+  const flipped = flippedId === top?.id;
   const applied = top
     ? applications.find((item) => item.offerId === top.id && item.status !== 'withdrawn')
     : null;
 
   function drop(id, remember) {
+    setFlippedId(null);
     setOrder((list) => list.filter((item) => item !== id));
     if (remember) setSkipped((list) => [...list, id]);
   }
@@ -145,6 +210,7 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
   }
 
   function undo() {
+    setFlippedId(null);
     setSkipped((list) => {
       if (!list.length) return list;
       const id = list[list.length - 1];
@@ -190,7 +256,15 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
 
   const visible = cards.slice(0, 3);
   return (
-    <div className="deck-block">
+    <div
+      className="deck-block"
+      onKeyDown={(event) => {
+        if (flipped && event.key === 'Escape') {
+          setFlippedId(null);
+          infoButton.current.focus();
+        }
+      }}
+    >
       <div className="deck">
         {visible
           .map((offer, index) => ({ offer, depth: index }))
@@ -204,6 +278,8 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
               depth={depth}
               onCommit={commit}
               flyRef={flyRef}
+              flipped={depth === 0 && flipped}
+              applied={applied}
             />
           ))}
       </div>
@@ -220,20 +296,17 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
         >
           <IconUndo />
         </button>
-        <a
+        <button
+          ref={infoButton}
+          type="button"
           className="deck-round deck-info"
-          href={applied ? '/applications#app-' + applied.id : '/apply/' + top.id}
-          aria-label={applied ? 'Otvori prijavu' : 'Prijavi se'}
-          onClick={(event) => {
-            event.preventDefault();
-            const href = event.currentTarget.href;
-            const open = () => location.assign(href);
-            if (flyRef.current) flyRef.current(1, open);
-            else open();
-          }}
+          aria-controls="offer-details"
+          aria-expanded={flipped}
+          aria-label={flipped ? 'Vrati karticu' : 'Detalji prilike'}
+          onClick={() => setFlippedId(flipped ? null : top.id)}
         >
           <IconInfo />
-        </a>
+        </button>
         <button className="deck-round deck-yes" type="button" aria-label="Sačuvaj" onClick={() => flyRef.current?.(1)}>
           <IconHeart />
         </button>

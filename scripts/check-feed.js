@@ -16,7 +16,7 @@ async function checkFeed(browser, width, height) {
   const dir = mkdtempSync(join(tmpdir(), 'korak-feed-'));
   const file = join(dir, 'data.json');
   writeFileSync(file, JSON.stringify(seed));
-  const server = createServer(file);
+  const server = createServer(join(dir, 'data.sqlite3'), { legacyFile: file });
   const mobile = width < 780;
   const page = await browser.newPage({
     viewport: { width, height },
@@ -27,30 +27,51 @@ async function checkFeed(browser, width, height) {
   try {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
-    await page.goto('http://127.0.0.1:' + server.address().port);
-    await page.waitForSelector('.deck-card');
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const card = (offer) => page.getByRole('article', { name: offer.title, exact: true });
+    const [first, second] = seed.offers;
+    await page.goto(origin);
+    const email = page.getByLabel('Unesi email');
+    await email.fill('mina@korak.dev');
+    await email.press('Enter');
+    await card(first).waitFor();
     await page.waitForSelector('.daily-card');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    const first = await page.locator('.deck-card h2').last().textContent();
-    await page.getByRole('button', { name: 'Preskoči' }).click();
-    await page.waitForFunction((title) => {
-      const nodes = [...document.querySelectorAll('.deck-card h2')];
-      const top = nodes[nodes.length - 1];
-      return top && top.textContent !== title;
-    }, first);
-    await page.getByRole('button', { name: 'Sačuvaj' }).click();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const info = button('Detalji prilike');
+    await info.click();
+    const back = page.locator('#offer-details:not([inert])');
+    await back.getByText(first.location, { exact: true }).waitFor();
+    assert.equal(page.url(), origin + '/');
+    assert.equal(await back.getByRole('link').getAttribute('href'), '/apply/1');
+    await button('Vrati karticu').click();
+    assert.equal(await info.getAttribute('aria-expanded'), 'false');
+    await card(first).waitFor();
+    await info.click();
+    await button('Preskoči').click();
+    await card(second).waitFor();
+    assert.equal(await info.getAttribute('aria-expanded'), 'false');
+    await button('Sačuvaj').click();
     await page.waitForSelector('#toast');
-    await page.click('text=Prakse');
-    await page.waitForTimeout(200);
-    const titles = await page.locator('.deck-card h2').allTextContents();
-    assert.ok(titles.length);
-    await page.goto('http://127.0.0.1:' + server.address().port + '/saved');
-    await page.waitForSelector('.offer');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await button('Prakse').click();
+    await card(second).waitFor();
+    assert.deepEqual(await page.locator('.deck-kind').allTextContents(), Array(3).fill('Praksa'));
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await info.click();
+    await back.getByRole('link', { name: 'Prijavi se' }).click();
+    await page.waitForURL(origin + '/apply/2');
+    await page.goto(origin + '/saved');
+    await card(second).waitFor();
+    assert.equal(await page.locator('.offer').count(), 1);
     console.log('Feed passed at ' + width + 'px');
   } finally {
     await page.close();
+    const closed = once(server, 'close');
     server.close();
     server.closeAllConnections();
+    await closed;
     rmSync(dir, { recursive: true, force: true });
   }
 }

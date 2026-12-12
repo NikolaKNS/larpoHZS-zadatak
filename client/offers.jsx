@@ -16,7 +16,7 @@ import {
   PublishFields,
 } from './ui';
 import { DailyCard } from './daily';
-import { Deck } from './deck';
+import { Deck, OfferFacts } from './deck';
 
 const statuses = {
   submitted: 'Na pregledu',
@@ -87,19 +87,7 @@ function Card({ offer: o, notify }) {
           <h2 id={'offer-' + o.id}>{o.title}</h2>
           <p>{o.description}</p>
         </div>
-        <div className="facts">
-          {[
-            ['pin', o.location],
-            ['date', o.schedule],
-            ['users', o.pairs && o.left >= 2 ? 'Samostalno ili u paru' : 'Samostalno'],
-            ['star', o.benefit],
-          ].map(([icon, text]) => (
-            <div key={icon}>
-              <Icon name={icon} />
-              {text}
-            </div>
-          ))}
-        </div>
+        <OfferFacts offer={o} />
         <div className="offer-foot">
           <div className="cutoff">
             <Icon name="clock" />
