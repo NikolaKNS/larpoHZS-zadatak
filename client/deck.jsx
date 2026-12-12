@@ -5,31 +5,31 @@ import { byId, kinds } from './ui';
 function IconX() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 6l12 12M18 6 6 18" />
+      <path d="M7 7l10 10M17 7 7 17" />
     </svg>
   );
 }
 function IconUndo() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M8 8H4v4" />
-      <path d="M4 12a8 8 0 1 0 2.2-5.5" />
+      <path d="M8.5 7 4 11.5 8.5 16" />
+      <path d="M4 11.5h10a4.5 4.5 0 0 1 0 9H12" />
     </svg>
   );
 }
 function IconHeart() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" />
+      <path d="M12 20.2c-.4 0-7.2-4.3-7.2-9.4a4 4 0 0 1 7.2-2.4 4 4 0 0 1 7.2 2.4c0 5.1-6.8 9.4-7.2 9.4z" />
     </svg>
   );
 }
 function IconInfo() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 11v5" />
-      <path d="M12 8h.01" />
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="8.2" r="1.25" fill="currentColor" stroke="none" />
+      <path d="M12 11.3v5.4" fill="none" stroke="currentColor" strokeWidth="2" />
     </svg>
   );
 }
@@ -43,7 +43,7 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
   const skipOpacity = useTransform(x, [-100, 0], [1, 0]);
   const leaving = useRef(false);
 
-  async function fly(dir) {
+  async function fly(dir, done) {
     if (!active || leaving.current) return;
     leaving.current = true;
     const distance = reduce ? 80 : 560;
@@ -52,7 +52,8 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
       animate(x, dir * distance, { duration, ease: 'easeIn' }),
       animate(opacity, 0, { duration }),
     ]);
-    onCommit(offer.id, dir);
+    if (done) done();
+    else onCommit(offer.id, dir);
   }
 
   useEffect(() => {
@@ -219,16 +220,23 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
         >
           <IconUndo />
         </button>
-        <button className="deck-round deck-yes" type="button" aria-label="Sačuvaj" onClick={() => flyRef.current?.(1)}>
-          <IconHeart />
-        </button>
         <a
           className="deck-round deck-info"
           href={applied ? '/applications#app-' + applied.id : '/apply/' + top.id}
           aria-label={applied ? 'Otvori prijavu' : 'Prijavi se'}
+          onClick={(event) => {
+            event.preventDefault();
+            const href = event.currentTarget.href;
+            const open = () => location.assign(href);
+            if (flyRef.current) flyRef.current(1, open);
+            else open();
+          }}
         >
           <IconInfo />
         </a>
+        <button className="deck-round deck-yes" type="button" aria-label="Sačuvaj" onClick={() => flyRef.current?.(1)}>
+          <IconHeart />
+        </button>
       </div>
       <p className="deck-hint">Strelice levo i desno. Prevuci karticu da sačuvaš ili preskočiš.</p>
     </div>
