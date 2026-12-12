@@ -1,3 +1,5 @@
+const demo = require('./data/offers-demo.json');
+
 const seed = {
   students: [
     { id: 1, name: 'Mina', interests: 'dizajn, igre', saved: [] },
@@ -7,6 +9,7 @@ const seed = {
   companies: [
     { id: 1, name: 'Nordeus' },
     { id: 2, name: 'Most Softver' },
+    ...demo.companies,
   ],
   mentors: [
     { id: 1, name: 'Una', companyId: 1, specialty: 'Dizajn igara' },
@@ -67,6 +70,7 @@ const seed = {
       question: '',
       art: 'qa',
     },
+    ...demo.offers,
   ],
   applications: [],
   projects: [],

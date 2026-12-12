@@ -1,8 +1,8 @@
 # Korak mobile
 
-Expo SDK 58 (React Native, TypeScript) client for the same Node API as the web app. The UI is Serbian (Latin). The brand accent stays `#6238ea`. It runs in Expo Go, including the iOS Simulator, with no custom native build.
+Expo SDK 58 (React Native, TypeScript) client for the same Node API as the web app. The UI is Serbian (Latin) and black-first: background `#000000`, cards `#051923`, accents `#00A6FB` and `#0582CA`. It runs in Expo Go, including the iOS Simulator, with no custom native build. The student home is the swipe deck plus a menu for Pitanje dana, the 2:1 challenge, competitions, and track search. About 375 generated demo postings (see the repository README) are fictional examples.
 
-![Izbor uloge](screenshots/01-uloga.png)
+![Otkrij](screenshots/02-otkrij.png)
 
 What works:
 
@@ -33,7 +33,7 @@ Expo SDK **58** (`expo ~58.1.3`). Installed with `npx expo install` so the nativ
 
 The deck uses `Gesture.Pan` and Reanimated shared values: card rotation, **SAČUVAJ** / **PRESKOČI** stamp opacity, a spring off-screen, the next card scaling up from 0.95, and a commit when the drag passes 100 points or the velocity passes 500 points per second. Lists, the first paint of a tab, and the Pitanje answer reveal use Reanimated `entering` and `layout`. Buttons scale down slightly while pressed.
 
-Apple HIG details that stay in Expo Go: 44pt minimum hit targets, a 34pt large title on the top screens, body text at 17pt, safe areas, and `userInterfaceStyle: "automatic"`. On iOS, label, separator, and grouped backgrounds use `PlatformColor`. Android and web use the same light and dark hex values. Serbian copy and the purple accent are unchanged.
+Touch targets stay at least 44pt. The palette is black-first: `--black` `#000000` for the background, `--ink` `#051923` for cards, `--deep` `#003554` for the menu bar, `--sky` `#00A6FB` and `--steel` `#0582CA` for accents. Skip and errors use coral `#FF6B7A`. Correct answers use `#3DDC97`. Primary buttons use black text on Fresh Sky so the contrast stays readable.
 
 **Liquid glass in Expo Go.** SDK 58 includes `expo-glass-effect`. The tab bar, header, floating chips, and deck buttons render with `GlassView` / `GlassContainer` only when `isLiquidGlassAvailable()` and `isGlassEffectAPIAvailable()` are both true. That is the iOS 26 path (iPhone 18 Pro simulator on iOS 26, Expo Go). Older iOS, Android, and web use `BlurView` from `expo-blur` with a frosted fill. These web screenshots are that fallback. No SDK upgrade was required.
 
@@ -42,8 +42,6 @@ Apple HIG details that stay in Expo Go: 44pt minimum hit targets, a 34pt large t
 ![Prevlačenje udesno](screenshots/03-prevlacenje.png)
 
 ![Pitanje dana](screenshots/05-pitanje.png)
-
-![Otkrij, tamna tema](screenshots/08-otkrij-tamno.png)
 
 ## Run on a Mac (iOS Simulator)
 

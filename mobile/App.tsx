@@ -48,7 +48,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: p.paperHex }}>
       <SafeAreaProvider>
         <KorakProvider>
-          <StatusBar style="auto" />
+          <StatusBar style="light" />
           <Root />
           <ErrorToast />
         </KorakProvider>

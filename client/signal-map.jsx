@@ -238,13 +238,13 @@ function paint(ctx, layout, now, motion) {
   ARCS.forEach(([from, to], index) => {
     const phase = motion ? arcPhase(now, index) : { p: 1, alpha: 0.42, arrive: 1 };
     if (!phase) return;
-    strokeArc(ctx, cities[from], cities[to], phase.p, phase.alpha, '#b7a6ff', bow);
+    strokeArc(ctx, cities[from], cities[to], phase.p, phase.alpha, '#00A6FB', bow);
     if (phase.arrive > 0.72) {
       const end = cities[to];
       const glow = motion ? 0.45 + 0.55 * Math.sin(now / 180 + index) : 0.7;
       ctx.beginPath();
       ctx.arc(end.x, end.y, 2.2 + glow * 3.2, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(198, 186, 255, ${phase.alpha * (0.35 + glow * 0.45)})`;
+      ctx.strokeStyle = `rgba(0, 166, 251, ${phase.alpha * (0.35 + glow * 0.45)})`;
       ctx.lineWidth = 1.4;
       ctx.stroke();
     }
@@ -254,19 +254,19 @@ function paint(ctx, layout, now, motion) {
     if (city.home) continue;
     ctx.beginPath();
     ctx.arc(city.x, city.y, city.local ? 2.4 : 2.1, 0, Math.PI * 2);
-    ctx.fillStyle = city.local ? '#ffb91e' : '#efeaff';
+    ctx.fillStyle = city.local ? '#00A6FB' : '#C5D7E2';
     ctx.fill();
   }
 
   const beat = motion ? 0.5 + 0.5 * Math.sin(now / 420) : 0.65;
   ctx.beginPath();
   ctx.arc(home.x, home.y, 7 + beat * 7, 0, Math.PI * 2);
-  ctx.strokeStyle = `rgba(255, 185, 30, ${0.28 + beat * 0.45})`;
+  ctx.strokeStyle = `rgba(0, 166, 251, ${0.28 + beat * 0.45})`;
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(home.x, home.y, 3.3, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffb91e';
+  ctx.fillStyle = '#00A6FB';
   ctx.fill();
 
   ctx.font = '650 13px Inter, system-ui, sans-serif';
@@ -276,9 +276,9 @@ function paint(ctx, layout, now, motion) {
   const lx = home.x + 12;
   const ly = home.y - 14;
   ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(23, 25, 40, 0.72)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
   ctx.strokeText(label, lx, ly);
-  ctx.fillStyle = '#fff6dc';
+  ctx.fillStyle = '#ffffff';
   ctx.fillText(label, lx, ly);
 }
 

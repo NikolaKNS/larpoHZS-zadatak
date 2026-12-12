@@ -1,55 +1,45 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
   runOnJS,
   runOnUI,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withSpring,
+  withTiming,
 } from 'react-native-reanimated';
-import { assetUrl } from '../api';
-import { GlassGroup, GlassSurface } from '../glass';
+import { GlassSurface } from '../glass';
 import { hapticImpact, hapticSelection } from '../haptics';
-import { categories, kinds, unavailable } from '../labels';
-import { EXIT_SPRING, FocusFade, POP_SPRING, PressableScale } from '../motion';
-import { AppIcon } from '../symbol';
+import { kinds, unavailable } from '../labels';
+import { EXIT_SPRING, POP_SPRING, PressableScale } from '../motion';
 import { useKorak } from '../state';
-import { colors, type as font, usePalette } from '../theme';
-import { byId, type Offer, type OfferKind } from '../types';
-import { BrandBar, useTabClearance } from '../ui';
-
-const kindColor: Record<OfferKind, string> = {
-  workshop: colors.purple,
-  internship: colors.internship,
-  event: colors.event,
-};
-
-type DeckHandle = { exit: (dir: 1 | -1) => void };
+import { tokens, tracks, usePalette } from '../theme';
+import { byId, type Offer } from '../types';
 
 export function DiscoverScreen() {
   const { data, baseUrl, run } = useKorak();
   const p = usePalette();
-  const clearance = useTabClearance();
-  const [header, setHeader] = useState(110);
-  const [kind, setKind] = useState<'' | OfferKind>('');
-  const [savedOnly, setSavedOnly] = useState(false);
-  const [toast, setToast] = useState('');
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const deckRef = useRef<DeckHandle>(null);
+  const [track, setTrack] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [toast, setToast] = useState('');
+  const exitRef = useRef<(dir: 1 | -1) => void>(() => {});
 
   const matches = useMemo(() => {
     if (!data) return [];
     return data.offers.filter((offer) => {
-      if (savedOnly && !data.saved.includes(offer.id)) return false;
-      if (!savedOnly && unavailable(offer)) return false;
-      if (kind && offer.kind !== kind) return false;
+      if (unavailable(offer)) return false;
+      if (track && offer.track !== track) return false;
       return true;
     });
-  }, [data, kind, savedOnly]);
+  }, [data, track]);
   const signature = matches.map((offer) => offer.id).join(',');
   const [deck, setDeck] = useState(() => ({
     signature,
@@ -63,16 +53,16 @@ export function DiscoverScreen() {
   const skipped = deck.signature === signature ? deck.skipped : [];
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toast) return undefined;
     const timer = setTimeout(() => setToast(''), 2300);
     return () => clearTimeout(timer);
   }, [toast]);
 
   const cards = order
     .map((id) => matches.find((offer) => offer.id === id))
-    .filter((offer): offer is Offer => !!offer);
+    .filter((offer): offer is Offer => !!offer)
+    .slice(0, 3);
   const top = cards[0];
-  const behind = cards[1];
 
   function commit(dir: number) {
     if (!top || !data) return;
@@ -92,28 +82,8 @@ export function DiscoverScreen() {
     }
     void run({ action: 'save', id }).then((ok) => {
       if (ok) setToast('Prilika je sačuvana.');
-      else {
-        setDeck((current) => ({ ...current, order: [id, ...current.order.filter((item) => item !== id)] }));
-      }
+      else setDeck((current) => ({ ...current, order: [id, ...current.order.filter((item) => item !== id)] }));
     });
-  }
-
-  function undo() {
-    void hapticSelection();
-    setDeck((current) => {
-      if (!current.skipped.length) return current;
-      const id = current.skipped[current.skipped.length - 1];
-      return {
-        ...current,
-        skipped: current.skipped.slice(0, -1),
-        order: [id, ...current.order.filter((item) => item !== id)],
-      };
-    });
-  }
-
-  function reset() {
-    void hapticSelection();
-    setDeck({ signature, order: matches.map((offer) => offer.id), skipped: [] });
   }
 
   if (!data) return null;
@@ -122,258 +92,279 @@ export function DiscoverScreen() {
     : undefined;
 
   return (
-    <FocusFade>
-      <View style={[styles.screen, { backgroundColor: p.paper }]}>
-        <View style={{ flex: 1, paddingTop: header, paddingBottom: clearance }}>
-          <View style={styles.head}>
-            <View style={styles.titleRow}>
-              <Text
-                accessibilityRole="header"
-                style={[styles.title, { color: p.ink }]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.72}
-              >
-                {savedOnly ? 'Sačuvano' : 'Otkrij prilike'}
-              </Text>
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityState={{ selected: savedOnly }}
-                accessibilityLabel="Sačuvano"
-                onPress={() => {
-                  void hapticSelection();
-                  setSavedOnly((value) => !value);
-                }}
-              >
-                <GlassSurface
-                  effect="clear"
-                  tint={savedOnly ? p.pale : undefined}
-                  fallbackColor={savedOnly ? p.pale : undefined}
-                  style={[styles.saveToggle, savedOnly && { borderColor: p.paleBorder }]}
-                >
-                  <AppIcon
-                    ios={savedOnly ? 'bookmark.fill' : 'bookmark'}
-                    fallback={savedOnly ? 'bookmark' : 'bookmark-outline'}
-                    size={16}
-                    color={savedOnly ? p.purpleText : p.inkHex}
-                  />
-                  <Text style={[styles.saveToggleText, { color: savedOnly ? p.purpleText : p.ink }]}>Sačuvano</Text>
-                </GlassSurface>
-              </PressableScale>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cats}>
-              {categories.map((item) => {
-                const selected = kind === item.kind;
-                return (
-                  <PressableScale
-                    key={item.label}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    onPress={() => {
-                      void hapticSelection();
-                      setKind(item.kind);
-                    }}
-                  >
-                    <GlassSurface
-                      effect="clear"
-                      tint={selected ? p.pale : undefined}
-                      fallbackColor={selected ? p.pale : undefined}
-                      style={[styles.catChip, selected && { borderColor: p.paleBorder }]}
-                    >
-                      <Text style={[styles.cat, { color: selected ? p.purpleText : p.soft }]}>{item.label}</Text>
-                    </GlassSurface>
-                  </PressableScale>
-                );
-              })}
-            </ScrollView>
-          </View>
-          <View style={styles.stage}>
-            {!matches.length ? (
-              <View style={styles.emptyWrap}>
-                <Text style={[styles.emptyTitle, { color: p.ink }]}>
-                  {savedOnly
-                    ? 'Još nema sačuvanih prilika'
-                    : kind
-                      ? 'Nema rezultata za ovu vrstu'
-                      : 'Trenutno nema otvorenih prijava'}
-                </Text>
-              </View>
-            ) : !top ? (
-              <View style={styles.emptyWrap}>
-                <Text style={[styles.emptyTitle, { color: p.ink }]}>Pogledao si sve ponude</Text>
-                <PressableScale accessibilityRole="button" onPress={reset} style={[styles.reset, { backgroundColor: p.purple }]}>
-                  <Text style={[styles.resetText, { color: p.white }]}>Prikaži ponovo</Text>
-                </PressableScale>
-              </View>
-            ) : (
-              <>
-                {behind ? (
-                  <View pointerEvents="none" style={[styles.card, styles.backCard]}>
-                    <CardFace
-                      offer={behind}
-                      company={byId(data.companies, behind.companyId)?.name || 'Kompanija'}
-                      image={assetUrl(baseUrl, behind.art)}
-                    />
-                  </View>
-                ) : null}
-                <SwipeCard
-                  key={top.id}
-                  ref={deckRef}
-                  offer={top}
-                  company={byId(data.companies, top.companyId)?.name || 'Kompanija'}
-                  image={assetUrl(baseUrl, top.art)}
-                  onCommit={commit}
-                />
-              </>
-            )}
-          </View>
-          {top ? (
-            <GlassGroup spacing={8} style={styles.actions}>
-              <Round label="Preskoči" onPress={() => deckRef.current?.exit(-1)} tint="#c42348">
-                <AppIcon ios="xmark" fallback="close" size={26} color="#c42348" />
-              </Round>
-              <Round label="Vrati poslednju preskočenu" onPress={undo} disabled={!skipped.length} small>
-                <AppIcon ios="arrow.uturn.backward" fallback="arrow-undo" size={22} color={p.inkHex} />
-              </Round>
-              <Round label="Sačuvaj" onPress={() => deckRef.current?.exit(1)} fill="#14784a">
-                <AppIcon ios="heart.fill" fallback="heart" size={24} color={colors.white} />
-              </Round>
-              <Round
-                label={applied ? 'Otvori prijavu' : 'Prijavi se'}
-                fill={colors.purple}
-                onPress={() => {
-                  if (applied) navigation.navigate('Prijave');
-                  else navigation.navigate('Apply', { offerId: top.id });
-                }}
-              >
-                <AppIcon ios="info.circle" fallback="information" size={26} color={colors.white} />
-              </Round>
-            </GlassGroup>
-          ) : null}
+    <View style={[styles.screen, { backgroundColor: p.paper }]}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={`Profil, ${data.me.name}`}
+        onPress={() => navigation.navigate('Profil')}
+        style={styles.avatarHit}
+      >
+        <View style={[styles.avatar, { backgroundColor: p.elevated }]}>
+          <Text style={{ color: p.purple, fontWeight: '800' }}>{data.me.name[0]}</Text>
         </View>
-        <BrandBar onHeight={setHeader} />
-        {toast ? (
-          <View style={[styles.toast, { bottom: clearance + 12 }]} pointerEvents="none">
-            <GlassSurface effect="regular" fallbackColor={p.inkHex} style={styles.toastGlass}>
-              <Text style={[styles.toastText, { color: p.white }]}>{toast}</Text>
-            </GlassSurface>
+      </PressableScale>
+      <View style={styles.stage}>
+        {cards.length === 0 ? (
+          <View style={styles.empty}>
+            <Text style={[styles.emptyTitle, { color: p.ink }]}>
+              {track ? 'Nema prilika za ovu oblast' : 'Pogledao si sve ponude'}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                void hapticSelection();
+                setDeck({ signature, order: matches.map((offer) => offer.id), skipped: [] });
+                if (track) setTrack('');
+              }}
+              style={[styles.reset, { backgroundColor: p.purple }]}
+            >
+              <Text style={{ color: p.onAccent, fontWeight: '700' }}>{track ? 'Prikaži sve' : 'Prikaži ponovo'}</Text>
+            </Pressable>
           </View>
-        ) : null}
+        ) : (
+          [...cards].reverse().map((offer, index) => {
+            const depth = cards.length - 1 - index;
+            return (
+              <DeckCard
+                key={offer.id}
+                offer={offer}
+                depth={depth}
+                company={byId(data.companies, offer.companyId)?.name || 'Kompanija'}
+                image={`${baseUrl.replace(/\/$/, '')}/static/${offer.art}.webp`}
+                onCommit={commit}
+                onOpen={() => {
+                  if (applied && depth === 0) navigation.navigate('Prijave');
+                  else navigation.navigate('Apply', { offerId: offer.id });
+                }}
+                bindExit={depth === 0 ? (fn) => { exitRef.current = fn; } : undefined}
+              />
+            );
+          })
+        )}
       </View>
-    </FocusFade>
+      {top ? (
+        <View style={styles.actions}>
+          <Round label="Preskoči" onPress={() => exitRef.current(-1)}>
+            <Text style={{ color: p.skip, fontSize: 26, fontWeight: '700' }}>×</Text>
+          </Round>
+          <Round
+            label="Vrati poslednju preskočenu"
+            disabled={!skipped.length}
+            small
+            onPress={() => {
+              void hapticSelection();
+              setDeck((current) => {
+                if (!current.skipped.length) return current;
+                const id = current.skipped[current.skipped.length - 1];
+                return {
+                  ...current,
+                  skipped: current.skipped.slice(0, -1),
+                  order: [id, ...current.order.filter((item) => item !== id)],
+                };
+              });
+            }}
+          >
+            <Text style={{ color: p.ink, fontSize: 18 }}>↩</Text>
+          </Round>
+          <Round label="Sačuvaj" fill onPress={() => exitRef.current(1)}>
+            <Text style={{ color: p.onAccent, fontSize: 22 }}>♥</Text>
+          </Round>
+          <Round
+            label={applied ? 'Otvori prijavu' : 'Prijavi se'}
+            onPress={() => {
+              if (applied) navigation.navigate('Prijave');
+              else navigation.navigate('Apply', { offerId: top.id });
+            }}
+          >
+            <Text style={{ color: p.purple, fontSize: 22, fontWeight: '800' }}>i</Text>
+          </Round>
+        </View>
+      ) : null}
+      {searching ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tracks} contentContainerStyle={styles.trackContent}>
+          <TrackChip label="Sve" selected={!track} onPress={() => setTrack('')} />
+          {tracks.map((name) => (
+            <TrackChip key={name} label={name} selected={track === name} onPress={() => setTrack(name)} />
+          ))}
+        </ScrollView>
+      ) : null}
+      <GlassSurface tint={tokens.deep} fallbackColor="rgba(0, 53, 84, 0.78)" style={styles.play}>
+        <PlayLink label="Pitanje dana" onPress={() => navigation.navigate('Pitanje')} />
+        <PlayLink label="2:1 izazov" onPress={() => navigation.navigate('Izazov')} />
+        <PlayLink label="Takmičenja" onPress={() => navigation.navigate('Takmicenja')} />
+        <PlayLink label="Pretraga" selected={searching} onPress={() => setSearching((value) => !value)} />
+      </GlassSurface>
+      {toast ? (
+        <View style={styles.toast} pointerEvents="none">
+          <Text style={{ color: p.white, fontWeight: '700' }}>{toast}</Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
-const SwipeCard = forwardRef(function SwipeCard(
-  {
-    offer,
-    company,
-    image,
-    onCommit,
-  }: {
-    offer: Offer;
-    company: string;
-    image: string;
-    onCommit: (dir: number) => void;
-  },
-  ref: Ref<DeckHandle>,
-) {
+function DeckCard({
+  offer,
+  depth,
+  company,
+  image,
+  onCommit,
+  onOpen,
+  bindExit,
+}: {
+  offer: Offer;
+  depth: number;
+  company: string;
+  image: string;
+  onCommit: (dir: number) => void;
+  onOpen: () => void;
+  bindExit?: (fn: (dir: 1 | -1) => void) => void;
+}) {
+  const p = usePalette();
   const tx = useSharedValue(0);
-  const scale = useSharedValue(0.95);
-  const rise = useSharedValue(12);
+  const enter = useSharedValue(0.94);
+  const breath = useSharedValue(1);
+  const savePop = useSharedValue(0);
+  const skipPop = useSharedValue(0);
   const locked = useSharedValue(false);
   const onCommitRef = useRef(onCommit);
+  const onOpenRef = useRef(onOpen);
   onCommitRef.current = onCommit;
+  onOpenRef.current = onOpen;
   const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
-    scale.value = withSpring(1, POP_SPRING);
-    rise.value = withSpring(0, POP_SPRING);
+    enter.value = withSpring(1, POP_SPRING);
+    breath.value = withRepeat(withTiming(1.018, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true);
     return () => {
       mounted.current = false;
     };
-  }, [rise, scale]);
+  }, [breath, enter]);
 
-  const commitDir = useMemo(
-    () => (dir: number) => {
-      if (!mounted.current) return;
-      onCommitRef.current(dir);
-    },
-    [],
-  );
+  const finish = (dir: number) => {
+    if (!mounted.current) return;
+    onCommitRef.current(dir);
+  };
 
   function springOff(dir: 1 | -1, velocity: number) {
     'worklet';
     if (locked.value) return;
     locked.value = true;
     runOnJS(hapticImpact)(dir > 0 ? 'medium' : 'light');
-    tx.value = withSpring(dir * 560, { ...EXIT_SPRING, velocity }, (finished) => {
-      if (finished) runOnJS(commitDir)(dir);
+    tx.value = withSpring(dir * 560, { ...EXIT_SPRING, velocity }, (done) => {
+      if (done) runOnJS(finish)(dir);
     });
   }
 
-  useImperativeHandle(ref, () => ({
-    exit(dir: 1 | -1) {
+  useEffect(() => {
+    if (!bindExit) return;
+    bindExit((dir) => {
       runOnUI(springOff)(dir, dir * 980);
-    },
-  }));
+    });
+  });
 
   const pan = Gesture.Pan()
+    .enabled(depth === 0)
     .maxPointers(1)
-    .activeOffsetX([-8, 8])
-    .failOffsetY([-18, 18])
+    .activeOffsetX([-10, 10])
     .onUpdate((event) => {
       if (locked.value) return;
       tx.value = event.translationX;
+      savePop.value = withSpring(Math.min(Math.max(event.translationX / 100, 0), 1), { damping: 14, stiffness: 260 });
+      skipPop.value = withSpring(Math.min(Math.max(-event.translationX / 100, 0), 1), { damping: 14, stiffness: 260 });
     })
     .onEnd((event, success) => {
       if (locked.value) return;
       if (!success) {
         tx.value = withSpring(0, POP_SPRING);
+        savePop.value = withSpring(0);
+        skipPop.value = withSpring(0);
         return;
       }
       const dx = event.translationX;
       const velocity = event.velocityX;
       if (dx > 100 || velocity > 500) springOff(1, velocity);
       else if (dx < -100 || velocity < -500) springOff(-1, velocity);
-      else tx.value = withSpring(0, POP_SPRING);
+      else {
+        tx.value = withSpring(0, POP_SPRING);
+        savePop.value = withSpring(0);
+        skipPop.value = withSpring(0);
+      }
     });
+  const tap = Gesture.Tap()
+    .enabled(depth === 0)
+    .maxDistance(14)
+    .onEnd(() => {
+      runOnJS(onOpenRef.current)();
+    });
+  const gesture = Gesture.Exclusive(pan, tap);
 
   const cardStyle = useAnimatedStyle(() => {
-    const rotate = interpolate(tx.value, [-200, 0, 200], [-18, 0, 18], Extrapolation.CLAMP);
-    const opacity = interpolate(tx.value, [-560, -140, 0, 140, 560], [0, 1, 1, 1, 0], Extrapolation.CLAMP);
+    const drag = Math.min(Math.abs(tx.value) / 180, 1);
+    const base = depth === 0 ? 1 : depth === 1 ? 0.96 : 0.92;
+    const lift = depth === 0 ? 0 : 0.04;
+    const y = depth === 0 ? 0 : depth === 1 ? -14 : -26;
+    const rotate = depth === 0 ? interpolate(tx.value, [-220, 0, 220], [-16, 0, 16], Extrapolation.CLAMP) : 0;
+    const fade = depth === 0 ? 1 : depth === 1 ? 0.92 : 0.78;
+    const idle = depth === 0 && Math.abs(tx.value) < 6 ? breath.value : 1;
     return {
-      opacity,
+      opacity: interpolate(tx.value, [-560, -120, 0, 120, 560], [0, fade, fade, fade, 0], Extrapolation.CLAMP),
+      zIndex: 10 - depth,
       transform: [
-        { translateX: tx.value },
-        { translateY: rise.value },
+        { translateX: depth === 0 ? tx.value : 0 },
+        { translateY: y - drag * (depth === 0 ? 0 : 16) },
         { rotate: `${rotate}deg` },
-        { scale: scale.value },
+        { scale: (base + drag * lift) * enter.value * idle },
       ],
     };
   });
+  const imageStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: tx.value * -0.16 }, { scale: 1.12 }],
+  }));
   const saveStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(tx.value, [0, 100], [0, 1], Extrapolation.CLAMP),
+    opacity: savePop.value,
+    transform: [{ scale: 0.6 + savePop.value * 0.4 }, { rotate: '12deg' }],
   }));
   const skipStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(tx.value, [-100, 0], [1, 0], Extrapolation.CLAMP),
+    opacity: skipPop.value,
+    transform: [{ scale: 0.6 + skipPop.value * 0.4 }, { rotate: '-12deg' }],
   }));
 
   return (
-    <GestureDetector gesture={pan}>
-      <Animated.View style={[styles.card, cardStyle]}>
-        <CardFace offer={offer} company={company} image={image} />
-        <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampSkip, skipStyle]}>
-          <Text style={styles.stampSkipText}>PRESKOČI</Text>
-        </Animated.View>
-        <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampSave, saveStyle]}>
-          <Text style={styles.stampSaveText}>SAČUVAJ</Text>
-        </Animated.View>
+    <GestureDetector gesture={gesture}>
+      <Animated.View pointerEvents={depth === 0 ? 'auto' : 'none'} style={[styles.card, cardStyle]}>
+        <Animated.Image source={{ uri: image }} style={[StyleSheet.absoluteFill, imageStyle]} resizeMode="cover" />
+        <LinearGradient colors={['transparent', '#000000']} style={styles.shade} />
+        {depth === 0 ? (
+          <>
+            <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampSkip, skipStyle]}>
+              <Text style={[styles.stampText, { color: p.skip }]}>PRESKOČI</Text>
+            </Animated.View>
+            <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampSave, saveStyle]}>
+              <Text style={[styles.stampText, { color: p.purple }]}>SAČUVAJ</Text>
+            </Animated.View>
+          </>
+        ) : null}
+        <View style={styles.copy} pointerEvents="none">
+          {offer.isDemo ? (
+            <Text style={[styles.demo, { backgroundColor: p.purple, color: p.onAccent }]}>Demo</Text>
+          ) : null}
+          <Text style={[styles.kind, { color: p.purple }]}>{offer.track || kinds[offer.kind]}</Text>
+          <Text style={styles.cardTitle} numberOfLines={2}>
+            {offer.title}
+          </Text>
+          <Text style={styles.company} numberOfLines={1}>
+            {company}
+          </Text>
+          <Text style={styles.description} numberOfLines={3}>
+            {offer.description}
+          </Text>
+        </View>
       </Animated.View>
     </GestureDetector>
   );
-});
+}
 
 function Round({
   children,
@@ -381,19 +372,16 @@ function Round({
   onPress,
   disabled,
   fill,
-  tint,
   small,
 }: {
-  children: ReactNode;
+  children: React.ReactNode;
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  fill?: string;
-  tint?: string;
+  fill?: boolean;
   small?: boolean;
 }) {
   const p = usePalette();
-  const radius = small ? 24 : 29;
   return (
     <PressableScale
       accessibilityRole="button"
@@ -403,143 +391,75 @@ function Round({
       style={[
         styles.round,
         small && styles.roundSmall,
-        { borderRadius: radius },
-        disabled && styles.roundOff,
+        { backgroundColor: fill ? p.purple : p.card, borderColor: p.line },
+        disabled && { opacity: 0.4 },
       ]}
     >
-      <GlassSurface
-        interactive
-        effect="regular"
-        tint={fill || tint}
-        fallbackColor={fill || p.frost}
-        style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
-      />
       {children}
     </PressableScale>
   );
 }
 
-function CardFace({ offer, company, image }: { offer: Offer; company: string; image: string }) {
-  const [failed, setFailed] = useState(false);
+function PlayLink({ label, onPress, selected }: { label: string; onPress: () => void; selected?: boolean }) {
+  const p = usePalette();
   return (
-    <View style={styles.face}>
-      {failed ? (
-        <View style={[styles.fallback, { backgroundColor: kindColor[offer.kind] }]} />
-      ) : (
-        <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(true)} />
-      )}
-      <View style={styles.shade} />
-      <View style={styles.copy}>
-        <Text style={styles.kind}>{kinds[offer.kind]}</Text>
-        <Text style={styles.cardTitle} numberOfLines={2}>
-          {offer.title}
-        </Text>
-        <Text style={styles.company} numberOfLines={1}>
-          {company}
-        </Text>
-        <Text style={styles.description} numberOfLines={3}>
-          {offer.description}
-        </Text>
-      </View>
-    </View>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={styles.playHit}>
+      <Text style={[styles.playText, { color: selected ? p.onAccent : p.white }, selected && { backgroundColor: p.purple }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function TrackChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const p = usePalette();
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={styles.trackHit}>
+      <Text style={[styles.trackText, { color: selected ? p.onAccent : p.white, backgroundColor: selected ? p.purple : p.elevated }]}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  head: { paddingHorizontal: 16, paddingTop: 8, gap: 8 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  title: { ...font.largeTitle, flex: 1 },
-  saveToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: 22,
-  },
-  saveToggleText: { fontWeight: '700', fontSize: 15 },
-  cats: { gap: 8, paddingVertical: 2 },
-  catChip: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cat: { fontWeight: '700', fontSize: 15, lineHeight: 20 },
-  stage: { flex: 1, margin: 16, marginBottom: 8 },
-  card: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: 28,
-    overflow: 'hidden',
-    backgroundColor: colors.purpleDeep,
-  },
-  backCard: { transform: [{ scale: 0.95 }, { translateY: 12 }] },
-  face: { flex: 1 },
-  fallback: { flex: 1 },
-  shade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '58%',
-    backgroundColor: 'rgba(23, 25, 40, 0.55)',
-  },
+  avatarHit: { position: 'absolute', top: 54, right: 16, zIndex: 20, minWidth: 44, minHeight: 44 },
+  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  stage: { flex: 1, marginTop: 108, marginHorizontal: 16, marginBottom: 168 },
+  card: { ...StyleSheet.absoluteFill, borderRadius: 28, overflow: 'hidden', backgroundColor: tokens.black },
+  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%' },
   copy: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 20, gap: 4 },
-  kind: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    color: '#1b1929',
-    fontWeight: '700',
-    fontSize: 13,
-    borderRadius: 99,
-    overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  cardTitle: { color: colors.white, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: 0.36 },
-  company: { color: colors.white, fontWeight: '700', fontSize: 17, lineHeight: 22 },
-  description: { color: '#efeaff', lineHeight: 20, fontSize: 15 },
-  stamp: {
+  demo: { alignSelf: 'flex-start', overflow: 'hidden', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2, fontSize: 11, fontWeight: '800' },
+  kind: { alignSelf: 'flex-start', overflow: 'hidden', backgroundColor: '#000000cc', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, fontWeight: '700', fontSize: 13 },
+  cardTitle: { color: '#fff', fontSize: 28, lineHeight: 34, fontWeight: '700' },
+  company: { color: '#fff', fontWeight: '700', fontSize: 17 },
+  description: { color: '#C5D7E2', fontSize: 15, lineHeight: 20 },
+  stamp: { position: 'absolute', top: 36, borderWidth: 3, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#000000d6' },
+  stampSkip: { left: 18 },
+  stampSave: { right: 18 },
+  stampText: { fontWeight: '800', letterSpacing: 1, fontSize: 18 },
+  actions: { position: 'absolute', left: 0, right: 0, bottom: 92, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 14 },
+  round: { width: 58, height: 58, borderRadius: 29, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  roundSmall: { width: 48, height: 48, borderRadius: 24 },
+  play: {
     position: 'absolute',
-    top: 28,
-    borderWidth: 3,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: 'rgba(255,255,255,0.84)',
-  },
-  stampSkip: { left: 16, transform: [{ rotate: '-12deg' }] },
-  stampSave: { right: 16, transform: [{ rotate: '12deg' }] },
-  stampSkipText: { color: '#c42348', fontWeight: '800', letterSpacing: 1, fontSize: 18 },
-  stampSaveText: { color: '#14784a', fontWeight: '800', letterSpacing: 1, fontSize: 18 },
-  actions: {
+    left: 12,
+    right: 12,
+    bottom: 16,
+    borderRadius: 22,
     flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 14,
-    paddingBottom: 8,
+    padding: 6,
+    gap: 4,
   },
-  round: {
-    width: 58,
-    height: 58,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  roundSmall: { width: 48, height: 48 },
-  roundOff: { opacity: 0.4 },
-  emptyWrap: { flex: 1, justifyContent: 'center', gap: 12, padding: 12 },
-  emptyTitle: { ...font.title2 },
-  reset: {
-    alignSelf: 'flex-start',
-    borderRadius: 13,
-    minHeight: 44,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
-  },
-  resetText: { fontWeight: '600', fontSize: 17 },
-  toast: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  toastGlass: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10, minHeight: 44, justifyContent: 'center' },
-  toastText: { fontWeight: '600', fontSize: 15 },
+  playHit: { flex: 1, minHeight: 44, justifyContent: 'center' },
+  playText: { textAlign: 'center', fontWeight: '700', fontSize: 12, lineHeight: 16, borderRadius: 16, overflow: 'hidden', paddingVertical: 10, paddingHorizontal: 4 },
+  tracks: { position: 'absolute', left: 12, right: 12, bottom: 156, maxHeight: 52 },
+  trackContent: { gap: 8, alignItems: 'center' },
+  trackHit: { minHeight: 44, justifyContent: 'center' },
+  trackText: { overflow: 'hidden', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 10, fontWeight: '700', fontSize: 13 },
+  empty: { flex: 1, justifyContent: 'center', gap: 12 },
+  emptyTitle: { fontSize: 28, fontWeight: '700' },
+  reset: { alignSelf: 'flex-start', minHeight: 44, borderRadius: 13, paddingHorizontal: 16, justifyContent: 'center' },
+  toast: { position: 'absolute', top: 108, alignSelf: 'center', backgroundColor: tokens.deep, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10 },
 });

@@ -158,7 +158,7 @@ function StudentDaily({ daily }: { daily: DailyView }) {
           <Text style={[styles.body, { color: p.ink }]}>Pitanje je u razgovoru.</Text>
           <Button
             label="Otvori razgovor"
-            onPress={() => navigation.navigate('Prijave', { screen: 'Room', params: { roomId: sent } })}
+            onPress={() => navigation.navigate('Room', { roomId: sent })}
           />
         </Panel>
       ) : null}

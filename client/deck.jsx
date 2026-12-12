@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import { byId, kinds } from './ui';
+import { byId, kinds, open, useApp } from './ui';
+
+const tracks = [
+  'Data Science',
+  'Mašinsko učenje',
+  'AI inženjering',
+  'Softverski inženjering',
+  'Sajber bezbednost',
+  'Infrastruktura',
+];
 
 function IconX() {
   return (
@@ -34,13 +43,16 @@ function IconInfo() {
   );
 }
 
-function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
+function SwipeCard({ offer, company, active, depth, onCommit, flyRef, href }) {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const opacity = useMotionValue(1);
-  const rotate = useTransform(x, [-200, 0, 200], [-18, 0, 18]);
-  const saveOpacity = useTransform(x, [0, 100], [0, 1]);
-  const skipOpacity = useTransform(x, [-100, 0], [1, 0]);
+  const rotate = useTransform(x, [-220, 0, 220], [-16, 0, 16]);
+  const saveOpacity = useTransform(x, [0, 110], [0, 1]);
+  const skipOpacity = useTransform(x, [-110, 0], [1, 0]);
+  const saveScale = useTransform(saveOpacity, [0, 1], [0.62, 1]);
+  const skipScale = useTransform(skipOpacity, [0, 1], [0.62, 1]);
+  const imageX = useTransform(x, (value) => value * -0.16);
   const leaving = useRef(false);
 
   async function fly(dir) {
@@ -49,7 +61,7 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
     const distance = reduce ? 80 : 560;
     const duration = reduce ? 0.01 : 0.32;
     await Promise.all([
-      animate(x, dir * distance, { duration, ease: 'easeIn' }),
+      animate(x, dir * distance, { duration, ease: [0.2, 0.8, 0.2, 1] }),
       animate(opacity, 0, { duration }),
     ]);
     onCommit(offer.id, dir);
@@ -69,7 +81,18 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
       data-cursor={active ? 'grab' : undefined}
       aria-hidden={active ? undefined : true}
       aria-label={offer.title}
-      style={{ x, rotate, opacity, zIndex: 10 - depth }}
+      style={{ x, rotate, zIndex: 10 - depth, ...(active ? { opacity } : null) }}
+      initial={{ opacity: 1, scale: depth === 0 ? 0.97 : 0.92, y: depth === 0 ? 16 : 0 }}
+      animate={{
+        opacity: 1,
+        scale: depth === 0 ? 1 : depth === 1 ? 0.96 : 0.92,
+        y: depth === 0 ? 0 : depth === 1 ? -12 : -22,
+      }}
+      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 280, damping: 26 }}
+      onTap={() => {
+        if (!active || Math.abs(x.get()) > 12) return;
+        location.assign(href);
+      }}
       drag={active ? 'x' : false}
       dragElastic={0.9}
       dragMomentum={false}
@@ -79,27 +102,41 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef }) {
         else if (info.offset.x < -100 || info.velocity.x < -500) fly(-1);
         else animate(x, 0, { type: 'spring', stiffness: 300, damping: 25 });
       }}
-      initial={{ scale: 0.95, y: 12 }}
-      animate={{
-        scale: depth === 0 ? 1 : depth === 1 ? 0.95 : 0.9,
-        y: depth === 0 ? 0 : depth === 1 ? 12 : 22,
-      }}
-      transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 25 }}
     >
-      <img src={'/static/' + offer.art + '.webp'} alt="" draggable="false" />
+      <motion.div
+        className="deck-breathe"
+        animate={active && !reduce ? { scale: [1, 1.012, 1] } : { scale: 1 }}
+        transition={active && !reduce ? { duration: 2.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0 }}
+      >
+      <motion.img
+        src={'/static/' + offer.art + '.webp'}
+        alt=""
+        draggable="false"
+        style={{ x: imageX, scale: 1.12 }}
+      />
       <div className="deck-shade" />
-      <motion.span className="deck-stamp skip" style={{ opacity: skipOpacity }} aria-hidden="true">
+      <motion.span
+        className="deck-stamp skip"
+        style={{ opacity: skipOpacity, scale: skipScale }}
+        aria-hidden="true"
+      >
         PRESKOČI
       </motion.span>
-      <motion.span className="deck-stamp save" style={{ opacity: saveOpacity }} aria-hidden="true">
+      <motion.span
+        className="deck-stamp save"
+        style={{ opacity: saveOpacity, scale: saveScale }}
+        aria-hidden="true"
+      >
         SAČUVAJ
       </motion.span>
       <div className="deck-copy">
-        <span className="deck-kind">{kinds[offer.kind]}</span>
+        {offer.isDemo ? <span className="deck-demo">Demo</span> : null}
+        <span className="deck-kind">{offer.track || kinds[offer.kind]}</span>
         <h2>{offer.title}</h2>
         <strong>{company}</strong>
         <p>{offer.description}</p>
       </div>
+      </motion.div>
     </motion.article>
   );
 }
@@ -198,11 +235,12 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
             <SwipeCard
               key={offer.id}
               offer={offer}
-              company={byId(companies, offer.companyId).name}
+              company={byId(companies, offer.companyId)?.name || 'Kompanija'}
               active={depth === 0}
               depth={depth}
               onCommit={commit}
               flyRef={flyRef}
+              href={applied && depth === 0 ? '/applications#app-' + applied.id : '/apply/' + offer.id}
             />
           ))}
       </div>
@@ -232,5 +270,55 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
       </div>
       <p className="deck-hint">Strelice levo i desno. Prevuci karticu da sačuvaš ili preskočiš.</p>
     </div>
+  );
+}
+
+export function DeckHome() {
+  const { offers, saved, companies, applications, run } = useApp();
+  const [track, setTrack] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [message, notify] = useState('');
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => notify(''), 2300);
+    return () => clearTimeout(timer);
+  }, [message]);
+  const matches = offers.filter((offer) => open(offer) && offer.left >= 1 && (!track || offer.track === track));
+  return (
+    <section className="deck-home" aria-label="Otkrij">
+      <Deck
+        offers={matches}
+        saved={saved}
+        companies={companies}
+        applications={applications}
+        run={run}
+        notify={notify}
+      />
+      {searching ? (
+        <div className="track-row" role="group" aria-label="Oblast">
+          <button type="button" aria-pressed={track === ''} onClick={() => setTrack('')}>
+            Sve
+          </button>
+          {tracks.map((name) => (
+            <button key={name} type="button" aria-pressed={track === name} onClick={() => setTrack(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <nav className="play-bar" aria-label="Igrice">
+        <a href="/daily">Pitanje dana</a>
+        <a href="/challenge">2:1 izazov</a>
+        <a href="/ideas">Takmičenja</a>
+        <button type="button" aria-pressed={searching} onClick={() => setSearching((value) => !value)}>
+          Pretraga
+        </button>
+      </nav>
+      {message ? (
+        <div id="toast" role="status">
+          {message}
+        </div>
+      ) : null}
+    </section>
   );
 }

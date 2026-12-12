@@ -90,7 +90,7 @@ export function RolePicker() {
               ))}
             </Group>
             <Group title={roleLabels.companies}>
-              {data.companies.map((person, index) => (
+              {data.companies.filter((person) => !person.demo).map((person, index) => (
                 <Enter key={`companies-${person.id}`} index={index}>
                   <PersonCard
                     name={person.name}

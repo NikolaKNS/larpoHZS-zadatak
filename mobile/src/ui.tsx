@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
@@ -7,6 +7,8 @@ import { hapticSelection } from './haptics';
 import { enterDown, enterReveal, FocusFade, layoutSpring, PressableScale } from './motion';
 import { useKorak } from './state';
 import { TAB_BAR_BODY, cardShadow, type as font, usePalette } from './theme';
+
+export const ShowsTabBar = createContext(true);
 
 export function useTabClearance() {
   const insets = useSafeAreaInsets();
@@ -51,7 +53,9 @@ export function BrandBar({ onHeight }: { onHeight?: (height: number) => void }) 
 export function Frame({ children }: { children: ReactNode }) {
   const p = usePalette();
   const insets = useSafeAreaInsets();
-  const clearance = useTabClearance();
+  const showsTab = useContext(ShowsTabBar);
+  const tabClearance = useTabClearance();
+  const clearance = showsTab ? tabClearance : insets.bottom + 16;
   const [header, setHeader] = useState(insets.top + 62);
   return (
     <FocusFade>
@@ -169,7 +173,8 @@ export function Button({
         style={[
           styles.buttonText,
           kind === 'secondary' && { color: p.ink },
-          (kind === 'primary' || kind === 'danger') && { color: p.white },
+          kind === 'primary' && { color: p.onAccent },
+          kind === 'danger' && { color: p.white },
         ]}
       >
         {label}

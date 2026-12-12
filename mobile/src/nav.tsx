@@ -4,21 +4,23 @@ import { StyleSheet } from 'react-native';
 import { GlassSurface } from './glass';
 import { ApplicationsScreen } from './screens/Applications';
 import { ApplyScreen } from './screens/Apply';
+import { ChallengeScreen } from './screens/Challenge';
 import { CompanyHome } from './screens/CompanyHome';
+import { CompetitionsScreen } from './screens/Competitions';
 import { DiscoverScreen } from './screens/Discover';
 import { MentorHome } from './screens/MentorHome';
 import { PortfolioScreen } from './screens/Portfolio';
+import { ProfileScreen } from './screens/Profile';
 import { QuestionScreen } from './screens/Question';
 import { RoleHome } from './screens/RoleHome';
 import { RoomScreen } from './screens/Room';
 import { AppIcon } from './symbol';
 import { usePalette } from './theme';
+import { ShowsTabBar } from './ui';
 import type { SFSymbol } from 'expo-symbols';
 import type { ComponentProps } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-const DiscoverStack = createNativeStackNavigator();
-const WorkStack = createNativeStackNavigator();
 const MentorStack = createNativeStackNavigator();
 const CompanyStack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -62,26 +64,6 @@ function useTabOptions() {
   };
 }
 
-function DiscoverNav() {
-  const stackOptions = useStackOptions();
-  return (
-    <DiscoverStack.Navigator screenOptions={stackOptions}>
-      <DiscoverStack.Screen name="Feed" component={DiscoverScreen} />
-      <DiscoverStack.Screen name="Apply" component={ApplyScreen} />
-    </DiscoverStack.Navigator>
-  );
-}
-
-function ApplicationsNav() {
-  const stackOptions = useStackOptions();
-  return (
-    <WorkStack.Navigator screenOptions={stackOptions}>
-      <WorkStack.Screen name="List" component={ApplicationsScreen} />
-      <WorkStack.Screen name="Room" component={RoomScreen} />
-    </WorkStack.Navigator>
-  );
-}
-
 function MentorNav() {
   const stackOptions = useStackOptions();
   return (
@@ -101,27 +83,24 @@ function CompanyNav() {
   );
 }
 
+const StudentStack = createNativeStackNavigator();
+
 export function StudentTabs() {
-  const tabOptions = useTabOptions();
+  const stackOptions = useStackOptions();
   return (
-    <Tabs.Navigator screenOptions={tabOptions}>
-      <Tabs.Screen name="Otkrij" component={DiscoverNav} options={{ tabBarIcon: icon('safari', 'compass-outline') }} />
-      <Tabs.Screen
-        name="Prijave"
-        component={ApplicationsNav}
-        options={{ tabBarIcon: icon('doc.text', 'documents-outline') }}
-      />
-      <Tabs.Screen
-        name="Pitanje"
-        component={QuestionScreen}
-        options={{ title: 'Pitanje', tabBarIcon: icon('questionmark.circle', 'help-circle-outline') }}
-      />
-      <Tabs.Screen
-        name="Portfolio"
-        component={PortfolioScreen}
-        options={{ tabBarIcon: icon('briefcase', 'briefcase-outline') }}
-      />
-    </Tabs.Navigator>
+    <ShowsTabBar.Provider value={false}>
+      <StudentStack.Navigator screenOptions={stackOptions}>
+        <StudentStack.Screen name="Otkrij" component={DiscoverScreen} />
+        <StudentStack.Screen name="Apply" component={ApplyScreen} />
+        <StudentStack.Screen name="Pitanje" component={QuestionScreen} />
+        <StudentStack.Screen name="Izazov" component={ChallengeScreen} />
+        <StudentStack.Screen name="Takmicenja" component={CompetitionsScreen} />
+        <StudentStack.Screen name="Prijave" component={ApplicationsScreen} />
+        <StudentStack.Screen name="Room" component={RoomScreen} />
+        <StudentStack.Screen name="Portfolio" component={PortfolioScreen} />
+        <StudentStack.Screen name="Profil" component={ProfileScreen} />
+      </StudentStack.Navigator>
+    </ShowsTabBar.Provider>
   );
 }
 

@@ -2,9 +2,9 @@ import { createRoot } from 'react-dom/client';
 import { useState, useEffect, useRef } from 'react';
 import { State, useApp, Icon, byId } from './ui';
 import { Feed, Apply, Applications, Publish } from './offers';
+import { DeckHome } from './deck';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor, Challenge } from './work';
 import { Daily } from './daily';
-import { SignalMap } from './signal-map';
 import { CustomCursor } from './custom-cursor';
 import { GlassIcons } from './glass-icons';
 import CompassIcon from '@hugeicons/core-free-icons/CompassIcon';
@@ -38,8 +38,10 @@ const links = {
 };
 function Header() {
   const app = useApp();
-  const { me, run } = app;
+  const { me, run, rooms } = app;
   const nav = links[me.role];
+  const student = me.role === 'students';
+  const room = rooms?.[0] ? '/mentoring/' + rooms[0].id : '/applications';
   const picker = useRef();
   useEffect(() => {
     const menu = picker.current;
@@ -58,20 +60,22 @@ function Header() {
     };
   }, []);
   return (
-    <header className="top">
+    <header className={student && path === '/' ? 'top is-deck' : 'top'}>
       <div className="bar">
         <a className="logo" href={nav[0][0]}>
           <img width="38" src="/static/korak.svg" alt="" />
           Korak
         </a>
-        <nav>
-          {nav.map(([href, icon, title]) => (
-            <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>
-              <Icon name={icon} />
-              {title}
-            </a>
-          ))}
-        </nav>
+        {student ? null : (
+          <nav>
+            {nav.map(([href, icon, title]) => (
+              <a key={href} href={href} aria-current={path === href ? 'page' : undefined}>
+                <Icon name={icon} />
+                {title}
+              </a>
+            ))}
+          </nav>
+        )}
         <details ref={picker} className="switch">
           <summary title="Promeni demo ulogu">
             <span className="avatar">{me.name[0]}</span>
@@ -79,12 +83,28 @@ function Header() {
             <Icon name="down" />
           </summary>
           <div className="panel stack">
+            {student ? (
+              <div className="row">
+                <a className="secondary" href="/applications">
+                  Moje prijave
+                </a>
+                <a className="secondary" href={room}>
+                  Termini
+                </a>
+                <a className="secondary" href="/profile">
+                  Portfolio
+                </a>
+                <a className="secondary" href="/saved">
+                  Sačuvano
+                </a>
+              </div>
+            ) : null}
             <strong>Promeni demo ulogu</strong>
             {Object.entries(roles).map(([role, label]) => (
               <section key={role}>
                 <h3>{label}</h3>
                 <div className="row">
-                  {app[role].map((p) => (
+                  {app[role].filter((p) => !p.demo).map((p) => (
                     <button
                       className={
                         'secondary' + (role === me.role && p.id === me.id ? ' active' : '')
@@ -169,7 +189,8 @@ function Page() {
   if (path.startsWith('/apply/') && byId(offers, id)) return <Apply offer={byId(offers, id)} />;
   if (student) {
     if (path === '/daily') return <Daily />;
-    if (path === '/saved' || path === '/') return <Feed savedOnly={path === '/saved'} />;
+    if (path === '/') return <DeckHome />;
+    if (path === '/saved') return <Feed savedOnly />;
 
     if (path === '/applications') return <Applications />;
     if (path === '/profile') return <Portfolio />;
@@ -222,7 +243,7 @@ function App() {
       return false;
     }
   }
-  const start = path === '/' && data?.me.role === 'students';
+  const deckHome = path === '/' && data?.me.role === 'students';
   const home =
     !!data &&
     ((data.me.role === 'students' && path === '/') ||
@@ -238,16 +259,21 @@ function App() {
       )}
       {data ? (
         <State.Provider value={{ ...data, run }}>
-          {start && <SignalMap />}
           <Header />
-          {home && <QuickAccess />}
-          <main>
-            <Page />
-          </main>
+          {home && data.me.role !== 'students' && <QuickAccess />}
+          {deckHome ? (
+            <DeckHome />
+          ) : (
+            <main>
+              <Page />
+            </main>
+          )}
+          {deckHome ? null : (
           <footer>
             Korak · HZS 9 &nbsp; / &nbsp; Lokalna proba sa izmišljenim timovima{' '}
             {data.me.role === 'students' && <a href="/challenge"> · Izazov 2:1</a>}
           </footer>
+          )}
         </State.Provider>
       ) : (
         <main>

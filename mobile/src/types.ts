@@ -2,7 +2,7 @@ export type Role = 'students' | 'companies' | 'mentors';
 
 export type Me = { role: Role; id: number; name: string; key: string };
 
-export type Person = { id: number; name: string };
+export type Person = { id: number; name: string; demo?: boolean };
 
 export type Mentor = Person & {
   companyId: number;
@@ -31,6 +31,10 @@ export type Offer = {
   question: string;
   art: string;
   left: number;
+  track?: string;
+  level?: string;
+  skills?: string[];
+  isDemo?: boolean;
 };
 
 export type AppStatus =

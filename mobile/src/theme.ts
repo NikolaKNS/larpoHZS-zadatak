@@ -1,24 +1,47 @@
 import { useMemo } from 'react';
-import { Platform, PlatformColor, useColorScheme, type ColorValue } from 'react-native';
+import { useColorScheme } from 'react-native';
 
-/** Brand accent. Stays the same in light and dark. */
+/**
+ * Black-first Korak palette.
+ * Pure black is the app background. Ink Black is cards and surfaces.
+ * Deep Space Blue is only for elevated pieces and the menu bar tint.
+ */
+export const tokens = {
+  black: '#000000',
+  nearBlack: '#0A0F14',
+  ink: '#051923',
+  deep: '#003554',
+  baltic: '#006494',
+  sky: '#00A6FB',
+  steel: '#0582CA',
+  text: '#FFFFFF',
+  soft: '#C5D7E2',
+  skip: '#FF6B7A',
+  danger: '#C42348',
+  ok: '#3DDC97',
+  okBg: '#0E3B2E',
+  onSky: '#000000',
+} as const;
+
+/** Aliases kept so existing screens read one palette object. */
 export const colors = {
-  purple: '#6238ea',
-  purpleDeep: '#5124da',
-  white: '#ffffff',
-  danger: '#ad2646',
-  event: '#ff7429',
-  internship: '#1f8cff',
-  shadow: '#26203e',
+  purple: tokens.sky,
+  purpleDeep: tokens.steel,
+  white: tokens.text,
+  danger: tokens.danger,
+  event: tokens.sky,
+  internship: tokens.steel,
+  shadow: tokens.black,
 } as const;
 
 export type Palette = {
   dark: boolean;
-  ink: ColorValue;
-  soft: ColorValue;
-  line: ColorValue;
-  paper: ColorValue;
-  card: ColorValue;
+  ink: string;
+  soft: string;
+  line: string;
+  paper: string;
+  card: string;
+  elevated: string;
   inkHex: string;
   softHex: string;
   lineHex: string;
@@ -29,6 +52,7 @@ export type Palette = {
   pale: string;
   paleBorder: string;
   white: string;
+  onAccent: string;
   danger: string;
   alert: string;
   greenInk: string;
@@ -59,84 +83,78 @@ export type Palette = {
   rightBorder: string;
   rightFg: string;
   frost: string;
+  skip: string;
 };
 
-function system(name: string, fallback: string): ColorValue {
-  return Platform.OS === 'ios' ? PlatformColor(name) : fallback;
-}
-
-export function createPalette(dark: boolean): Palette {
-  const inkHex = dark ? '#f4f2fa' : '#1b1929';
-  const softHex = dark ? '#b0adc0' : '#605f70';
-  const lineHex = dark ? '#3a3750' : '#e4e3ec';
-  const paperHex = dark ? '#0c0b12' : '#f8f8fc';
-  const cardHex = dark ? '#1c1b26' : '#ffffff';
+export function createPalette(): Palette {
   return {
-    dark,
-    ink: system('label', inkHex),
-    soft: system('secondaryLabel', softHex),
-    line: system('separator', lineHex),
-    paper: system('systemGroupedBackground', paperHex),
-    card: system('secondarySystemGroupedBackground', cardHex),
-    inkHex,
-    softHex,
-    lineHex,
-    paperHex,
-    cardHex,
-    purple: colors.purple,
-    purpleText: dark ? '#c4b6ff' : colors.purple,
-    pale: dark ? '#2a2348' : '#eee9ff',
-    paleBorder: dark ? '#5c4db5' : '#c5b9ff',
-    white: colors.white,
-    danger: colors.danger,
-    alert: dark ? '#e35d7a' : '#92213d',
-    greenInk: dark ? '#8ee0c4' : '#12644d',
-    greenBg: dark ? '#12382c' : '#e2f7ef',
-    avatarBg: dark ? '#4a3512' : '#ffe19a',
-    avatarInk: dark ? '#ffe19a' : '#643c0b',
-    event: colors.event,
-    internship: colors.internship,
-    input: dark ? '#4a4760' : '#d7d5e0',
-    shadow: colors.shadow,
-    eyebrow: dark ? '#c4b6ff' : '#6043c6',
-    footer: dark ? '#8e8a9e' : '#737184',
-    track: dark ? '#2a2348' : '#eee9ff',
-    codeBg: dark ? '#12111a' : '#171928',
-    codeFg: '#f4f1ff',
-    mine: dark ? '#2a2348' : '#eee9ff',
-    theirs: dark ? '#16151f' : '#f8f8fc',
-    submittedBg: dark ? '#2a2348' : '#eee9ff',
-    submittedFg: dark ? '#c4b6ff' : '#4c29b8',
-    invitedBg: dark ? '#3a2c12' : '#fff3d6',
-    invitedFg: dark ? '#ffd27a' : '#8a5a00',
-    withdrawnBg: dark ? '#2a2a32' : '#eeeef2',
-    withdrawnFg: softHex,
-    wrongBg: dark ? '#3a1824' : '#fde8ee',
-    wrongBorder: dark ? '#7a3048' : '#f3b3c2',
-    wrongFg: dark ? '#ffb3c4' : '#8d2040',
-    rightBg: dark ? '#12382c' : '#e2f7ef',
-    rightBorder: dark ? '#1f6b52' : '#9ad7c0',
-    rightFg: dark ? '#8ee0c4' : '#12644d',
-    frost: dark ? 'rgba(32, 30, 42, 0.82)' : 'rgba(255, 255, 255, 0.78)',
+    dark: true,
+    ink: tokens.text,
+    soft: tokens.soft,
+    line: tokens.baltic,
+    paper: tokens.black,
+    card: tokens.ink,
+    elevated: tokens.deep,
+    inkHex: tokens.text,
+    softHex: tokens.soft,
+    lineHex: tokens.baltic,
+    paperHex: tokens.black,
+    cardHex: tokens.ink,
+    purple: tokens.sky,
+    purpleText: tokens.sky,
+    pale: tokens.deep,
+    paleBorder: tokens.steel,
+    white: tokens.text,
+    onAccent: tokens.onSky,
+    danger: tokens.danger,
+    alert: tokens.skip,
+    greenInk: tokens.ok,
+    greenBg: tokens.okBg,
+    avatarBg: tokens.deep,
+    avatarInk: tokens.sky,
+    event: tokens.sky,
+    internship: tokens.steel,
+    input: tokens.baltic,
+    shadow: tokens.black,
+    eyebrow: tokens.sky,
+    footer: tokens.soft,
+    track: tokens.deep,
+    codeBg: tokens.nearBlack,
+    codeFg: tokens.text,
+    mine: tokens.deep,
+    theirs: tokens.nearBlack,
+    submittedBg: tokens.deep,
+    submittedFg: tokens.sky,
+    invitedBg: '#3A2A12',
+    invitedFg: '#FFD27A',
+    withdrawnBg: tokens.nearBlack,
+    withdrawnFg: tokens.soft,
+    wrongBg: '#3A121C',
+    wrongBorder: tokens.danger,
+    wrongFg: tokens.skip,
+    rightBg: tokens.okBg,
+    rightBorder: '#1F6B52',
+    rightFg: tokens.ok,
+    frost: 'rgba(5, 25, 35, 0.86)',
+    skip: tokens.skip,
   };
 }
 
 export function usePalette() {
-  const dark = useColorScheme() === 'dark';
-  return useMemo(() => createPalette(dark), [dark]);
+  useColorScheme();
+  return useMemo(() => createPalette(), []);
 }
 
-export function cardShadow(dark: boolean) {
+export function cardShadow(_dark?: boolean) {
   return {
-    shadowColor: colors.shadow,
-    shadowOpacity: dark ? 0.35 : 0.06,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowColor: tokens.black,
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
   } as const;
 }
 
-/** iOS large title, title 2, body, subheadline, footnote, caption. */
 export const type = {
   largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: '700' as const, letterSpacing: 0.37 },
   title2: { fontSize: 22, lineHeight: 28, fontWeight: '700' as const, letterSpacing: 0.35 },
@@ -148,3 +166,12 @@ export const type = {
 };
 
 export const TAB_BAR_BODY = 49;
+
+export const tracks = [
+  'Data Science',
+  'Mašinsko učenje',
+  'AI inženjering',
+  'Softverski inženjering',
+  'Sajber bezbednost',
+  'Infrastruktura',
+] as const;

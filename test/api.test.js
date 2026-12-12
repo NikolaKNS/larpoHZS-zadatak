@@ -75,7 +75,7 @@ test('React entry points, bookmarks and original JSON survive restart', async (t
   const page = await (await fetch(url + '/')).text();
   assert.match(page, /<symbol id="discover"/);
   assert.doesNotMatch(page, /<!-- icons -->/);
-  await api(mina, 'save', { id: 99 }, 400);
+  await api(mina, 'save', { id: 99999 }, 400);
   await api(mina, 'save', { id: 1 });
   await restart();
   assert.deepEqual((await api(mina)).saved, [1]);
@@ -112,7 +112,7 @@ test('pair consent, company review, mentor booking and private revision', async 
 });
 test('one remaining seat cannot be double booked', async (t) => {
   const { api } = await demo(t);
-  await api(company, 'publish', {
+  const published = await api(company, 'publish', {
     title: 'Test',
     topic: 'Igre',
     deadline: '2099-01-01',
@@ -123,7 +123,8 @@ test('one remaining seat cannot be double booked', async (t) => {
     schedule: 'Petak',
     benefit: 'Savet',
   });
-  const results = await Promise.allSettled([mina, vuk].map((key) => api(key, 'apply', { id: 4 })));
+  const created = published.offers.find((offer) => offer.title === 'Test');
+  const results = await Promise.allSettled([mina, vuk].map((key) => api(key, 'apply', { id: created.id })));
   assert.equal(results.filter((x) => x.status === 'fulfilled').length, 1);
   assert.equal((await api(company)).applications.length, 1);
   assert.equal((await api(mina)).offers.at(-1).left, 0);
@@ -245,6 +246,22 @@ test('mentor sees assigned daily results and can be asked in a confirmed room', 
   assert.ok(!expected.includes(q.explain));
   await api('students-3', 'askMentor', { id: 1 }, 400);
   await api(mina, 'askMentor', { id: 99 }, 400);
+});
+test('generated demo offers stay in range and cover every track', () => {
+  const { generate, TRACKS } = require('../scripts/generate-offers');
+  const file = require('../data/offers-demo.json');
+  const seed = require('../seed');
+  assert.deepEqual(generate(), file);
+  assert.ok(file.offers.length >= 350 && file.offers.length <= 400);
+  for (const track of TRACKS) {
+    assert.ok(file.offers.some((offer) => offer.track === track && offer.isDemo === true));
+  }
+  assert.equal(seed.offers[0].title, 'Dizajn video-igara');
+  assert.equal(seed.offers[0].companyId, 1);
+  assert.equal(seed.offers[0].isDemo, undefined);
+  assert.equal(seed.companies[0].name, 'Nordeus');
+  assert.equal(seed.companies[1].name, 'Most Softver');
+  assert.ok(seed.offers.filter((offer) => offer.isDemo).length === file.offers.length);
 });
 test('mobile role header and CORS preflight leave the cookie path unchanged', async (t) => {
   const { url, api } = await demo(t);

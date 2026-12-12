@@ -1,7 +1,7 @@
 import { GlassContainer, GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, View, useColorScheme, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 let liquid: boolean | null = null;
 
@@ -40,7 +40,6 @@ export function GlassSurface({
   separator,
   ...rest
 }: GlassProps) {
-  const dark = useColorScheme() === 'dark';
   if (liquidGlassEnabled()) {
     return (
       <GlassView
@@ -55,18 +54,18 @@ export function GlassSurface({
       </GlassView>
     );
   }
-  const veil = fallbackColor ?? (dark ? 'rgba(32, 30, 42, 0.82)' : 'rgba(255, 255, 255, 0.78)');
+  const veil = fallbackColor ?? 'rgba(0, 53, 84, 0.72)';
   const edge =
     separator === 'bottom'
-      ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(27,25,41,0.08)' }
+      ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(0, 166, 251, 0.35)' }
       : separator === 'top'
-        ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(27,25,41,0.08)' }
+        ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(0, 166, 251, 0.35)' }
         : null;
   return (
     <View style={[style, { overflow: 'hidden', backgroundColor: veil }, edge]} {...rest}>
       <BlurView
         intensity={effect === 'clear' ? 40 : 76}
-        tint={dark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'}
+        tint="systemChromeMaterialDark"
         {...(Platform.OS === 'android' ? { blurMethod: 'dimezisBlurViewSdk31Plus' as const } : {})}
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
