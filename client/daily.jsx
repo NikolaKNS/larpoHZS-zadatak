@@ -16,13 +16,18 @@ export function DailyCard() {
       <div>
         <span className="eyebrow">Pitanje dana · {q.topic}</span>
         <h2>{q.prompt}</h2>
+        {q.code && (
+          <pre className="daily-code">
+            <code>{q.code}</code>
+          </pre>
+        )}
         <p>
           <span className="tag">{q.difficulty}</span>{' '}
           {daily.mine
             ? daily.mine.correct
               ? 'Tačan odgovor. Pogledaj objašnjenje.'
-              : 'Imaš odgovor. Pogledaj objašnjenje.'
-            : 'Četiri ponuđena odgovora, jedan pokušaj danas.'}
+              : 'Netačan odgovor. Pogledaj objašnjenje.'
+            : 'Četiri odgovora, jedan pokušaj.'}
         </p>
       </div>
       <div className="daily-side">
@@ -40,11 +45,12 @@ export function Daily() {
   const { daily, rooms, mentors, run } = useApp();
   const [choice, setChoice] = useState(null);
   const [pending, setPending] = useState(false);
-  const [sent, markSent] = useState(false);
+  const [sent, markSent] = useState([]);
+  const [sending, setSending] = useState(false);
   if (!daily) return null;
   const q = daily.question;
   const mine = daily.mine;
-  const mentorRooms = rooms.filter((room) => room.confirmed);
+  const mentorRooms = rooms.filter((room) => room.confirmed || room.chatOpen);
   async function submit(e) {
     e.preventDefault();
     if (choice == null || pending || mine) return;
@@ -104,8 +110,10 @@ export function Daily() {
       </form>
       {mine && (
         <Panel>
-          <h2>{mine.correct ? 'Tačno!' : 'Nije tačno.'}</h2>
-          {!mine.correct && <p>Tačan odgovor je {letters[q.answer]}.</p>}
+          <h2 aria-live="polite">{mine.correct ? 'Tačno!' : 'Nije tačno.'}</h2>
+          {!mine.correct && (
+            <p>Tvoj odgovor je {letters[mine.choice]}. Tačan odgovor je {letters[q.answer]}.</p>
+          )}
           <p>{q.explain}</p>
           <h3>Kako su odgovarali učenici</h3>
           <p className="muted">{answersLabel(daily.distribution.reduce((sum, row) => sum + row.count, 0))}</p>
@@ -124,24 +132,35 @@ export function Daily() {
       )}
       {mentorRooms.length > 0 && (
         <div className="stack">
-          {mentorRooms.map((room) => (
-            <button
-              key={room.id}
-              className="secondary"
-              onClick={async () => {
-                if (await run({ action: 'askMentor', id: room.id })) markSent(room.id);
-              }}
-            >
-              Pitaj mentora · {byId(mentors, room.mentorId).name}
-            </button>
-          ))}
-          {sent && (
-            <p role="status">
-              Pitanje je u razgovoru.{' '}
-              <a className="link" href={'/mentoring/' + sent}>
-                Otvori razgovor
-              </a>
-            </p>
+          <p className="muted">
+            {mine
+              ? 'Pitanje i tvoj odgovor biće vidljivi svima u izabranom razgovoru.'
+              : 'Pitanje će biti vidljivo svima u izabranom razgovoru.'}
+          </p>
+          {mentorRooms.map((room) =>
+            sent.includes(room.id) ? (
+              <p role="status" key={room.id}>
+                Pitanje je poslato.{' '}
+                <a className="link" href={'/mentoring/' + room.id}>
+                  Otvori razgovor · {room.title}
+                </a>
+              </p>
+            ) : (
+              <button
+                key={room.id}
+                className="secondary"
+                disabled={sending || pending}
+                onClick={async () => {
+                  setSending(true);
+                  if (await run({ action: 'askMentor', id: room.id })) {
+                    markSent((ids) => [...ids, room.id]);
+                  }
+                  setSending(false);
+                }}
+              >
+                Pitaj mentora · {byId(mentors, room.mentorId).name} · {room.title}
+              </button>
+            ),
           )}
         </div>
       )}

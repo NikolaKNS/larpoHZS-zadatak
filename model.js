@@ -1,5 +1,12 @@
 const seed = require('./seed');
-const { belgradeToday, questionFor, dailyView, mentorDaily, mentorQuestionText } = require('./daily');
+const { sampleSlots, schedule, changeSlots, changeMeeting } = require('./scheduling');
+const {
+  belgradeToday,
+  questionFor,
+  dailyView,
+  mentorDaily,
+  mentorQuestionText,
+} = require('./daily');
 class Invalid extends Error {}
 function check(ok, message = 'Ova radnja nije dostupna. Osveži stranicu.') {
   if (!ok) throw new Invalid(message);
@@ -25,7 +32,10 @@ function labels(values) {
 function profileFor({ bio = '', school = '', tags = [], interests = '', profileProjects = [] }) {
   // Seed and legacy students store interests as a comma-separated string.
   if (typeof interests === 'string') {
-    interests = interests.split(',').map((s) => s.trim()).filter(Boolean);
+    interests = interests
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
   }
   return { bio, school, tags, interests, projects: profileProjects };
 }
@@ -41,16 +51,15 @@ const used = (db, o) =>
   db.applications
     .filter((a) => a.offerId === o.id && ['accepted', 'registered'].includes(a.status))
     .reduce((n, a) => n + members(a).length, 0);
-const times = ['Subota 14:00', 'Subota 14:30'];
-function free(db, id) {
-  return times.filter((time) => !db.rooms.some((r) => r.mentorId === id && r.time === time));
-}
 function prepare(data = structuredClone(seed)) {
   data.competitions ??= structuredClone(seed.competitions);
   data.requests ??= [];
   data.rooms ??= [];
   data.notes ??= [];
   data.dailyAnswers ??= [];
+  for (const mentor of data.mentors) {
+    mentor.slots ??= seed.mentors.some((m) => m.id === mentor.id) ? sampleSlots() : [];
+  }
   return data;
 }
 function actor(db, key) {
@@ -59,6 +68,14 @@ function actor(db, key) {
   check(person, 'Nepoznata uloga');
   return { role, id: person.id, name: person.name, key };
 }
+function designResult(project) {
+  const { design, test } = project;
+  return {
+    design,
+    ...(test?.reason && { result: { choice: test.choice, reason: test.reason } }),
+  };
+}
+
 function snapshot(db, me) {
   const { role, id } = me;
   const student = role === 'students',
@@ -94,19 +111,35 @@ function snapshot(db, me) {
     students: db.students.map((s) => ({ id: s.id, name: s.name })),
     saved: student ? find(db.students, id).saved : [],
     companies: db.companies,
-    mentors: db.mentors.map((m) => ({
-      ...m,
-      free: free(db, m.id),
-      available: db.rooms.filter((r) => r.mentorId === m.id).length < times.length,
-    })),
+    mentors: db.mentors.map((mentor) => {
+      const { slots, ...profile } = mentor;
+      return { ...profile, ...schedule(db, mentor) };
+    }),
     offers: db.offers.map((o) => ({ ...o, left: o.capacity - used(db, o) })),
     applications: visibleApplications,
     notes: student ? notes.map(({ id, mentorId, date }) => ({ id, mentorId, date })) : notes,
-    rooms,
+    rooms: rooms.map((room) => {
+      const source = requests.find((r) => r.roomId === room.id);
+      const project = find(db.projects, room.projectId ?? source?.projectId);
+      return project ? { ...room, question: project.question, ...designResult(project) } : room;
+    }),
     requests,
-    projects: db.projects.filter((p) =>
-      student ? p.studentId === id : requests.some((r) => r.projectId === p.id),
-    ),
+    projects: db.projects
+      .filter((p) => (student ? p.studentId === id : requests.some((r) => r.projectId === p.id)))
+      .map(({ test, ...p }) => (student ? { ...p, test } : p)),
+    ...(student && {
+      playtests: db.projects
+        .filter((p) => p.test?.studentId === id)
+        .map((p) => ({
+          id: p.id,
+          studentId: p.studentId,
+          first: p.design.first,
+          second: p.design.second,
+          choice: p.test.choice,
+          reason: p.test.reason,
+          ...(p.test.reason && { prediction: p.design.prediction }),
+        })),
+    }),
     competitions: db.competitions.map(({ winner, ...c }) => ({
       ...c,
       winner: requests.some((r) => r.id === winner) ? winner : undefined,
@@ -127,15 +160,14 @@ function mutate(db, me, b) {
   const c = find(db.competitions, b.competitionId);
   const room = find(db.rooms, b.id);
   const now = new Date().toISOString();
-  function assign(students, title, body) {
+  function assign(students, title, body, context = {}) {
     const mentor = find(db.mentors, b.mentorId);
     check(
-      company &&
-        mentor?.companyId === id &&
-        db.rooms.filter((x) => x.mentorId === mentor.id).length < times.length,
+      company && mentor?.companyId === id && schedule(db, mentor).available,
       'Mentor nema slobodnih termina.',
     );
-    return add(db.rooms, { mentorId: mentor.id, students, title, body, messages: [] }).id;
+    return add(db.rooms, { mentorId: mentor.id, students, title, body, ...context, messages: [] })
+      .id;
   }
   function publish(list, details) {
     check(company && live(b), 'Proveri rok za prijavu.');
@@ -147,20 +179,27 @@ function mutate(db, me, b) {
       topic: field(b.topic, 80),
     });
   }
-  function submit(entry) {
+  function submit(entry, inviting = false) {
     check(live(o), 'Rok za prijavu je istekao.');
     const team = members(entry);
+    const conflicts = db.applications.filter(
+      (x) =>
+        x !== entry &&
+        x.offerId === o.id &&
+        x.status !== 'withdrawn' &&
+        members(x).some((i) => team.includes(i)),
+    );
     check(
-      !db.applications.some(
-        (x) =>
-          x !== entry &&
-          x.offerId === o.id &&
-          !['withdrawn', 'invited'].includes(x.status) &&
-          members(x).some((i) => team.includes(i)),
-      ),
+      conflicts.every((x) => x.status === 'invited'),
       'Prijava već postoji.',
     );
     check(used(db, o) + team.length <= o.capacity, 'Nema dovoljno mesta.');
+    if (inviting) {
+      entry.status = 'invited';
+      return;
+    }
+    // Only a committed application supersedes other pending invitations.
+    for (const invite of conflicts) invite.status = 'withdrawn';
     entry.status = o.selective ? 'submitted' : 'registered';
   }
   switch (b.action) {
@@ -244,8 +283,7 @@ function mutate(db, me, b) {
           };
         }
       }
-      submit(entry);
-      if (partnerId) entry.status = 'invited';
+      submit(entry, !!partnerId);
       add(db.applications, entry);
       break;
     }
@@ -302,7 +340,7 @@ function mutate(db, me, b) {
       check(company && o?.companyId === id && a.status === 'submitted');
       if (b.action === 'accept') {
         check(used(db, o) + members(a).length <= o.capacity, 'Nema dovoljno mesta.');
-        a.roomId = assign(members(a), o.title, a.answer);
+        a.roomId = assign(members(a), o.title, a.answer, { question: o.question });
         a.status = 'accepted';
       } else {
         a.feedback = field(b.feedback);
@@ -313,6 +351,41 @@ function mutate(db, me, b) {
       check(company && o?.companyId === id && ['accepted', 'registered'].includes(a.status));
       a.delivered = true;
       break;
+    case 'withdrawTest': {
+      const project = find(db.projects, b.id);
+      check(
+        student &&
+          project?.studentId === id &&
+          project.test &&
+          project.test.studentId === b.studentId &&
+          !project.test.choice,
+        'Proba je već počela ili je poziv promenjen.',
+      );
+      delete project.test;
+      break;
+    }
+    case 'inviteTester': {
+      const project = find(db.projects, b.id);
+      const tester = find(db.students, b.studentId);
+      check(student && project?.studentId === id && project.design && !project.test);
+      check(tester && tester.id !== id, 'Izaberi drugog učenika.');
+      project.test = { studentId: tester.id };
+      break;
+    }
+    case 'firstTap':
+    case 'explainTap': {
+      const project = find(db.projects, b.id);
+      const test = project?.test;
+      check(student && test?.studentId === id && !test.reason);
+      if (b.action === 'firstTap') {
+        check(!test.choice && ['first', 'second'].includes(b.choice));
+        test.choice = b.choice;
+      } else {
+        check(test.choice);
+        test.reason = field(b.reason, 400);
+      }
+      break;
+    }
     case 'idea':
     case 'send': {
       check(student);
@@ -326,6 +399,16 @@ function mutate(db, me, b) {
             })
           : find(db.projects, b.id);
       check(p?.studentId === id);
+      if (b.action === 'idea' && b.design) {
+        const first = field(b.design.first, 32);
+        const second = field(b.design.second, 32);
+        check(
+          first.toLowerCase() !== second.toLowerCase(),
+          'Dugmad treba da imaju različite nazive.',
+        );
+        check(['first', 'second'].includes(b.design.prediction));
+        p.design = { first, second, prediction: b.design.prediction };
+      }
       if (!b.companyId && !b.competitionId && b.action === 'idea') break;
       const companyId = b.competitionId ? c?.companyId : Number(b.companyId);
       check(find(db.companies, companyId) && (!b.competitionId || live(c)));
@@ -340,11 +423,21 @@ function mutate(db, me, b) {
       add(db.requests, { studentId: id, companyId, projectId: p.id, competitionId: c?.id });
       break;
     }
+    case 'assignMentor':
     case 'reply': {
-      check(company && r?.companyId === id && !r.feedback);
+      check(company && r?.companyId === id && !r.roomId);
       const p = find(db.projects, r.projectId);
-      r.feedback = field(b.feedback);
-      if (b.mentorId) r.roomId = assign([r.studentId], p.title, p.body);
+      if (b.action === 'reply') {
+        check(!r.feedback);
+        r.feedback = field(b.feedback);
+      } else {
+        check(r.feedback && b.mentorId);
+      }
+      if (b.mentorId)
+        r.roomId = assign([r.studentId], p.title, p.body, {
+          projectId: p.id,
+          feedback: r.feedback,
+        });
       break;
     }
     case 'contest':
@@ -358,25 +451,47 @@ function mutate(db, me, b) {
       check(company && c?.companyId === id && r?.competitionId === c.id && !live(c) && !c.winner);
       c.winner = r.id;
       break;
+    case 'addSlot':
+    case 'removeSlot':
+      check(role === 'mentors');
+      changeSlots(db, find(db.mentors, id), b.action, b.time, check);
+      break;
     case 'book':
     case 'approve':
+    case 'cancelMeeting':
+    case 'completeMeeting':
+      check(room);
+      changeMeeting(db, room, me, b, now, check);
+      break;
+    case 'reviewRevision':
+      check(role === 'mentors' && room?.mentorId === id && room.revision);
+      room.reviewedAt = now;
+      break;
     case 'message':
     case 'revise': {
       const member = student && room?.students.includes(id);
       const mentor = role === 'mentors' && room?.mentorId === id;
-      check(member || mentor);
-      if (b.action === 'book') {
-        check(member && !room.confirmed && free(db, room.mentorId).includes(b.time));
-        room.time = b.time;
-      } else if (b.action === 'approve') {
-        check(mentor && room.time);
-        room.confirmed = true;
-      } else if (b.action === 'message') {
-        check(room.confirmed);
-        room.messages.push({ author: me.name, text: field(b.text), date: now });
+      check((member || mentor) && (room.confirmed || room.chatOpen));
+      if (b.action === 'message') {
+        room.messages.push({ author: me.name, role, text: field(b.text), date: now });
       } else {
-        check(member && room.confirmed && !room.revision);
-        room.revision = field(b.revision);
+        check(member && !room.revision);
+        room.revisedAt = now;
+        if (b.first !== undefined || b.second !== undefined) {
+          const original = find(db.projects, room.projectId)?.design;
+          check(original);
+          const first = field(b.first, 32);
+          const second = field(b.second, 32);
+          check(
+            first.toLowerCase() !== second.toLowerCase(),
+            'Dugmad treba da imaju različite nazive.',
+          );
+          check(first !== original.first || second !== original.second, 'Izmeni bar jedno dugme.');
+          room.revisedDesign = { first, second };
+          room.revision = first + ' / ' + second;
+        } else {
+          room.revision = field(b.revision);
+        }
         room.reason = field(b.reason);
       }
       break;
@@ -384,7 +499,10 @@ function mutate(db, me, b) {
     case 'daily': {
       check(student, 'Pitanje dana je za učenike.');
       const choice = b.choice;
-      check(Number.isInteger(choice) && choice >= 0 && choice <= 3, 'Izaberi jednu od četiri opcije.');
+      check(
+        Number.isInteger(choice) && choice >= 0 && choice <= 3,
+        'Izaberi jednu od četiri opcije.',
+      );
       const date = belgradeToday();
       check(
         !db.dailyAnswers.some((entry) => entry.studentId === id && entry.date === date),
@@ -402,13 +520,16 @@ function mutate(db, me, b) {
     }
     case 'askMentor': {
       check(student);
-      check(room?.confirmed && room.students.includes(id), 'Nemaš potvrđen razgovor sa mentorom.');
+      check(
+        (room?.confirmed || room?.chatOpen) && room.students.includes(id),
+        'Nemaš potvrđen razgovor sa mentorom.',
+      );
       const date = belgradeToday();
       const q = questionFor(date);
       const mine = db.dailyAnswers.find((entry) => entry.studentId === id && entry.date === date);
       const text = mentorQuestionText(q, date, mine ? mine.choice : null);
       check(text.length <= 1200, 'Pitanje je predugačko za poruku.');
-      room.messages.push({ author: me.name, text, date: now });
+      room.messages.push({ author: me.name, role, text, date: now });
       break;
     }
     default:

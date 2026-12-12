@@ -12,9 +12,12 @@ import {
   Form,
   Field,
   MentorSelect,
+  personLabel,
   RoomLink,
   PublishFields,
 } from './ui';
+import { ChallengeCard } from './challenge';
+import { NextSteps } from './meetings';
 import { DailyCard } from './daily';
 import { Deck, OfferFacts } from './deck';
 
@@ -30,6 +33,7 @@ function activeApplication(applications, offerId) {
   return applications.find((a) => a.offerId === offerId && a.status !== 'withdrawn');
 }
 function unavailable(o) {
+  if (o.inactive) return 'Kompanija nije dostupna.';
   if (!open(o)) return 'Rok za prijavu je istekao.';
   if (o.left < 1) return 'Sva mesta su popunjena.';
 }
@@ -130,105 +134,6 @@ function MoreOffers({ onMore }) {
   );
 }
 
-function DiscoverStage({ head, deck }) {
-  const introRef = useRef(null);
-  useLayoutEffect(() => {
-    const intro = introRef.current;
-    const bar = document.querySelector('.top');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const root = document.documentElement;
-    let settleTimer = 0;
-
-    function stageNode() {
-      return document.querySelector('.discover');
-    }
-
-    function layout() {
-      const barH = bar ? bar.offsetHeight : 80;
-      root.style.setProperty('--bar', barH + 'px');
-      const introH = intro ? intro.offsetHeight : 0;
-      root.style.setProperty('--intro', introH + 'px');
-      const stage = stageNode();
-      if (reduce.matches) {
-        root.style.setProperty('--p', '0');
-        root.style.setProperty('--travel', '0px');
-        stage?.classList.add('is-open');
-        return 0;
-      }
-      const travel = Math.round(
-        Math.min(Math.max(introH * 0.72, 280), window.innerHeight * 0.5),
-      );
-      root.style.setProperty('--travel', travel + 'px');
-      const p = travel > 0 ? Math.min(1, Math.max(0, window.scrollY / travel)) : 1;
-      root.style.setProperty('--p', p.toFixed(4));
-      return travel;
-    }
-
-    // The decision bar waits until scrolling has settled on the full deck.
-    // It does not follow an in-between scroll position.
-    function syncOpen(travel, settled) {
-      const stage = stageNode();
-      if (!stage || reduce.matches || travel <= 0) return;
-      const y = window.scrollY;
-      const open = stage.classList.contains('is-open');
-      if (open) {
-        if (y < travel - 12) stage.classList.remove('is-open');
-      } else if (settled && y >= travel - 2) {
-        stage.classList.add('is-open');
-      }
-    }
-
-    function apply(settled) {
-      const travel = layout();
-      if (!reduce.matches) syncOpen(travel, settled);
-    }
-
-    function onScroll() {
-      apply(false);
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => apply(true), 160);
-    }
-
-    function onSettle() {
-      window.clearTimeout(settleTimer);
-      apply(true);
-    }
-
-    apply(true);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('scrollend', onSettle);
-    window.addEventListener('resize', onSettle);
-    const watch = new ResizeObserver(onSettle);
-    if (intro) watch.observe(intro);
-    if (bar) watch.observe(bar);
-    reduce.addEventListener('change', onSettle);
-    return () => {
-      window.clearTimeout(settleTimer);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('scrollend', onSettle);
-      window.removeEventListener('resize', onSettle);
-      watch.disconnect();
-      reduce.removeEventListener('change', onSettle);
-      root.style.removeProperty('--p');
-      root.style.removeProperty('--travel');
-      root.style.removeProperty('--intro');
-      root.style.removeProperty('--bar');
-      stageNode()?.classList.remove('is-open');
-    };
-  }, []);
-  return (
-    <div className="discover-runway">
-      <div className="discover-pin">
-        <div className="discover-intro">
-          <div className="discover-intro-inner wrap" ref={introRef}>
-            {head}
-          </div>
-        </div>
-        <div className="discover-stage">{deck}</div>
-      </div>
-    </div>
-  );
-}
 export function Feed({ savedOnly }) {
   const { offers, saved, me, companies, applications, run } = useApp();
   const prior = history.state?.feed;
@@ -266,7 +171,6 @@ export function Feed({ savedOnly }) {
     setQuery(next);
     setLimit(batchSize);
   }
-  const deckMode = !savedOnly && matches.length > 0;
   const head = (
     <>
       <div className="between feed-title">
@@ -284,7 +188,7 @@ export function Feed({ savedOnly }) {
           <Icon name="filter" /> Filteri {count || ''}
         </button>
       </div>
-      {!savedOnly && <DailyCard />}
+      {!savedOnly && <><NextSteps /><ChallengeCard /><DailyCard /></>}
       <div className="categories" role="group" aria-label="Vrsta prilike">
         {Object.entries(categories).map(([kind, label]) => (
           <button
@@ -319,9 +223,11 @@ export function Feed({ savedOnly }) {
           </button>
         </div>
       )}
-      <span className="sr-only" role="status">
-        Prikazano {Math.min(limit, matches.length)} od {matches.length} prilika
-      </span>
+      {savedOnly && (
+        <span className="sr-only" role="status">
+          Prikazano {Math.min(limit, matches.length)} od {matches.length} prilika
+        </span>
+      )}
     </>
   );
   const body = !matches.length ? (
@@ -340,7 +246,7 @@ export function Feed({ savedOnly }) {
           ) : (
             savedOnly && (
               <>
-                <p>Izaberi oznaku za čuvanje na prilici koja te zanima.</p>
+                <p>U odeljku Otkrij prevuci karticu udesno ili pritisni srce.</p>
                 <Link href="/">Otkrij prilike</Link>
               </>
             )
@@ -377,14 +283,15 @@ export function Feed({ savedOnly }) {
           offers={matches}
           saved={saved}
           companies={companies}
-          applications={applications}
+          applicationFor={(id) => activeApplication(applications, id)}
           run={run}
           notify={notify}
         />
       );
   return (
-    <section id="feed" className={deckMode ? 'discover' : 'wrap'}>
-      {deckMode ? <DiscoverStage head={head} deck={body} /> : <>{head}{body}</>}
+    <section id="feed" className={savedOnly ? 'wrap' : 'wrap discover'}>
+      <div>{head}</div>
+      {body}
       {message && (
         <div id="toast" role="status">
           {message}
@@ -402,6 +309,9 @@ export function Apply({ offer: o }) {
   if (me.role !== 'students')
     return (
       <section className="narrow stack">
+        <a className="link" href={me.role === 'companies' ? '/company' : '/mentor'}>
+          ← {me.role === 'companies' ? 'Moje prilike' : 'Mentorstvo'}
+        </a>
         <Panel>
           <span className="tag">{kinds[o.kind]}</span>
           <h1>{o.title}</h1>
@@ -414,7 +324,11 @@ export function Apply({ offer: o }) {
           <small>Rok · {date(o.deadline)}</small>
           <label>
             Link za učenike
-            <input readOnly value={location.href} onFocus={(e) => e.target.select()} />
+            <input
+              readOnly
+              value={location.origin + '/apply/' + o.id}
+              onFocus={(e) => e.target.select()}
+            />
           </label>
         </Panel>
       </section>
@@ -455,7 +369,7 @@ export function Apply({ offer: o }) {
                 onChange={(e) => sessionStorage.setItem(draftKey, e.target.value)}
               />
             </label>
-            {o.pairs && o.left >= 2 && (
+            {o.pairs && (o.left >= 2 || partner) && (
               <label>
                 Prijava u paru
                 <select
@@ -465,10 +379,10 @@ export function Apply({ offer: o }) {
                 >
                   <option value="">Samostalno</option>
                   {students
-                    .filter((s) => s.id !== me.id)
+                    .filter((s) => !s.inactive && s.id !== me.id)
                     .map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
+                      <option key={s.id} value={s.id} disabled={o.left < 2}>
+                        {personLabel(s, students)}
                       </option>
                     ))}
                 </select>
@@ -494,13 +408,15 @@ export function Apply({ offer: o }) {
               </label>
             )}
             <p className="muted">
-              {partner
-                ? 'Poziv čeka potvrdu druge osobe do isteka roka. Do tada mesta nisu rezervisana.'
-                : o.selective
-                  ? host + ' pregleda odgovor i bira učesnike za mentorstvo.'
-                  : 'Rezervacija se potvrđuje odmah.'}
+              {o.pairs && o.left < 2
+                ? 'Ostalo je samo jedno mesto. Prijava je moguća samo samostalno.'
+                : partner
+                  ? 'Poziv čeka potvrdu druge osobe do isteka roka. Do tada mesta nisu rezervisana.'
+                  : o.selective
+                    ? host + ' pregleda odgovor i bira učesnike za mentorstvo.'
+                    : 'Rezervacija se potvrđuje odmah.'}
             </p>
-            <button className="primary">
+            <button className="primary" disabled={!!partner && o.left < 2}>
               {partner ? 'Pošalji poziv' : o.selective ? 'Pošalji prijavu' : 'Rezerviši mesto'}
             </button>
           </Form>
@@ -510,7 +426,8 @@ export function Apply({ offer: o }) {
   );
 }
 export function Applications({ company }) {
-  const { offers, me, applications, students, run, companies } = useApp();
+  const { offers, me, applications, students, run, companies, mentors } = useApp();
+  const canAssign = mentors.some((m) => m.companyId === me.id && m.available);
   useEffect(() => {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
@@ -518,7 +435,10 @@ export function Applications({ company }) {
     <section className="narrow stack">
       <div className="between">
         <h1>{company ? 'Moje prilike' : 'Moje prijave'}</h1>
-        {company && <Link href="/company/new">Nova prilika</Link>}
+        {company && <div className="row">
+          <a className="link" href="/settings">Pozovi mentora</a>
+          <Link href="/company/new">Nova prilika</Link>
+        </div>}
       </div>
       {company &&
         offers
@@ -527,10 +447,11 @@ export function Applications({ company }) {
             <Panel key={o.id}>
               <h2>{o.title}</h2>
               <p>
-                {o.left} slobodnih mesta · {o.schedule}
+                {o.schedule} · Slobodno {o.left} od {o.capacity}
               </p>
-              <a className="link" href={'/apply/' + o.id} target="_blank">
-                Link za učenike ↗
+              <small>{unavailable(o) || 'Prijave do ' + date(o.deadline)}</small>
+              <a className="link" href={'/apply/' + o.id}>
+                Pregled i link za učenike →
               </a>
             </Panel>
           ))}
@@ -538,10 +459,11 @@ export function Applications({ company }) {
       {!applications.length && (
         <Panel>Još nema prijava.{!company && <Link href="/">Pronađi priliku</Link>}</Panel>
       )}
-      {applications.map((a) => {
+      {applications.toReversed().map((a) => {
         const o = byId(offers, a.offerId);
         const invited = a.status === 'invited';
         const recipient = invited && me.id === a.partnerId;
+        const hasSpace = o.left >= (a.partnerId ? 2 : 1);
         const withdraw = invited ? (recipient ? 'Odbij poziv' : 'Povuci poziv') : 'Povuci prijavu';
         const act = (action) => run({ action, id: a.id });
         return (
@@ -572,7 +494,12 @@ export function Applications({ company }) {
                       '. Do potvrde mesta nisu rezervisana.')}
               </p>
             )}
-            {a.answer && <p className="prose">{a.answer}</p>}
+            {a.answer && (
+              <div className="idea-response">
+                <strong>{o.question || 'Napomena'}</strong>
+                <p className="prose">{a.answer}</p>
+              </div>
+            )}
             {a.shareNotes && a.status === 'submitted' && (
               <button className="secondary" onClick={() => act('revoke')}>
                 Prekini deljenje zapažanja
@@ -614,10 +541,20 @@ export function Applications({ company }) {
             )}
             {company && a.status === 'submitted' && (
               <>
-                <Form action="accept" id={a.id}>
-                  <MentorSelect />
-                  <button className="primary">Prihvati</button>
-                </Form>
+                {hasSpace && canAssign ? (
+                  <Form action="accept" id={a.id}>
+                    <MentorSelect />
+                    <button className="primary">Prihvati</button>
+                  </Form>
+                ) : (
+                  <p className="notice" role="status">
+                    {!hasSpace
+                      ? 'Nema dovoljno mesta za ovu prijavu.'
+                      : mentors.some(m => m.companyId === me.id)
+                        ? 'Svi termini mentora su zauzeti.'
+                        : <>Nema mentora. <a href="/settings" className="link">Pozovi mentora →</a></>}
+                  </p>
+                )}
                 <details>
                   <summary>Odbij uz predlog</summary>
                   <Form action="decline" id={a.id}>

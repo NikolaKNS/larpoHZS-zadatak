@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState } from 'react';
 export const State = createContext(null);
 export const useApp = () => useContext(State);
 export const byId = (list, id) => list.find((x) => x.id === Number(id));
@@ -34,23 +34,34 @@ export function Link({ href, children }) {
     </a>
   );
 }
-export function Panel({ children }) {
-  return <article className="stack panel">{children}</article>;
+export function Panel({ children, id }) {
+  return (
+    <article id={id} className="stack panel">
+      {children}
+    </article>
+  );
 }
 export function Form({ action, id, to, draftKey, children }) {
   const { run } = useApp();
+  const [pending, setPending] = useState(false);
   return (
     <form
       className="stack"
+      inert={pending}
+      aria-busy={pending}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (pending) return;
         const form = e.currentTarget;
         const data = Object.fromEntries(new FormData(form));
         if (data.deadline) data.deadline = new Date(data.deadline).toISOString();
+        setPending(true);
         if (await run({ action, id, ...data }, to)) {
           if (draftKey) sessionStorage.removeItem(draftKey);
           form.reset();
+          if (to) return;
         }
+        setPending(false);
       }}
     >
       {children}
@@ -70,6 +81,11 @@ export function Field({ name, children, max = 1200, optional = false, type }) {
     </label>
   );
 }
+export function personLabel(person, people) {
+  return people.some((other) => other.id !== person.id && other.name === person.name)
+    ? person.name + ' · #' + person.id
+    : person.name;
+}
 export function MentorSelect({ optional }) {
   const { mentors, me } = useApp();
   return (
@@ -81,7 +97,7 @@ export function MentorSelect({ optional }) {
           .filter((m) => m.companyId === me.id)
           .map((m) => (
             <option key={m.id} value={m.id} disabled={!m.available}>
-              {m.name}
+              {personLabel(m, mentors)}
               {!m.available ? ' · Nema termina' : ''}
             </option>
           ))}

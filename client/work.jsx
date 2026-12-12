@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { Design, TestInvite, TestInbox, Screen } from './challenge';
+import { Inbox, Meeting } from './meetings';
 import { StudentProfile } from './profile';
 import {
   Notes,
@@ -24,7 +26,7 @@ function CompanySelect({ exclude = [], optional }) {
       <select name="companyId" required={!optional}>
         <option value="">{optional ? 'Sačuvaj privatno' : 'Izaberi kompaniju'}</option>
         {companies
-          .filter((c) => !exclude.includes(c.id))
+          .filter((c) => !c.inactive && !exclude.includes(c.id))
           .map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -35,11 +37,31 @@ function CompanySelect({ exclude = [], optional }) {
   );
 }
 export function Pitch() {
+  const { competitions, requests } = useApp();
   const competitionId = new URLSearchParams(location.search).get('competition');
+  const contest = byId(competitions, competitionId);
+  const entered = contest && requests.some((r) => r.competitionId === contest.id);
+  const canEnter = contest && !contest.inactive && open(contest) && !entered;
   return (
     <section className="narrow stack">
       <h1>Nova ideja</h1>
       <Panel>
+        {competitionId && (
+          <div className="idea-response" role="status">
+            <h2>{contest?.title || 'Takmičenje nije pronađeno'}</h2>
+            {canEnter ? (
+              <>
+                <p>{contest.criteria}</p>
+                <small>Prijave do {date(contest.deadline)}</small>
+              </>
+            ) : (
+              <p>
+                {entered ? 'Ideja je već prijavljena.' : 'Prijave nisu dostupne.'} Ideju možeš
+                sačuvati privatno.
+              </p>
+            )}
+          </div>
+        )}
         <Form action="idea" to="/ideas">
           <Field name="title" max={100} type="text">
             Naslov
@@ -48,12 +70,11 @@ export function Pitch() {
           <Field name="question" max={240}>
             Pitanje za kompaniju
           </Field>
-          {competitionId ? (
-            <input type="hidden" name="competitionId" value={competitionId} />
-          ) : (
-            <CompanySelect optional />
-          )}
-          <button className="primary">{competitionId ? 'Prijavi ideju' : 'Sačuvaj ideju'}</button>
+          {canEnter && <input type="hidden" name="competitionId" value={competitionId} />}
+          {!competitionId && <CompanySelect optional />}
+          <button className="primary">
+            {canEnter ? 'Prijavi ideju' : competitionId ? 'Sačuvaj privatno' : 'Sačuvaj ideju'}
+          </button>
         </Form>
       </Panel>
     </section>
@@ -75,7 +96,7 @@ export function Contest() {
   );
 }
 function Review({ request: r }) {
-  const { me, competitions, companies, run } = useApp();
+  const { me, competitions, companies, run, mentors } = useApp();
   const c = byId(competitions, r.competitionId);
   const company = me.role === 'companies';
   return (
@@ -110,6 +131,20 @@ function Review({ request: r }) {
       ) : (
         <p>Čeka se odgovor.</p>
       )}
+      {company &&
+        r.feedback &&
+        (r.roomId ? (
+          <strong>Mentor je dodeljen.</strong>
+        ) : mentors.some((m) => m.companyId === me.id && m.available) ? (
+          <Form action="assignMentor" id={r.id}>
+            <MentorSelect />
+            <button className="primary">Dodeli mentora</button>
+          </Form>
+        ) : (
+          <a className="link" href="/settings">
+            Proveri dostupnost mentora →
+          </a>
+        ))}
       {!company && <RoomLink id={r.roomId} />}
     </section>
   );
@@ -117,6 +152,9 @@ function Review({ request: r }) {
 export function Ideas() {
   const { me, companies, competitions, requests, projects, run } = useApp();
   const company = me.role === 'companies';
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <section className="wrap ideas stack">
       <div className="idea-banner">
@@ -136,10 +174,11 @@ export function Ideas() {
           </div>
         </div>
       </div>
+      {!company && <TestInbox />}
       <h2>Takmičenja</h2>
       <div className="columns">
         {competitions
-          .filter((c) => !company || c.companyId === me.id)
+          .filter((c) => !c.inactive && (!company || c.companyId === me.id))
           .map((c) => {
             const entered = requests.some((r) => r.competitionId === c.id);
             return (
@@ -150,7 +189,13 @@ export function Ideas() {
                 <h3>{c.title}</h3>
                 <p>{c.criteria}</p>
                 <strong>Nagrada · {c.reward}</strong>
-                <small>{open(c) ? 'Rok · ' + date(c.deadline) : 'Takmičenje je završeno'}</small>
+                <small>
+                  {open(c)
+                    ? 'Rok · ' + date(c.deadline)
+                    : c.finished
+                      ? 'Takmičenje je završeno'
+                      : 'Prijave su zatvorene'}
+                </small>
                 {open(c) &&
                   (company ? (
                     <button
@@ -193,18 +238,25 @@ export function Ideas() {
       </div>
       <h2>{company ? 'Zahtevi za savet i prijave' : 'Moje ideje'}</h2>
       {!projects.length && <p>Još nema ideja.</p>}
-      {projects.map((p) => {
+      {projects.toReversed().map((p) => {
         const sent = requests.filter((r) => r.projectId === p.id);
         const exclude = sent.filter((r) => !r.competitionId).map((r) => r.companyId);
         return (
-          <Panel key={p.id}>
+          <Panel key={p.id} id={'idea-' + p.id}>
+            {location.search === '?sent=1' && location.hash === '#idea-' + p.id && (
+              <strong className="tag" role="status">
+                Ideja je sačuvana i poslata na savet.
+              </strong>
+            )}
             <h3>{p.title}</h3>
             <p className="prose">{p.body}</p>
             <strong>{p.question}</strong>
+            <Design project={p} />
+            {!company && <TestInvite project={p} />}
             {sent.map((r) => (
               <Review key={r.id} request={r} />
             ))}
-            {!company && exclude.length < companies.length && (
+            {!company && companies.some((c) => !c.inactive && !exclude.includes(c.id)) && (
               <Form action="send" id={p.id}>
                 <CompanySelect exclude={exclude} />
                 <button>Pošalji</button>
@@ -221,13 +273,16 @@ function Revision({ room }) {
     room?.revision && (
       <div className="idea-response">
         <strong>Izmenjeno rešenje</strong>
-        <p>{room.revision}</p>
+        {room.revisedDesign ? <Screen design={room.revisedDesign} /> : <p>{room.revision}</p>}
         <p>Obrazloženje · {room.reason}</p>
       </div>
     )
   );
 }
 export function Portfolio() {
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   const { notes, projects, applications, rooms, offers, requests, competitions, daily } = useApp();
   const work = applications.filter((a) => a.answer && !['withdrawn', 'invited'].includes(a.status));
   return (
@@ -256,11 +311,18 @@ export function Portfolio() {
           Ovde će se čuvati tvoje ideje i rešenja.<Link href="/ideas/new">Nova ideja</Link>
         </Panel>
       )}
-      {projects.map((p) => (
-        <Panel key={p.id}>
+      {projects.toReversed().map((p) => (
+        <Panel key={p.id} id={'idea-' + p.id}>
+          {location.search === '?saved=1' && location.hash === '#idea-' + p.id && (
+            <strong className="tag" role="status">
+              Ideja je sačuvana u portfoliju.
+            </strong>
+          )}
           <h2>{p.title}</h2>
           <p>{p.body}</p>
           <strong>{p.question}</strong>
+          <Design project={p} />
+          <TestInvite project={p} />
           {requests
             .filter((r) => r.projectId === p.id)
             .map((r) => (
@@ -268,6 +330,7 @@ export function Portfolio() {
                 {byId(competitions, r.competitionId)?.winner === r.id && (
                   <span className="tag">Pobednička ideja</span>
                 )}
+                <RoomLink id={r.roomId} />
                 <Revision room={byId(rooms, r.roomId)} />
               </div>
             ))}
@@ -277,6 +340,7 @@ export function Portfolio() {
         <Panel key={a.id}>
           <h2>{byId(offers, a.offerId).title}</h2>
           <p>{a.answer}</p>
+          <RoomLink id={a.roomId} />
           <Revision room={byId(rooms, a.roomId)} />
         </Panel>
       ))}
@@ -284,21 +348,11 @@ export function Portfolio() {
   );
 }
 export function Mentor() {
-  const { rooms, students, dailyReport } = useApp();
+  const { students, dailyReport } = useApp();
   return (
     <section className="narrow stack">
       <h1>Mentorstvo</h1>
-      {!rooms.length && <Panel>Još nema prijava za mentorstvo.</Panel>}
-      {rooms.map((r) => (
-        <Panel key={r.id}>
-          <h2>{r.title}</h2>
-          <p>
-            {r.students.map((id) => byId(students, id).name).join(' i ')} ·{' '}
-            {r.time || 'Čeka se predlog termina'}
-          </p>
-          <RoomLink id={r.id} />
-        </Panel>
-      ))}
+      <Inbox />
       {!!dailyReport?.length && (
         <>
           <h2>Pitanje dana</h2>
@@ -327,39 +381,34 @@ export function Room({ room: r }) {
       <h1>Termin i razgovor</h1>
       <Panel>
         <h2>{r.title}</h2>
-        <p>{r.body}</p>
+        {r.question && <strong>{r.question}</strong>}
+        <p className="prose">{r.body}</p>
+        <Design project={r} />
+        {r.feedback && <p className="idea-response">Savet kompanije · {r.feedback}</p>}
         <Revision room={r} />
-        <strong>Mentor · {mentor.name}</strong>
-        {r.time && (
-          <span className="tag">
-            {r.time} · {r.confirmed ? 'Potvrđeno' : 'Predloženo'}
-          </span>
+        {!student && r.revision && !r.reviewedAt && (
+          <button className="secondary" onClick={() => run({ action: 'reviewRevision', id: r.id })}>
+            Označi izmenu kao pregledanu
+          </button>
         )}
-        {!r.confirmed &&
-          (student ? (
-            <Form action="book" id={r.id}>
-              <label>
-                Slobodni termini
-                <select required name="time">
-                  {mentor.free.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <button disabled={!mentor.free.length}>Predloži termin</button>
-            </Form>
-          ) : r.time ? (
-            <button onClick={() => run({ action: 'approve', id: r.id })}>Potvrdi termin</button>
-          ) : (
-            <p>Čeka se predlog termina.</p>
-          ))}
+        <strong>
+          {student
+            ? 'Mentor · ' + mentor.name
+            : (r.students.length > 1 ? 'Tim · ' : 'Učenik · ') +
+              r.students.map((id) => byId(students, id).name).join(' i ')}
+        </strong>
+        <Meeting room={r} mentor={mentor} />
       </Panel>
-      {r.confirmed && (
+      {(r.confirmed || r.chatOpen) && (
         <>
           <Panel>
             {r.messages.map((m, i) => (
               <div key={i}>
-                <strong>{m.author}</strong> <small>{date(m.date)}</small>
+                <strong>
+                  {m.author}
+                  {m.role === 'mentors' && ' · Mentor'}
+                </strong>{' '}
+                <small>{date(m.date)}</small>
                 <p className="prose">{m.text}</p>
               </div>
             ))}
@@ -387,7 +436,21 @@ export function Room({ room: r }) {
           {student && !r.revision && (
             <Panel>
               <Form action="revise" id={r.id}>
-                <Field name="revision">Izmenjeno rešenje</Field>
+                {r.design ? (
+                  <>
+                    <h2>Izmeni ekran posle probe</h2>
+                    <label>
+                      Izmenjeno prvo dugme
+                      <input name="first" required maxLength={32} defaultValue={r.design.first} />
+                    </label>
+                    <label>
+                      Izmenjeno drugo dugme
+                      <input name="second" required maxLength={32} defaultValue={r.design.second} />
+                    </label>
+                  </>
+                ) : (
+                  <Field name="revision">Izmenjeno rešenje</Field>
+                )}
                 <Field name="reason">Zašto?</Field>
                 <button>Sačuvaj u portfolio</button>
               </Form>
@@ -395,86 +458,6 @@ export function Room({ room: r }) {
           )}
         </>
       )}
-    </section>
-  );
-}
-export function Challenge() {
-  const [first, setFirst] = useState(''),
-    [second, setSecond] = useState('');
-  const [vote, choose] = useState(''),
-    [guess, predict] = useState('');
-  return (
-    <section className="narrow stack">
-      <h1>Revanš ili savet?</h1>
-      <Panel>
-        <h2>Rival 2 : 1 Tvoj tim</h2>
-        <p>Poraz u poslednjem minutu. Šta prvo nudiš igraču?</p>
-        <div className="row">
-          {['Odmah revanš', 'Savet pre revanša'].map((v) => (
-            <button
-              key={v}
-              className={vote === v ? 'primary' : 'secondary'}
-              onClick={() => choose(v)}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-        {vote && (
-          <>
-            <p>
-              U izmišljenom primeru 60 od 100 igra opet posle revanša, a 55 posle saveta. Šta bolje
-              prolazi kod početnika?
-            </p>
-            <div className="row">
-              {['Revanš', 'Savet'].map((v) => (
-                <button key={v} onClick={() => predict(v)}>
-                  {v}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {guess && (
-          <>
-            <strong>
-              {guess === 'Savet' ? 'Tačno!' : 'Pogledaj rezultate.'} Početnici češće igraju posle
-              saveta (20/40 prema 10/40).
-            </strong>
-            <Form action="idea" to="/profile">
-              <label>
-                Prvo dugme
-                <input
-                  required
-                  maxLength={32}
-                  value={first}
-                  onChange={(e) => setFirst(e.target.value)}
-                />
-              </label>
-              <label>
-                Drugo dugme
-                <input
-                  required
-                  maxLength={32}
-                  value={second}
-                  onChange={(e) => setSecond(e.target.value)}
-                />
-              </label>
-              <div className="row idea-response">
-                <strong>Poraz · 2 : 1</strong>
-                <span className="button primary">{first || 'Prvo dugme'}</span>
-                <span className="button secondary">{second || 'Drugo dugme'}</span>
-              </div>
-              <input type="hidden" name="title" value={first + ' / ' + second} />
-              <Field name="body">Za koga praviš ekran i zašto?</Field>
-              <Field name="question" max={240}>
-                Pitanje za mentora
-              </Field>
-              <button>Sačuvaj u portfolio</button>
-            </Form>
-          </>
-        )}
-      </Panel>
     </section>
   );
 }

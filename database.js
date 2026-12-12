@@ -52,7 +52,16 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
     `);
     if (!demo)
       db.exec('DELETE FROM sessions WHERE key IN (SELECT key FROM accounts WHERE email IS NULL)');
-    if (db.prepare('SELECT id FROM state').get()) return;
+    const existing = db.prepare('SELECT data FROM state').get();
+    if (existing) {
+      const data = JSON.parse(existing.data);
+      if (data.mentors.some((m) => !m.slots)) {
+        db.prepare('UPDATE state SET data = ?, version = version + 1').run(
+          JSON.stringify(prepare(data)),
+        );
+      }
+      return;
+    }
     const data = prepare(
       legacyFile && fs.existsSync(legacyFile)
         ? JSON.parse(fs.readFileSync(legacyFile, 'utf8'))
@@ -88,6 +97,14 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
           return { role, name, key, specialty, companyName };
         })
     : [];
+  const inactive = new Set(
+    demo
+      ? []
+      : db
+          .prepare('SELECT key FROM accounts WHERE email IS NULL')
+          .all()
+          .map((a) => a.key),
+  );
   const read = db.prepare('SELECT version, data FROM state');
   const write = db.prepare('UPDATE state SET version = version + 1, data = ?');
   const session = db.prepare(`
@@ -144,6 +161,7 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
           .get(code, Number(demo));
         if (!company) throw new Invalid('Proveri pozivni kod kompanije.');
         person.companyId = actor(data, company.key).id;
+        person.slots = [];
       }
       const key = role + '-' + id;
       data[role].push(person);
@@ -168,6 +186,17 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
       row.version++;
     }
     const result = snapshot(data, me);
+    if (!demo) {
+      // Keep historical references readable but hide unavailable demo recipients.
+      for (const role of roles) {
+        for (const person of result[role]) {
+          if (inactive.has(role + '-' + person.id)) person.inactive = true;
+        }
+      }
+      for (const item of [...result.offers, ...result.competitions]) {
+        if (inactive.has('companies-' + item.companyId)) item.inactive = true;
+      }
+    }
     if (user.invite) result.inviteCode = user.invite;
     return { ...result, version: row.version };
   }

@@ -17,11 +17,20 @@ The default database is `korak-node.sqlite3`. On first use the server imports an
 
 ## Demo accounts and live updates
 
-Enter `mina@korak.dev` on the web and press Enter. Open separate tabs for `vuk@korak.dev`, `nordeus@korak.dev` and `una.mentor@korak.dev`. Each tab holds its own session. The Google shortcut and unrecognized email addresses still open Mina’s demo account. Use the account menu to sign out. The phone has a demo role picker.
+On the Mentro website, choose a demo account by role or enter a demo address. Try `mina@korak.dev`, `vuk@korak.dev`, `nordeus@korak.dev` and `una.mentor@korak.dev` in separate tabs. Each tab holds its own session. Use the account menu to sign out and return to the role picker.
 
-**Use fictional data only.** Anyone with server access can select a demo account and view its profile. Set `KORAK_DEMO=0` to disable demo login and revoke demo sessions. Password login and registration are available through the API only, so the demo screens require demo mode.
+**Use fictional data only.** Anyone with server access can select a demo account and view its profile. Set `KORAK_DEMO=0` to disable demo login and revoke demo sessions. For a fresh password-only website use `KORAK_DEMO=0 KORAK_DB_FILE=practice-auth.sqlite3 npm start`. Choose **Registracija** to create a company and open **Moj nalog → Pozovi mentora**. Use that code when registering a mentor in another tab. Check the mentor’s affiliation in **Moj nalog** and publish an opening in **Mentorstvo → Moji termini**. A new student can use the challenge below without waiting for an offer. Sign back in under **Prijava**. The web forms use the existing local account API. The Expo role picker still requires demo mode.
 
-Apply alone or invite Vuk. As Vuk, confirm the invitation. As Nordeus, accept the submission and assign Una. Propose a time as Mina, confirm as mentor Una, then exchange messages and revise the solution. Connected sessions update automatically.
+Apply alone or invite Vuk. As Vuk, confirm the invitation. Confirming a team or submitting a solo application withdraws competing invitations for the same opportunity. As Nordeus, accept the submission and assign Una. Propose a time as Mina, confirm as mentor Una (the web client sends the proposed `time` with `approve` to detect a changed booking), then exchange messages and revise the solution. Connected sessions update automatically.
+
+## Web challenge, testing and mentorship
+
+1. From **Otkrij**, open **Revanš ili savet?**, make a choice, predict the beginner result and design two buttons. The example numbers are fictional. Save privately or choose a company to request feedback.
+2. On the saved idea invite one other student to try the buttons. You can withdraw the invitation until their first tap. They see the test in **Otkrij** and **Ideje**. Their first tap is final. They see the prediction only after explaining the choice. The author and assigned mentors receive the result.
+3. Under **Ideje**, the company can provide advice and assign a mentor now or later. The room shows the question, original design, company advice and any peer result. After confirmation, exchange messages and revise the labels. The portfolio retains both versions and the explanation.
+4. **Mentorstvo** shows pending proposals, unanswered student messages, missing availability and unreviewed revisions. Reply to clear a question and mark revisions reviewed separately. The filter **Čeka me** shows only rooms needing action.
+
+Mentors publish non-overlapping 30-minute openings using local input. Booking labels use Belgrade time. Sample mentors receive two dated openings once when the database is initialized or upgraded. Add new ones after they expire. An assignment holds capacity and proposing a time reserves that opening. Rescheduling releases the old time and requires fresh confirmation. A mentor cancellation removes the opening, while a student cancellation returns it to the schedule. Completing a meeting preserves the room and releases an unused future opening. A conversation stays open after its first confirmation.
 
 ## Discovery and student profiles
 
@@ -36,6 +45,8 @@ Open **Portfolio → Uredi profil** to change school, bio, tags and interests. S
 - `GET /api/auth` returns available demo accounts. `POST /api/auth` accepts the actions `demo`, `register`, `login` and `logout`. Sessions expire after 24 hours.
 - Send `Authorization: Bearer <token>` for `GET /api`, `POST /api` and logout. Mutations require the signed-in account’s `key` and an `action`. The server checks access in `database.js` and `model.js`.
 - Student snapshots include `profile`. Use `profile` to save `school`, `bio`, `tags` and `interests`. Each list accepts up to 12 strings of 40 characters each. Use `profileProject` with `title`, optional `body` and optional HTTP(S) `url`. Supply the project `id` to edit it or use `removeProfileProject` with its `id` to delete it.
+- For availability, send `addSlot` or `removeSlot` with a UTC ISO `time` including milliseconds. Use a room `id` and `time` for `book`, `approve`, `cancelMeeting`, or `completeMeeting`. The web client includes the previous time or null as `previous` when booking. Use `reviewRevision` with a room ID to acknowledge a revision.
+- An `idea` may include `design` with two labels (`first`, `second`) and a `prediction` of `first` or `second`. Send `inviteTester` or `withdrawTest` with the project ID and `studentId`. The invited student sends `firstTap` with `choice`, then `explainTap` with `reason`, both using the project ID. A company can use `assignMentor` with an answered request ID and `mentorId`. A design revision accepts `first`, `second` and `reason`.
 - Connect to `/api/live` over WebSocket and send the token as the first message. The server sends an account-specific snapshot on connection and after each mutation. Both clients reconnect and discard stale snapshots using `version`.
 
 [Product plan](MENTORSTVO-PLAN.md) · [HZS brief](PREZENTACIJAhzs.pdf) · [Earlier audit](MENTORSTVO-AUDIT.md)
@@ -50,13 +61,16 @@ The **Nordeus** role hosts the sample game design workshop and mobile game compe
 
 `npm test` covers HTTP, WebSockets, storage, student profiles and the quiz. Run `node scripts/check-live-load.js` to exercise 101 accounts and 20 live broadcasts in a temporary database.
 
-The optional browser checks exercise discovery, profile editing and live updates in separate tabs. Install the browser runner separately to keep app dependencies at their locked versions.
+The optional browser checks exercise sign-in, navigation, discovery, profile editing and the live mentoring workflow in separate tabs. Install the browser runner separately to keep app dependencies at their locked versions.
 
 ```bash
 npm install --prefix /tmp/korak-checks playwright-core@1.66.0
 /tmp/korak-checks/node_modules/.bin/playwright-core install chromium
 NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-feed.js
 NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-profile.js
+NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-navigation.js
+NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-mentoring.js
+NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-challenge.js
 ```
 
 With an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable.

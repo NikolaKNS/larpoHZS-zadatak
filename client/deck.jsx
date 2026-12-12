@@ -165,7 +165,7 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, a
   );
 }
 
-export function Deck({ offers, saved, companies, applications, run, notify }) {
+export function Deck({ offers, saved, companies, applicationFor, run, notify }) {
   const [order, setOrder] = useState(() => offers.map((offer) => offer.id));
   const [skipped, setSkipped] = useState([]);
   const [flippedId, setFlippedId] = useState(null);
@@ -184,9 +184,7 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
     .filter(Boolean);
   const top = cards[0];
   const flipped = flippedId === top?.id;
-  const applied = top
-    ? applications.find((item) => item.offerId === top.id && item.status !== 'withdrawn')
-    : null;
+  const applied = top && applicationFor(top.id);
 
   function drop(id, remember) {
     setFlippedId(null);
@@ -210,13 +208,11 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
   }
 
   function undo() {
+    const id = skipped.at(-1);
+    if (id == null) return;
     setFlippedId(null);
-    setSkipped((list) => {
-      if (!list.length) return list;
-      const id = list[list.length - 1];
-      setOrder((queue) => [id, ...queue.filter((item) => item !== id)]);
-      return list.slice(0, -1);
-    });
+    setOrder((queue) => [id, ...queue.filter((item) => item !== id)]);
+    setSkipped((list) => list.slice(0, -1));
   }
 
   function reset() {
@@ -226,10 +222,8 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
 
   useEffect(() => {
     function onKey(e) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable)
-        return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || e.repeat) return;
+      if (e.target !== document.body && !e.target.closest?.('.deck-block')) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         flyRef.current?.(-1);
@@ -244,9 +238,16 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
 
   if (!cards.length) {
     return (
-      <div className="deck-empty panel stack">
-        <h2>Pogledao si sve ponude</h2>
-        <p>Sačuvane prilike ostaju u Sačuvano. Preskočene možeš da vratiš.</p>
+      <div className="deck-empty panel stack" aria-live="polite">
+        <h2>To su sve prilike</h2>
+        <a className="link" href="/saved">
+          Otvori sačuvane prilike
+        </a>
+        {skipped.length > 0 && (
+          <button className="secondary" type="button" onClick={undo}>
+            Vrati poslednju preskočenu
+          </button>
+        )}
         <button className="primary" type="button" onClick={reset}>
           Prikaži ponovo
         </button>
@@ -265,6 +266,9 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
         }
       }}
     >
+      <span className="sr-only" role="status">
+        {top.title} · {offers.length - cards.length + 1} od {offers.length}
+      </span>
       <div className="deck">
         {visible
           .map((offer, index) => ({ offer, depth: index }))
@@ -311,7 +315,7 @@ export function Deck({ offers, saved, companies, applications, run, notify }) {
           <IconHeart />
         </button>
       </div>
-      <p className="deck-hint">Strelice levo i desno. Prevuci karticu da sačuvaš ili preskočiš.</p>
+      <p className="deck-hint">← Preskoči · Detalji i prijava ⓘ · Sačuvaj →</p>
     </div>
   );
 }

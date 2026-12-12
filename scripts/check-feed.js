@@ -13,6 +13,10 @@ async function checkFeed(browser, width, height) {
     ...seed.offers[i % seed.offers.length],
     id: i + 1,
   }));
+  seed.offers[0].location = 'Niš';
+  seed.rooms = [
+    { id: 1, mentorId: 1, students: [1], title: 'Prototip', confirmed: true, messages: [] },
+  ];
   const dir = mkdtempSync(join(tmpdir(), 'korak-feed-'));
   const file = join(dir, 'data.json');
   writeFileSync(file, JSON.stringify(seed));
@@ -38,8 +42,19 @@ async function checkFeed(browser, width, height) {
     await card(first).waitFor();
     await page.waitForSelector('.daily-card');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const info = button('Detalji prilike');
+    assert.equal(await info.isVisible(), true);
+    assert.ok((await page.locator('.deck').boundingBox()).height >= 360);
+    await button('Filteri').click();
+    await page.getByLabel('Oblast').selectOption(first.topic);
+    await page.getByLabel('Lokacija').selectOption(first.location);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await button('Preskoči').click();
+    await page.locator('.deck-empty').waitFor();
+    await button('Vrati poslednju preskočenu').click();
+    await card(first).waitFor();
+    await button('Poništi').click();
+    await button('Filteri').click();
     await info.click();
     const back = page.locator('#offer-details:not([inert])');
     await back.getByText(first.location, { exact: true }).waitFor();
@@ -65,6 +80,18 @@ async function checkFeed(browser, width, height) {
     await page.goto(origin + '/saved');
     await card(second).waitFor();
     assert.equal(await page.locator('.offer').count(), 1);
+    await page.goto(origin + '/');
+    await page.locator('.daily-card').click();
+    await page.locator('.daily-option').first().click();
+    await button('Pošalji odgovor').click();
+    await page.locator('.daily .is-right').waitFor();
+    await page.reload();
+    await page.locator('.daily .is-right').waitFor();
+    assert.equal(await page.locator('.daily-option:disabled').count(), 4);
+    await button('Pitaj mentora · Una · Prototip').click();
+    await page.getByRole('link', { name: 'Otvori razgovor · Prototip' }).waitFor();
+    assert.equal(await button('Pitaj mentora · Una · Prototip').count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     console.log('Feed passed at ' + width + 'px');
   } finally {
     await page.close();
@@ -81,6 +108,7 @@ async function run() {
   try {
     await checkFeed(browser, 1366, 900);
     await checkFeed(browser, 390, 844);
+    await checkFeed(browser, 320, 568);
   } finally {
     await browser.close();
   }

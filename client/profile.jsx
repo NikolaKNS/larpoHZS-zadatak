@@ -1,28 +1,57 @@
 import { useState } from 'react';
 import { Icon, Panel, useApp } from './ui';
 
+function validProjectLink(value) {
+  if (!/^https?:\/\//i.test(value)) return false;
+  try {
+    const link = new URL(value);
+    return !link.username && !link.password;
+  } catch {
+    return false;
+  }
+}
+
 function Editor({ action, id, onClose, children }) {
   const { run } = useApp();
   const [saving, setSaving] = useState(false);
   async function save(event) {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    function invalid(name, message) {
+      const input = form.elements.namedItem(name);
+      input.setCustomValidity(message);
+      input.reportValidity();
+    }
     if (action === 'profile') {
       for (const key of ['tags', 'interests']) {
         fields[key] = fields[key]
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean);
+        if (fields[key].length > 12) return invalid(key, 'Unesi najviše 12 stavki.');
+        if (fields[key].some((item) => item.length > 40)) {
+          return invalid(key, 'Skrati svaku stavku na najviše 40 znakova.');
+        }
       }
+    } else if (!fields.title.trim()) {
+      return invalid('title', 'Unesi naziv projekta.');
+    } else if (fields.url && !validProjectLink(fields.url)) {
+      return invalid('url', 'Unesi http ili https link bez korisničkog imena i lozinke.');
     }
     setSaving(true);
     if (await run({ action, id, ...fields })) onClose();
     else setSaving(false);
   }
   return (
-    <form className="stack" onSubmit={save}>
+    <form
+      className="stack profile-editor"
+      noValidate
+      onSubmit={save}
+      onInput={(event) => event.target.setCustomValidity('')}
+    >
       {children}
-      <div className="row">
+      <div className="row profile-actions">
         <button className="primary" disabled={saving}>
           {action === 'profile' ? 'Sačuvaj profil' : 'Sačuvaj projekat'}
         </button>
@@ -53,15 +82,12 @@ function About() {
   const [editing, setEditing] = useState(false);
   return (
     <Panel>
-      <div className="between">
+      <div className="between profile-header">
         <div className="profile-identity">
           <span className="avatar large" aria-hidden="true">
             {me.name[0]}
           </span>
-          <div>
-            <h2>{me.name}</h2>
-            {profile.school && <p className="muted">{profile.school}</p>}
-          </div>
+          <h2>{me.name}</h2>
         </div>
         {!editing && (
           <button className="secondary" onClick={() => setEditing(true)}>
@@ -71,6 +97,7 @@ function About() {
       </div>
       {editing ? (
         <Editor action="profile" onClose={() => setEditing(false)}>
+          <small>Ova polja i lični projekti se ne šalju uz prijavu.</small>
           <label>
             Škola
             <input name="school" autoFocus defaultValue={profile.school} maxLength={120} />
@@ -111,6 +138,7 @@ function About() {
         </Editor>
       ) : (
         <>
+          {profile.school && <p className="muted">{profile.school}</p>}
           {profile.bio && <p className="prose">{profile.bio}</p>}
           <Labels title="Tagovi" items={profile.tags} />
           <Labels title="Interesovanja" items={profile.interests} />
@@ -123,12 +151,13 @@ function About() {
 function ProjectEditor({ project = {}, onClose }) {
   return (
     <Editor action="profileProject" id={project.id} onClose={onClose}>
+      <h3>{project.id ? 'Uredi projekat' : 'Novi projekat'}</h3>
       <label>
         Naziv projekta
         <input name="title" autoFocus required maxLength={100} defaultValue={project.title} />
       </label>
       <label>
-        Opis projekta
+        Opis projekta (opciono)
         <textarea name="body" rows={3} maxLength={1200} defaultValue={project.body} />
       </label>
       <label>
@@ -154,7 +183,7 @@ function Project({ project }) {
     }
   }
   return (
-    <article className="stack profile-project">
+    <article className="stack profile-project" aria-label={project.title}>
       {editing ? (
         <ProjectEditor project={project} onClose={() => setEditing(false)} />
       ) : (
@@ -167,7 +196,7 @@ function Project({ project }) {
                 Otvori projekat <Icon name="arrow" />
               </a>
             )}
-            <div className="row">
+            <div className="row profile-actions">
               <button className="secondary" onClick={() => setEditing(true)}>
                 Uredi
               </button>
@@ -189,7 +218,7 @@ export function StudentProfile() {
     <>
       <About />
       <Panel>
-        <div className="between">
+        <div className="between profile-header">
           <h2>Moji projekti</h2>
           {!adding && (
             <button className="primary" onClick={() => setAdding(true)}>

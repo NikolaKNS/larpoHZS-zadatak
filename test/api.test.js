@@ -121,8 +121,12 @@ test('pair consent, company review, mentor booking and private revision', async 
   await api(company, 'accept', { id: 1, mentorId: 1 });
   assert.equal((await api(mina)).offers[0].left, 6);
   await api(mina, 'message', { id: 1, text: 'Pre termina' }, 400);
-  await api(mina, 'book', { id: 1, time: (await api(mina)).mentors[0].free[0] });
-  await api(mentor, 'approve', { id: 1 });
+  const [first, next] = (await api(mina)).mentors[0].free;
+  await api(mina, 'book', { id: 1, time: first });
+  await api(vuk, 'book', { id: 1, time: next, previous: null }, 400);
+  await api(vuk, 'book', { id: 1, time: next, previous: first });
+  await api(mentor, 'approve', { id: 1, time: first }, 400);
+  await api(mentor, 'approve', { id: 1, time: next });
   await api(mentor, 'message', { id: 1, text: 'Zašto?' });
   await api(vuk, 'revise', { id: 1, revision: 'Nova verzija', reason: 'Test' });
   assert.equal((await api(mina)).rooms[0].revision, 'Nova verzija');
@@ -138,6 +142,23 @@ test('pair consent, company review, mentor booking and private revision', async 
   assert.equal((await api('companies-2')).applications[0].notes[0].text, 'Dobar plan');
   await api(mina, 'revoke', { id: 2 });
   assert.equal((await api('companies-2')).applications[0].notes, undefined);
+});
+test('only a committed team or solo entry retires competing invitations on that offer', async (t) => {
+  const { api } = await demo(t);
+  const una = 'students-3';
+  await api(mina, 'apply', { id: 1, answer: 'Plan A', partner: 2 });
+  await api(una, 'apply', { id: 1, answer: 'Plan B', partner: 2 });
+  await api(una, 'apply', { id: 3, partner: 2 });
+  const statuses = (view) => view.applications.map((a) => a.status);
+  assert.deepEqual(statuses(await api(vuk)), ['invited', 'invited', 'invited']);
+  const confirmed = await api(vuk, 'confirm', { id: 1 });
+  assert.deepEqual(statuses(confirmed), ['submitted', 'withdrawn', 'invited']);
+  assert.deepEqual(statuses(await api(una)), ['withdrawn', 'invited']);
+  await api(vuk, 'confirm', { id: 2 }, 400);
+  await api(una, 'apply', { id: 1, answer: 'Plan C', partner: 2 }, 400);
+  assert.deepEqual(statuses(await api(company)), ['submitted']);
+  await api(vuk, 'apply', { id: 3 });
+  assert.deepEqual(statuses(await api(una)), ['withdrawn', 'withdrawn']);
 });
 test('one remaining seat cannot be double booked', async (t) => {
   const { api } = await demo(t);
@@ -351,20 +372,132 @@ test('registration refreshes other sessions and cannot create a demo shortcut', 
   assert.ok(!JSON.stringify(data).includes(credentials.email));
   const { demoAccounts } = await (await fetch(url + '/api/auth')).json();
   assert.ok(!demoAccounts.some((a) => a.key === registered.me.key));
-  assert.deepEqual(demoAccounts.find((a) => a.key === mina), {
-    key: mina,
-    role: 'students',
-    name: 'Mina',
-  });
-  assert.deepEqual(demoAccounts.find((a) => a.key === mentor), {
-    key: mentor,
-    role: 'mentors',
-    name: 'Una',
-    specialty: 'Dizajn igara',
-    companyName: 'Nordeus',
-  });
+  assert.deepEqual(
+    demoAccounts.find((a) => a.key === mina),
+    {
+      key: mina,
+      role: 'students',
+      name: 'Mina',
+    },
+  );
+  assert.deepEqual(
+    demoAccounts.find((a) => a.key === mentor),
+    {
+      key: mentor,
+      role: 'mentors',
+      name: 'Una',
+      specialty: 'Dizajn igara',
+      companyName: 'Nordeus',
+    },
+  );
   await auth({ action: 'demo', key: registered.me.key }, null, 400);
   const login = await auth({ action: 'login', ...credentials });
   assert.deepEqual(login.me, registered.me);
   assert.notEqual(login.token, registered.token);
+});
+
+test('a single dated opening cannot be double booked and completed rooms retain chat', async (t) => {
+  const { api, restart } = await demo(t);
+  const una = 'students-3';
+  const [first, second] = (await api(mentor)).mentors[0].free;
+  const extra = new Date(Date.parse(second) + 30 * 60000).toISOString();
+  const overlap = new Date(Date.parse(second) + 15 * 60000).toISOString();
+  await api(mentor, 'addSlot', { time: overlap }, 400);
+  await api(mentor, 'addSlot', { time: '2020-01-01T00:00:00.000Z' }, 400);
+  await api(mina, 'addSlot', { time: extra }, 400);
+  for (const [index, key] of [mina, vuk, una].entries()) {
+    await api(key, 'apply', { id: 1, answer: 'Igra' });
+    if (index < 2) await api(company, 'accept', { id: index + 1, mentorId: 1 });
+  }
+  await api(mentor, 'removeSlot', { time: first }, 400);
+  await api(company, 'accept', { id: 3, mentorId: 1 }, 400);
+  const race = await Promise.allSettled(
+    [mina, vuk].map((key, i) => api(key, 'book', { id: i + 1, time: first })),
+  );
+  assert.equal(race.filter((r) => r.status === 'fulfilled').length, 1);
+  const winner = race.findIndex((r) => r.status === 'fulfilled');
+  const key = [mina, vuk][winner];
+  const id = winner + 1;
+  assert.deepEqual((await api(mentor)).mentors[0].free, [second]);
+  await api(mentor, 'approve', { id, time: first });
+  await api(key, 'message', { id, text: 'Prva poruka' });
+  await api(key, 'book', { id, time: second, previous: first });
+  await api(mentor, 'approve', { id, time: first }, 400);
+  await api(mentor, 'approve', { id, time: second });
+  await api(key, 'completeMeeting', { id, time: second }, 400);
+  await api(mentor, 'completeMeeting', { id, time: second });
+  assert.ok((await api(mentor)).mentors[0].free.includes(second));
+  await api(key, 'cancelMeeting', { id, time: second }, 400);
+  await api(mentor, 'addSlot', { time: extra });
+  await api(company, 'accept', { id: 3, mentorId: 1 });
+  await api(una, 'book', { id: 3, time: extra });
+  await api(mentor, 'cancelMeeting', { id: 3, time: extra });
+  await api(una, 'book', { id: 3, time: extra }, 400);
+  await restart();
+  const room = (await api(mentor, 'message', { id, text: 'Odgovor' })).rooms[winner];
+  assert.ok(room.completed);
+  assert.deepEqual(
+    room.messages.map((m) => m.role),
+    ['students', 'mentors'],
+  );
+  await api(key, 'revise', { id, revision: 'Drugi pokušaj', reason: 'Proba' });
+  await api('mentors-2', 'reviewRevision', { id }, 400);
+  assert.ok((await api(mentor, 'reviewRevision', { id })).rooms[winner].reviewedAt);
+});
+
+test('first tap is permanent, prediction is hidden and results reach only the assigned mentor', async (t) => {
+  const { api, restart } = await demo(t);
+  const design = { first: 'Igraj', second: 'Pomoć', prediction: 'first' };
+  const idea = { title: 'Igra', body: 'Početnici', question: 'Kako da testiramo?', design };
+  await api(mina, 'idea', { ...idea, design: { ...design, second: ' igraj ' } }, 400);
+  await api(mina, 'idea', idea);
+  await api(vuk, 'inviteTester', { id: 1, studentId: 3 }, 400);
+  await api(mina, 'inviteTester', { id: 1, studentId: 1 }, 400);
+  await api(mina, 'inviteTester', { id: 1, studentId: 3 });
+  await api(mina, 'withdrawTest', { id: 1, studentId: 3 });
+  assert.deepEqual((await api('students-3')).playtests, []);
+  await api(mina, 'inviteTester', { id: 1, studentId: 2 });
+  assert.deepEqual((await api(vuk)).playtests, [
+    { id: 1, studentId: 1, first: 'Igraj', second: 'Pomoć' },
+  ]);
+  assert.deepEqual((await api(vuk)).projects, []);
+  await api('students-3', 'firstTap', { id: 1, choice: 'first' }, 400);
+  await api(vuk, 'explainTap', { id: 1, reason: 'test' }, 400);
+  await api(vuk, 'firstTap', { id: 1, choice: 'second' });
+  await api(mina, 'withdrawTest', { id: 1, studentId: 2 }, 400);
+  await restart();
+  assert.equal((await api(vuk)).playtests[0].prediction, undefined);
+  await api(vuk, 'firstTap', { id: 1, choice: 'first' }, 400);
+  await api(mina, 'send', { id: 1, companyId: 1 });
+  await api(company, 'reply', { id: 1, feedback: 'Savet' });
+  await api('companies-2', 'assignMentor', { id: 1, mentorId: 2 }, 400);
+  await api(company, 'assignMentor', { id: 1, mentorId: 1 });
+  await api(company, 'assignMentor', { id: 1, mentorId: 1 }, 400);
+  const reason = 'Ne razumem pravila.';
+  const tester = await api(vuk, 'explainTap', { id: 1, reason });
+  assert.equal(tester.playtests[0].prediction, 'first');
+  assert.equal((await api(mina)).projects[0].test.reason, reason);
+  assert.equal((await api(company)).projects[0].test, undefined);
+  const room = (await api(mentor)).rooms[0];
+  assert.deepEqual(room.design, design);
+  assert.equal(room.question, idea.question);
+  assert.equal(room.feedback, 'Savet');
+  assert.deepEqual(room.result, { choice: 'second', reason });
+  assert.deepEqual((await api('mentors-2')).rooms, []);
+  await api(vuk, 'explainTap', { id: 1, reason: 'Novi' }, 400);
+});
+
+test('rescheduling an elapsed meeting preserves the last opening for the waiting team', async (t) => {
+  const initial = structuredClone(require('../seed'));
+  const past = '2020-01-01T00:00:00.000Z';
+  const future = '2099-01-01T14:00:00.000Z';
+  initial.mentors[0].slots = [past, future];
+  initial.rooms = [
+    { id: 1, mentorId: 1, students: [1], time: past, confirmed: true, messages: [] },
+    { id: 2, mentorId: 1, students: [2], messages: [] },
+  ];
+  const { api } = await demo(t, initial);
+  await api(mina, 'book', { id: 1, time: future, previous: past }, 400);
+  await api(vuk, 'book', { id: 2, time: future });
+  assert.equal((await api(mentor)).rooms[1].time, future);
 });

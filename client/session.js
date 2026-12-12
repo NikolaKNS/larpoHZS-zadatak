@@ -13,8 +13,33 @@ function currentSession() {
   }
 }
 
-export async function signIn(account) {
-  const { token } = await request(base, '/api/auth', undefined, { action: 'demo', key: account.key });
+const aliases = {
+  'students-1': 'mina',
+  'students-2': 'vuk',
+  'students-3': 'una',
+  'companies-1': 'nordeus',
+  'companies-2': 'most',
+  'mentors-1': 'una.mentor',
+  'mentors-2': 'luka',
+};
+
+export async function demoAccounts() {
+  const { demoAccounts } = await request(base, '/api/auth');
+  return demoAccounts.map((account) => ({
+    ...account,
+    email: aliases[account.key] + '@korak.dev',
+  }));
+}
+
+export async function signIn(credentials) {
+  const demo = !credentials.action;
+  const { token, me } = await request(
+    base,
+    '/api/auth',
+    undefined,
+    demo ? { action: 'demo', key: credentials.key } : credentials,
+  );
+  const account = { ...me, demo, email: credentials.email.trim().toLowerCase() };
   const session = { token, account };
   sessionStorage.setItem(sessionKey, JSON.stringify(session));
   return session;
@@ -51,11 +76,13 @@ export function useSession() {
     let pending = true;
     function listen() {
       if (!token) return;
-      request(base, '/api', token).then(receive).catch((err) => {
-        if (!pending || active.current !== token) return;
-        if (err instanceof Unauthorized) expire();
-        else fail(err.message);
-      });
+      request(base, '/api', token)
+        .then(receive)
+        .catch((err) => {
+          if (!pending || active.current !== token) return;
+          if (err instanceof Unauthorized) expire();
+          else fail(err.message);
+        });
       stop = subscribe(base, token, receive, expire);
     }
     function hide() {
@@ -78,7 +105,31 @@ export function useSession() {
     };
   }, [token]);
 
+  // Availability also changes when a start time passes without a new mutation.
+  useEffect(() => {
+    if (!data) return;
+    const times = [...data.mentors.flatMap((m) => m.free), ...data.rooms.map((r) => r.time)];
+    const now = Date.now();
+    const next = Math.min(...times.map(Date.parse).filter((time) => time > now));
+    if (!Number.isFinite(next)) return;
+    const timer = setTimeout(
+      () => {
+        request(base, '/api', token)
+          .then((fresh) => {
+            if (active.current === token)
+              setData((old) => (old && old.version > fresh.version ? old : fresh));
+          })
+          .catch((error) => {
+            if (error instanceof Unauthorized) expire();
+          });
+      },
+      Math.min(next - now + 100, 2147483647),
+    );
+    return () => clearTimeout(timer);
+  }, [data, token]);
+
   function logout() {
+    history.replaceState(null, '', '/');
     expire();
     request(base, '/api/auth', token, { action: 'logout' }).catch(() => {});
   }
@@ -88,7 +139,7 @@ export function useSession() {
     try {
       const updated = await request(base, '/api', token, { ...body, key: data.me.key });
       if (active.current !== token) return false;
-      if (to) location.assign(to);
+      if (to) location.assign(typeof to === 'function' ? to(updated) : to);
       else receive(updated);
       return true;
     } catch (err) {
