@@ -7,14 +7,18 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check model.js && node -e \"require('./server').bundle()\"",
+    "check": "node --check server.js && node --check model.js && node --check daily.js && node -e \"require('./server').bundle()\"",
     "test": "node --test"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
     "esbuild": "^0.28.2",
+    "framer-motion": "^12.23.24",
+    "motion-dom": "12.23.23",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   }

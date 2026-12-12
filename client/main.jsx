@@ -3,12 +3,28 @@ import { useState, useEffect, useRef } from 'react';
 import { State, useApp, Icon, byId } from './ui';
 import { Feed, Apply, Applications, Publish } from './offers';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor, Challenge } from './work';
+import { Daily } from './daily';
+import { SignalMap } from './signal-map';
+import { CustomCursor } from './custom-cursor';
+import { GlassIcons } from './glass-icons';
+import CompassIcon from '@hugeicons/core-free-icons/CompassIcon';
+import Quiz01Icon from '@hugeicons/core-free-icons/Quiz01Icon';
+import SentIcon from '@hugeicons/core-free-icons/SentIcon';
+import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
+import Briefcase01Icon from '@hugeicons/core-free-icons/Briefcase01Icon';
+import Award01Icon from '@hugeicons/core-free-icons/Award01Icon';
+import Building03Icon from '@hugeicons/core-free-icons/Building03Icon';
+import Add01Icon from '@hugeicons/core-free-icons/Add01Icon';
+import Idea01Icon from '@hugeicons/core-free-icons/Idea01Icon';
+import MentoringIcon from '@hugeicons/core-free-icons/MentoringIcon';
+import Message01Icon from '@hugeicons/core-free-icons/Message01Icon';
 
 const path = location.pathname.replace(/\/$/, '') || '/';
 const roles = { students: 'Učenici', companies: 'Kompanije', mentors: 'Mentori' };
 const links = {
   students: [
     ['/', 'discover', 'Otkrij'],
+    ['/daily', 'quiz', 'Pitanje'],
     ['/saved', 'save', 'Sačuvano'],
     ['/applications', 'send', 'Moje prijave'],
     ['/ideas', 'bulb', 'Ideje'],
@@ -90,6 +106,60 @@ function Header() {
     </header>
   );
 }
+function QuickAccess() {
+  const { me, rooms } = useApp();
+  const room = rooms[0] ? '/mentoring/' + rooms[0].id : '';
+  const items =
+    me.role === 'students'
+      ? [
+          { icon: CompassIcon, color: '#7c6cff', label: 'Otkrij', href: '/' },
+          { icon: Quiz01Icon, color: '#ffb91e', label: 'Pitanje dana', href: '/daily' },
+          { icon: SentIcon, color: '#1f8cff', label: 'Moje prijave', href: '/applications' },
+          { icon: Calendar03Icon, color: '#ff7429', label: 'Termini', href: room || '/applications' },
+          { icon: Briefcase01Icon, color: '#5b3de4', label: 'Portfolio', href: '/profile' },
+          { icon: Award01Icon, color: '#1f9d62', label: 'Takmičenja', href: '/ideas' },
+        ]
+      : me.role === 'companies'
+        ? [
+            { icon: Building03Icon, color: '#5b3de4', label: 'Prilike', href: '/company' },
+            { icon: Add01Icon, color: '#1f8cff', label: 'Nova prilika', href: '/company/new' },
+            { icon: Idea01Icon, color: '#ffb91e', label: 'Ideje', href: '/ideas' },
+            { icon: Award01Icon, color: '#ff7429', label: 'Takmičenja', href: '/ideas/competitions/new' },
+          ]
+        : [
+            { icon: MentoringIcon, color: '#5b3de4', label: 'Mentorstvo', href: '/mentor' },
+            { icon: Calendar03Icon, color: '#ffb91e', label: 'Termini', href: '/mentor' },
+            { icon: Message01Icon, color: '#1f8cff', label: 'Soba', href: room || '/mentor' },
+          ];
+  return (
+    <section className="quick" aria-label="Brzi pristup">
+      <h2>Brzi pristup</h2>
+      <GlassIcons
+        items={items}
+        size={82}
+        gap={66}
+        columns={3}
+        roundness={0.6}
+        refraction={0.8}
+        bevel={0.6}
+        dispersion={0}
+        frost={0.2}
+        shine={0.85}
+        tint="#dfdfdf"
+        tintOpacity={0.2}
+        iconColor="#ffffff"
+        plate="tilt"
+        tilt={30}
+        spread={0.5}
+        hover="press"
+        parallax={1}
+        labels="hover"
+        intro={true}
+        theme="dark"
+      />
+    </section>
+  );
+}
 function Page() {
   const { me, offers, rooms } = useApp();
   const id = path.split('/').pop();
@@ -98,6 +168,7 @@ function Page() {
   if (path.startsWith('/mentoring/') && byId(rooms, id)) return <Room room={byId(rooms, id)} />;
   if (path.startsWith('/apply/') && byId(offers, id)) return <Apply offer={byId(offers, id)} />;
   if (student) {
+    if (path === '/daily') return <Daily />;
     if (path === '/saved' || path === '/') return <Feed savedOnly={path === '/saved'} />;
 
     if (path === '/applications') return <Applications />;
@@ -151,8 +222,15 @@ function App() {
       return false;
     }
   }
+  const start = path === '/' && data?.me.role === 'students';
+  const home =
+    !!data &&
+    ((data.me.role === 'students' && path === '/') ||
+      (data.me.role === 'companies' && path === '/company') ||
+      (data.me.role === 'mentors' && path === '/mentor'));
   return (
     <>
+      <CustomCursor />
       {data && error && (
         <button role="alert" onClick={() => fail('')}>
           {error} ×
@@ -160,7 +238,9 @@ function App() {
       )}
       {data ? (
         <State.Provider value={{ ...data, run }}>
+          {start && <SignalMap />}
           <Header />
+          {home && <QuickAccess />}
           <main>
             <Page />
           </main>

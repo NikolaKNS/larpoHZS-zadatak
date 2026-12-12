@@ -15,6 +15,8 @@ import {
   RoomLink,
   PublishFields,
 } from './ui';
+import { DailyCard } from './daily';
+import { Deck } from './deck';
 
 const statuses = {
   submitted: 'Na pregledu',
@@ -49,7 +51,7 @@ function Card({ offer: o, notify }) {
     if (ok) notify(marked ? 'Uklonjeno iz sačuvanih.' : 'Prilika je sačuvana.');
   }
   return (
-    <article className="offer" data-kind={o.kind} aria-labelledby={'offer-' + o.id}>
+    <article className="offer" data-kind={o.kind} data-cursor="" aria-labelledby={'offer-' + o.id}>
       <div className="poster">
         <img src={'/static/' + o.art + '.webp'} loading="lazy" alt="" />
         <span className="category">{kinds[o.kind]}</span>
@@ -141,7 +143,7 @@ function MoreOffers({ onMore }) {
 }
 
 export function Feed({ savedOnly }) {
-  const { offers, saved, me } = useApp();
+  const { offers, saved, me, companies, applications, run } = useApp();
   const prior = history.state?.feed;
   const restored = prior?.user === me.key ? prior : null;
   const [limit, setLimit] = useState(restored?.limit ?? batchSize);
@@ -194,6 +196,7 @@ export function Feed({ savedOnly }) {
           <Icon name="filter" /> Filteri {count || ''}
         </button>
       </div>
+      {!savedOnly && <DailyCard />}
       <div className="categories" role="group" aria-label="Vrsta prilike">
         {Object.entries(categories).map(([kind, label]) => (
           <button
@@ -253,7 +256,7 @@ export function Feed({ savedOnly }) {
             )
           )}
         </Panel>
-      ) : (
+      ) : savedOnly ? (
         <div id="offers">
           {matches.slice(0, limit).map((o) => (
             <Card key={o.id} offer={o} notify={notify} />
@@ -279,6 +282,15 @@ export function Feed({ savedOnly }) {
             </div>
           )}
         </div>
+      ) : (
+        <Deck
+          offers={matches}
+          saved={saved}
+          companies={companies}
+          applications={applications}
+          run={run}
+          notify={notify}
+        />
       )}
       {message && (
         <div id="toast" role="status">

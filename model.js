@@ -1,4 +1,5 @@
 const seed = require('./seed');
+const { belgradeToday, questionFor, dailyView, mentorDaily, mentorQuestionText } = require('./daily');
 class Invalid extends Error {}
 function check(ok, message = 'Ova radnja nije dostupna. Osveži stranicu.') {
   if (!ok) throw new Invalid(message);
@@ -31,6 +32,7 @@ function prepare(data = structuredClone(seed)) {
   data.requests ??= [];
   data.rooms ??= [];
   data.notes ??= [];
+  data.dailyAnswers ??= [];
   return data;
 }
 function actor(db, key) {
@@ -92,6 +94,8 @@ function snapshot(db, me) {
       winner: requests.some((r) => r.id === winner) ? winner : undefined,
       finished: !!winner,
     })),
+    ...(student ? { daily: dailyView(db, id) } : {}),
+    ...(role === 'mentors' ? { dailyReport: mentorDaily(db, id) } : {}),
   };
 }
 
@@ -317,6 +321,36 @@ function mutate(db, me, b) {
         room.revision = field(b.revision);
         room.reason = field(b.reason);
       }
+      break;
+    }
+    case 'daily': {
+      check(student, 'Pitanje dana je za učenike.');
+      const choice = b.choice;
+      check(Number.isInteger(choice) && choice >= 0 && choice <= 3, 'Izaberi jednu od četiri opcije.');
+      const date = belgradeToday();
+      check(
+        !db.dailyAnswers.some((entry) => entry.studentId === id && entry.date === date),
+        'Već imaš odgovor za danas.',
+      );
+      const q = questionFor(date);
+      db.dailyAnswers.push({
+        studentId: id,
+        date,
+        questionId: q.id,
+        choice,
+        correct: choice === q.answer,
+      });
+      break;
+    }
+    case 'askMentor': {
+      check(student);
+      check(room?.confirmed && room.students.includes(id), 'Nemaš potvrđen razgovor sa mentorom.');
+      const date = belgradeToday();
+      const q = questionFor(date);
+      const mine = db.dailyAnswers.find((entry) => entry.studentId === id && entry.date === date);
+      const text = mentorQuestionText(q, date, mine ? mine.choice : null);
+      check(text.length <= 1200, 'Pitanje je predugačko za poruku.');
+      room.messages.push({ author: me.name, text, date: now });
       break;
     }
     default:

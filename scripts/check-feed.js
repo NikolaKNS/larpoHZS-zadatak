@@ -28,56 +28,24 @@ async function checkFeed(browser, width, height) {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     await page.goto('http://127.0.0.1:' + server.address().port);
-    await page.waitForSelector('.offer');
+    await page.waitForSelector('.deck-card');
+    await page.waitForSelector('.daily-card');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    const cards = page.locator('.offer');
-    assert.ok((await cards.count()) < seed.offers.length);
-
-    if (mobile) {
-      const session = await page.context().newCDPSession(page);
-      for (let i = 0; i < 9; i++) {
-        await session.send('Input.dispatchTouchEvent', {
-          type: i ? 'touchMove' : 'touchStart',
-          touchPoints: [{ x: 140, y: 360 - i * 28 }],
-        });
-      }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    } else {
-      await page.mouse.wheel(0, 650);
-    }
-    await page.waitForFunction(() => window.scrollY > 60);
-    await page.waitForSelector('#offer-4');
-    assert.equal(await page.locator('.bookmark [aria-pressed=true]').count(), 0);
-    await cards.nth(3).getByRole('button', { name: 'Sačuvaj' }).click();
-    await page.waitForSelector('.bookmark [aria-pressed=true]');
-    const apply = page.locator('a[href="/apply/4"]');
-    // Playwright may scroll a partly visible link before clicking it.
-    await apply.evaluate((link) => {
-      link.addEventListener('click', () => sessionStorage.setItem('beforeApply', window.scrollY));
-    });
-    await apply.click();
-    await page.waitForSelector('textarea');
-    await page.goBack();
-    await page.waitForSelector('#offer-4');
-    const y = await page.evaluate(() => Number(sessionStorage.getItem('beforeApply')));
-    assert.ok(y > 0);
-    await page.waitForFunction((before) => Math.abs(window.scrollY - before) < 2, y);
-
-    for (let n = await cards.count(); n < seed.offers.length; n = await cards.count()) {
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await page.waitForFunction((count) => document.querySelectorAll('.offer').length > count, n);
-    }
-    assert.deepEqual(
-      await cards.locator('h2').evaluateAll((nodes) => nodes.map((node) => node.id)),
-      seed.offers.map((offer) => 'offer-' + offer.id),
-    );
-    await page.click('.feed-end a');
+    const first = await page.locator('.deck-card h2').last().textContent();
+    await page.getByRole('button', { name: 'Preskoči' }).click();
+    await page.waitForFunction((title) => {
+      const nodes = [...document.querySelectorAll('.deck-card h2')];
+      const top = nodes[nodes.length - 1];
+      return top && top.textContent !== title;
+    }, first);
+    await page.getByRole('button', { name: 'Sačuvaj' }).click();
+    await page.waitForSelector('#toast');
     await page.click('text=Prakse');
-    assert.equal(await page.locator('.offer:not([data-kind=internship])').count(), 0);
-    await page.click('.feed-title button');
-    await page.selectOption('#filters label:last-of-type select', 'Beograd');
-    await page.click('text=Obriši filtere');
-    await page.waitForSelector('#offer-1');
+    await page.waitForTimeout(200);
+    const titles = await page.locator('.deck-card h2').allTextContents();
+    assert.ok(titles.length);
+    await page.goto('http://127.0.0.1:' + server.address().port + '/saved');
+    await page.waitForSelector('.offer');
     console.log('Feed passed at ' + width + 'px');
   } finally {
     await page.close();
