@@ -4,6 +4,8 @@ import { State, useApp, Icon, byId } from './ui';
 import { Feed, Apply, Applications, Publish } from './offers';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor, Challenge } from './work';
 import { Daily } from './daily';
+import { SignalMap } from './signal-map';
+import { CustomCursor } from './custom-cursor';
 
 const path = location.pathname.replace(/\/$/, '') || '/';
 const roles = { students: 'Učenici', companies: 'Kompanije', mentors: 'Mentori' };
@@ -154,8 +156,10 @@ function App() {
       return false;
     }
   }
+  const start = path === '/' && data?.me.role === 'students';
   return (
     <>
+      <CustomCursor />
       {data && error && (
         <button role="alert" onClick={() => fail('')}>
           {error} ×
@@ -163,6 +167,7 @@ function App() {
       )}
       {data ? (
         <State.Provider value={{ ...data, run }}>
+          {start && <SignalMap />}
           <Header />
           <main>
             <Page />

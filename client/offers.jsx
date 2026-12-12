@@ -50,7 +50,7 @@ function Card({ offer: o, notify }) {
     if (ok) notify(marked ? 'Uklonjeno iz sačuvanih.' : 'Prilika je sačuvana.');
   }
   return (
-    <article className="offer" data-kind={o.kind} aria-labelledby={'offer-' + o.id}>
+    <article className="offer" data-kind={o.kind} data-cursor="" aria-labelledby={'offer-' + o.id}>
       <div className="poster">
         <img src={'/static/' + o.art + '.webp'} loading="lazy" alt="" />
         <span className="category">{kinds[o.kind]}</span>

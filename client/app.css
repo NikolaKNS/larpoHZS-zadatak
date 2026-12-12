@@ -397,6 +397,78 @@ main:has(#feed) {
     transition: none;
   }
 }
+.signal-map {
+  position: relative;
+  margin: 0;
+  height: clamp(220px, 34vw, 380px);
+  background: var(--ink);
+  overflow: hidden;
+}
+.signal-map canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.signal-map figcaption {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #171928b8;
+  color: #eee9ff;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.cursor-dot,
+.cursor-ring,
+.cursor-hand {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--purple);
+}
+.cursor-ring {
+  border: 1.5px solid var(--purple);
+  background: rgba(91, 61, 228, 0.08);
+  box-sizing: border-box;
+}
+.cursor-hand {
+  width: 28px;
+  height: 28px;
+  color: var(--ink);
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #17192866);
+}
+.cursor-hand.is-on {
+  opacity: 1;
+}
+.cursor-hand svg {
+  width: 28px;
+  height: 28px;
+  stroke: currentColor;
+  fill: none;
+}
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
 .daily-card {
   display: flex;
   align-items: center;
