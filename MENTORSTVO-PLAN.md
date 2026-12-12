@@ -20,7 +20,7 @@ Korak gives high school students one place to find internships, workshops and ev
 
 ### One feed, two ways in
 
-Open **Prilike** without an account. Show one full-screen card at a time. Lead with a problem or invitation, a poster and an optional short captioned company video. Keep the facts and actions readable with sound off, media blocked or a slow connection. A text card is enough to publish.
+Open **Prilike** without an account. Use a continuous vertical feed that loads more items as the reader scrolls. Lead with a problem or invitation, a poster and an optional short captioned company video. Keep the facts and actions readable with sound off, media blocked or a slow connection. A text card is enough to publish.
 
 | Sample card | What the student sees | Primary action and immediate result |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Open **Prilike** without an account. Show one full-screen card at a time. Lead w
 
 Every published card shows the verified host, location or remote format, dates, deadline, eligibility, time commitment, solo/team rules and whether selection is required. Show pay or cost, the exact benefit and any conditions before commitment. Keep the full brief, selection criteria and decision date one tap away.
 
-- **Browse.** Swipe up for the next offer, tap **Sačuvaj** or swipe right to save, and use **Vrati** to undo a skip. Provide visible buttons, keyboard controls and a compact list. Filter by topic, type, date, location and solo/team eligibility. Start with closing dates and rotate companies within a date. Hide closed offers from discovery. Let students clear filters when nothing fits.
+- **Browse.** Scroll down for more offers or back up to revisit one. Use **Sačuvaj** to bookmark an offer. Keep native keyboard and touch scrolling. Filter by topic, type, date, location and solo/team eligibility. Start with closing dates and rotate companies within a date. Hide closed offers from discovery. Let students clear filters when nothing fits.
 - **Commit deliberately.** Saving is private. Choose **Samostalno** or **U paru** on offers that allow both. The main button registers the student, invites a teammate or opens the question, depending on the choice and offer. If sign-in is needed, return to the same offer with the draft intact and ask for the final action there. Never send an application on swipe or login.
 - **Know what happens next.** **Moje prijave** shows each item's status, organizer, next step and date. Use *„Mesto je potvrđeno”* for a booking and *„Prijava je poslata. Odluka do petka.”* for review. Show drafts, waitlist, acceptance, decline, cancellation and withdrawal separately. Let students withdraw here. When places run out, offer a waitlist or another event. Keep unfinished answers as private projects if the deadline passes.
 
@@ -95,7 +95,7 @@ The profile doubles as a beginner CV. Start with a display name, interests and *
 
 ## Build order
 
-Use the existing Django templates, forms and database. Keep discovery and registration small enough to reach the mentoring interaction in a live demo.
+Use the React client, Node.js API and local JSON store. Keep discovery and registration small enough to reach the mentoring interaction in a live demo.
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Use the existing Django templates, forms and database. Keep discovery and regist
 | 3 · Carry work forward | Private library, manual project, contribution, revision, application preview, scoped notes and delivery record. | A student can use one project in a second application. An unrelated company cannot open it or a note by guessing its URL. |
 | 4 · Prepare a supervised pilot | Replace the role picker with authenticated school and company memberships. Add verified mentors, supervision, reporting, access logs, deletion and safe deployment settings. | Test access across companies, teams and roles, including revoked permission and closed applications. Agree participation and escalation procedures with the school before using real data. |
 
-**Engineering boundary.** Keep an offer, its application or registration, confirmed membership and mentor booking separate. The current [Proposal](demo/korak/models.py) limits a team to one active request globally and doubles as a room. Scope that limit to an accepted application, preserve mentor-slot exclusivity and check membership on every read and write. Test two opportunities for the same student as well as two applicants for the same slot. A private project can evolve independently of the answer the company reviewed.
+**Engineering boundary.** Keep an offer, its application or registration, confirmed membership and mentor booking separate. In the [Node model](model.js), scope mentoring to an accepted application, preserve mentor-slot exclusivity and check membership on every read and write. Test two opportunities for the same student as well as two applicants for the same slot. A private project can evolve independently of the answer the company reviewed.
 
 **If time is tight for HZS**, use three seeded text cards, a basic company inbox and one project view. Keep a working open registration and a selective answer that reaches a real mentor. Pair invitations, gestures, clips and notes can be illustrated with labeled mockups until the pilot build.
 
@@ -140,9 +140,9 @@ The [event brief](PREZENTACIJAhzs.pdf) asks for a working application that conne
 | 0:00–1:00 | Explain the search and experience barriers from both sides. Report only research actually completed. |
 | 1:00–3:00 | Publish one offer, pass another and show the difference between an open seat and the 2:1 workshop application. Use clearly labeled paper or slide mockups for unbuilt steps. |
 | 3:00–7:00 | Live in two browser profiles, enter the team's answer, explain the company's selection, propose a time, confirm as Una, send a personal question and revise as Iskra. Show the company's acceptance first and the mentor's time confirmation separately. |
-| 7:00–9:00 | Show what a declined student keeps and what an accepted team learns. Explain the Django stack, capacity checks and company workload. |
+| 7:00–9:00 | Show what a declined student keeps and what an accepted team learns. Explain the React and Node.js stack, capacity checks and company workload. |
 | 9:00–10:00 | Summarize the pilot decision and allow time for a live retry. No recorded application demo. |
 
-Use the [rehearsal instructions](README.md) and [existing tests](demo/korak/tests.py). Keep the current role picker on loopback with synthetic data. Anyone can choose a role. Disclose AI assistance and check original-code eligibility with the organizers. Claim hosting, external integration, authentication or 100+ user testing only when demonstrated.
+Use the [rehearsal instructions](README.md) and [existing tests](test/api.test.js). Keep the current role picker on loopback with synthetic data. Anyone can choose a role. Disclose AI assistance and check original-code eligibility with the organizers. Claim hosting, external integration, authentication or 100+ user testing only when demonstrated.
 
 **Delivery checklist.** Use the 13:00 and 20:00 consultations for feasibility and unresolved rules. Verify [FONIS](https://github.com/FONIS) collaborator access. Make the last commit strictly before noon on Sunday, 13 December 2026, and email the slides to [hzs@fonis.rs](mailto:hzs@fonis.rs) by noon, Belgrade time. Internal targets are 11:00 and 11:15 respectively.

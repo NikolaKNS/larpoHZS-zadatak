@@ -1,0 +1,399 @@
+:root {
+  --purple: #5b3de4;
+  --paper: #f7f8fc;
+  --ink: #171928;
+  --soft: #585f73;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.bar,
+#feed {
+  max-width: 1020px;
+}
+.switch h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.switch .row {
+  gap: 6px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#toast {
+  pointer-events: none;
+  bottom: auto;
+  top: 12px;
+}
+.idea-banner .stack {
+  max-width: none;
+}
+[role='alert'] {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  background: #92213d;
+  color: white;
+  width: max-content;
+  max-width: 94vw;
+}
+[role='alert']:hover {
+  transform: translateX(-50%);
+}
+@media (min-width: 781px) {
+  .bar {
+    width: calc(100% - 48px);
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 781px) and (max-width: 1030px) {
+  nav a {
+    gap: 5px;
+    font-size: 13px;
+    padding: 9px 6px;
+  }
+  nav {
+    gap: 1px;
+  }
+}
+main:has(#feed) {
+  padding-block: 30px;
+}
+.feed-title h1 {
+  font-size: 38px;
+  letter-spacing: -0.028em;
+}
+.feed-title h1 svg {
+  width: 32px;
+  height: 32px;
+  stroke: #ffb91e;
+  stroke-width: 5.5;
+  vertical-align: top;
+  margin: -3px 0 0 5px;
+}
+.feed-title button {
+  min-height: 44px;
+  padding: 9px 15px;
+}
+.categories {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid #dcdeea;
+  margin: 12px 0 20px;
+}
+.categories button,
+.feed-end button {
+  color: var(--soft);
+  min-height: 44px;
+  padding: 9px 3px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+.categories [aria-pressed='true'] {
+  color: var(--purple);
+  box-shadow: inset 0 -3px var(--purple);
+}
+.categories button:hover,
+.feed-end button {
+  color: var(--purple);
+}
+#filters {
+  margin-bottom: 20px;
+  padding: 16px;
+  align-items: end;
+}
+#filters label {
+  flex: 1;
+  min-width: 128px;
+  max-width: 100%;
+}
+#filters select {
+  min-height: 46px;
+  padding: 9px;
+}
+#offers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.offer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 39% minmax(0, 1fr);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: white;
+  overflow: hidden;
+}
+.poster {
+  position: relative;
+  background: var(--pale);
+}
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster img[src$='/game.webp'] {
+  object-position: 76% 50%;
+}
+.category {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  background: white;
+  border-radius: 20px;
+  padding: 6px 13px;
+  font-weight: 650;
+  font-size: 13px;
+  gap: 7px;
+}
+.category:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--purple);
+  border-radius: 50%;
+}
+[data-kind='event'] .category:before {
+  background: #ff7429;
+}
+[data-kind='internship'] .category:before {
+  background: #1f8cff;
+}
+.info {
+  padding: 20px 28px 24px;
+  display: grid;
+  gap: 14px;
+}
+.host {
+  font-size: 15px;
+  font-weight: 680;
+  flex-wrap: wrap;
+}
+.software-icon {
+  width: 34px;
+  height: 34px;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #ffdb59;
+}
+.software-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.availability {
+  color: #12644d;
+  background: #e2f7ef;
+  font-weight: 620;
+  padding: 4px 10px;
+  border-radius: 18px;
+  font-size: 12px;
+  margin-left: 4px;
+}
+.bookmark button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  padding: 0;
+}
+.bookmark [aria-pressed='true'] {
+  color: var(--purple);
+  background: var(--pale);
+  border-color: var(--pale);
+}
+.bookmark [aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.pitch-text h2 {
+  font-size: 32px;
+  font-weight: 790;
+  letter-spacing: -0.022em;
+}
+.pitch-text p {
+  margin: 7px 0 0;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.facts {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 10px 12px;
+  font-size: 14px;
+  font-weight: 510;
+}
+.facts svg {
+  color: var(--purple);
+  width: 18px;
+}
+.offer-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 3px;
+}
+.cutoff {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 510;
+  gap: 7px;
+}
+.cutoff svg {
+  width: 17px;
+}
+.feed-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.feed-end a {
+  padding: 12px 0;
+}
+@media (max-width: 900px) {
+  .offer {
+    grid-template-columns: 36% minmax(0, 1fr);
+  }
+  .info {
+    padding: 16px 20px 20px;
+  }
+  .pitch-text h2 {
+    font-size: 28px;
+  }
+  .offer-foot .primary {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .facts {
+    grid-template-columns: 40% 1fr;
+  }
+}
+@media (max-width: 780px) {
+  #feed {
+    max-width: 560px;
+  }
+  main:has(#feed) {
+    padding-block: 14px;
+  }
+  .feed-title h1 {
+    font-size: 26px;
+  }
+  .feed-title h1 svg {
+    width: 22px;
+    height: 22px;
+  }
+  .feed-title button {
+    font-size: 14px;
+    padding: 8px 11px;
+    gap: 6px;
+  }
+  .categories {
+    margin: 4px 0 12px;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .categories button {
+    font-size: 14px;
+    min-width: 44px;
+  }
+  .offer {
+    display: block;
+    border-radius: 16px;
+  }
+  #offers {
+    gap: 16px;
+  }
+  .poster {
+    aspect-ratio: 2.15;
+  }
+  .category {
+    left: 12px;
+    top: 12px;
+  }
+  .bookmark {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+  .bookmark button {
+    border: 0;
+  }
+  .info {
+    padding: 16px;
+    gap: 12px;
+  }
+  .pitch-text h2 {
+    font-size: 25px;
+  }
+  .pitch-text p {
+    font-size: 15px;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .offer-foot {
+    padding-top: 10px;
+    gap: 8px;
+    margin: 0;
+  }
+  .offer-foot .primary {
+    width: 100%;
+    font-size: 15px;
+  }
+  .switch .panel {
+    max-width: 90vw;
+  }
+  #toast {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 520px) {
+  nav a {
+    padding-inline: 2px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .feed-title h1 {
+    font-size: 23px;
+  }
+  .feed-title h1 svg {
+    display: none;
+  }
+  .categories button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .button {
+    transition: none;
+  }
+}

@@ -1,0 +1,116 @@
+import { createContext, useContext } from 'react';
+export const State = createContext(null);
+export const useApp = () => useContext(State);
+export const byId = (list, id) => list.find((x) => x.id === Number(id));
+export const date = (value) =>
+  new Date(value).toLocaleString('sr-Latn-RS', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Europe/Belgrade',
+  });
+export const open = (c) => !c.closed && Date.parse(c.deadline) > Date.now();
+export const kinds = { workshop: 'Radionica', internship: 'Praksa', event: 'Događaj' };
+export function Icon({ name }) {
+  return (
+    <svg aria-hidden="true">
+      <use href={'#' + name} />
+    </svg>
+  );
+}
+export function Link({ href, children }) {
+  return (
+    <a className="button primary" href={href}>
+      {children}
+      <Icon name="arrow" />
+    </a>
+  );
+}
+export function Panel({ children }) {
+  return <article className="stack panel">{children}</article>;
+}
+export function Form({ action, id, to, draftKey, children }) {
+  const { run } = useApp();
+  return (
+    <form
+      className="stack"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const data = Object.fromEntries(new FormData(form));
+        if (data.deadline) data.deadline = new Date(data.deadline).toISOString();
+        if (await run({ action, id, ...data }, to)) {
+          if (draftKey) sessionStorage.removeItem(draftKey);
+          form.reset();
+        }
+      }}
+    >
+      {children}
+    </form>
+  );
+}
+export function Field({ name, children, max = 1200, optional = false, type }) {
+  const props = { name, required: !optional, maxLength: max };
+  return (
+    <label>
+      {children}
+      {type ? (
+        <input {...props} type={type} min={type === 'number' ? 1 : undefined} />
+      ) : (
+        <textarea rows="3" {...props} />
+      )}
+    </label>
+  );
+}
+export function MentorSelect({ optional }) {
+  const { mentors, me } = useApp();
+  return (
+    <label>
+      Mentor
+      <select name="mentorId" required={!optional}>
+        <option value="">{optional ? 'Bez mentorstva' : 'Izaberi mentora'}</option>
+        {mentors
+          .filter((m) => m.companyId === me.id)
+          .map((m) => (
+            <option key={m.id} value={m.id} disabled={!m.available}>
+              {m.name}
+              {!m.available ? ' · Nema termina' : ''}
+            </option>
+          ))}
+      </select>
+    </label>
+  );
+}
+export function RoomLink({ id }) {
+  return id && <Link href={'/mentoring/' + id}>Termin i razgovor</Link>;
+}
+export function PublishFields() {
+  return (
+    <>
+      <Field name="title" type="text" max={100}>
+        Naslov
+      </Field>
+      <Field name="topic" type="text" max={80}>
+        Tema
+      </Field>
+      <Field name="deadline" type="datetime-local">
+        Rok za prijavu (lokalno vreme)
+      </Field>
+    </>
+  );
+}
+
+export function Notes({ items }) {
+  const { mentors } = useApp();
+  return items?.map((n) => (
+    <div className="idea-response" key={n.id}>
+      <strong>
+        {byId(mentors, n.mentorId).name} · {date(n.date)}
+      </strong>
+      {n.text ? (
+        <p>{n.text}</p>
+      ) : (
+        <p>Mentorsko zapažanje možeš da podeliš sa kompanijom uz prijavu.</p>
+      )}
+    </div>
+  ));
+}
