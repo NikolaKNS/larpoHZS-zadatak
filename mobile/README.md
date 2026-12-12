@@ -1,11 +1,13 @@
 # Korak mobile
 
-Expo (React Native, TypeScript) client for the same Node API as the web app. The UI is Serbian (Latin) and uses the web palette.
+Expo SDK 58 (React Native, TypeScript) client for the same Node API as the web app. The UI is Serbian (Latin). The brand accent stays `#6238ea`. It runs in Expo Go, including the iOS Simulator, with no custom native build.
+
+![Izbor uloge](screenshots/01-uloga.png)
 
 What works:
 
 - Demo role picker (Mina, Vuk, student Una, Nordeus, Most Softver, mentor Una, Luka — whoever `GET /api` returns)
-- **Otkrij**: vertical swipe through offers, photos, bookmark, kind filter
+- **Otkrij**: swipe deck — drag right to save, left to skip — plus photos, bookmark, and the kind filter
 - Apply, pair invite, **Moje prijave**, propose and confirm a mentor slot, team room chat, revise the solution
 - Mentor: assigned teams and slot confirmation
 - Company: read a submission, assign a mentor, or decline with a note
@@ -13,6 +15,35 @@ What works:
 - **Pitanje**: the shared daily question, one answer, explanation, class percentages, and **Pitaj mentora** after a confirmed slot. Mentors see their students' last seven days.
 
 Not ported: ideas, competitions, publishing a new offer, the 2:1 challenge.
+
+## Motion, HIG, and glass
+
+Expo SDK **58** (`expo ~58.1.3`). Installed with `npx expo install` so the native modules match that SDK and Expo Go:
+
+| Package | Role |
+| --- | --- |
+| `react-native-reanimated` 4.7.1 and `react-native-worklets` 0.13.0 | Shared values, springs, `entering` / `layout` |
+| `react-native-gesture-handler` 3.3.0 | `Gesture.Pan` on the Otkrij deck |
+| `expo-symbols` | SF Symbols on iOS; Ionicons fallback on Android and web |
+| `expo-haptics` | Swipe commit, answer selection, and confirmations |
+| `expo-glass-effect` | `GlassView` / `GlassContainer` when liquid glass is available |
+| `expo-blur` | `BlurView` fallback |
+
+`babel.config.js` uses `babel-preset-expo` with `reanimated` and `worklets` enabled. On SDK 58 that preset appends `react-native-worklets/plugin` itself. The plugin is not listed a second time.
+
+The deck uses `Gesture.Pan` and Reanimated shared values: card rotation, **SAČUVAJ** / **PRESKOČI** stamp opacity, a spring off-screen, the next card scaling up from 0.95, and a commit when the drag passes 100 points or the velocity passes 500 points per second. Lists, the first paint of a tab, and the Pitanje answer reveal use Reanimated `entering` and `layout`. Buttons scale down slightly while pressed.
+
+Apple HIG details that stay in Expo Go: 44pt minimum hit targets, a 34pt large title on the top screens, body text at 17pt, safe areas, and `userInterfaceStyle: "automatic"`. On iOS, label, separator, and grouped backgrounds use `PlatformColor`. Android and web use the same light and dark hex values. Serbian copy and the purple accent are unchanged.
+
+**Liquid glass in Expo Go.** SDK 58 includes `expo-glass-effect`. The tab bar, header, floating chips, and deck buttons render with `GlassView` / `GlassContainer` only when `isLiquidGlassAvailable()` and `isGlassEffectAPIAvailable()` are both true. That is the iOS 26 path (iPhone 18 Pro simulator on iOS 26, Expo Go). Older iOS, Android, and web use `BlurView` from `expo-blur` with a frosted fill. These web screenshots are that fallback. No SDK upgrade was required.
+
+![Otkrij](screenshots/02-otkrij.png)
+
+![Prevlačenje udesno](screenshots/03-prevlacenje.png)
+
+![Pitanje dana](screenshots/05-pitanje.png)
+
+![Otkrij, tamna tema](screenshots/08-otkrij-tamno.png)
 
 ## Run on a Mac (iOS Simulator)
 
@@ -70,5 +101,7 @@ cd mobile
 npx tsc --noEmit
 npx expo export --platform web
 ```
+
+`npx expo export --platform web` is the fallback surface (BlurView, Ionicons). Liquid glass is the Expo Go build on iOS 26.
 
 From the repository root, `npm test` still covers the API, including the new header.

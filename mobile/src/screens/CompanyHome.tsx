@@ -1,41 +1,46 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { hapticSuccess, hapticWarning } from '../haptics';
 import { statuses } from '../labels';
 import { useKorak } from '../state';
+import { type as font, usePalette } from '../theme';
 import { byId, type Application } from '../types';
 import { Button, Choice, Field, Frame, Panel, Tag, Title } from '../ui';
-import { colors } from '../theme';
 
 export function CompanyHome() {
   const { data } = useKorak();
+  const p = usePalette();
   if (!data) return null;
   const mine = data.offers.filter((offer) => offer.companyId === data.me.id);
 
   return (
     <Frame>
       <Title>Pristigle prijave</Title>
-      <Text style={styles.lead}>Pročitaj odgovor, dodeli mentora ili odbij uz predlog.</Text>
-      {mine.map((offer) => (
-        <Panel key={offer.id}>
-          <Text style={styles.offer}>{offer.title}</Text>
-          <Text style={styles.meta}>
+      <Text style={[styles.lead, { color: p.soft }]}>Pročitaj odgovor, dodeli mentora ili odbij uz predlog.</Text>
+      {mine.map((offer, index) => (
+        <Panel key={offer.id} index={index}>
+          <Text style={[styles.offer, { color: p.ink }]}>{offer.title}</Text>
+          <Text style={[styles.meta, { color: p.soft }]}>
             {offer.left} slobodnih mesta · {offer.schedule}
           </Text>
         </Panel>
       ))}
       {data.applications.length === 0 ? (
         <Panel>
-          <Text style={styles.meta}>Još nema prijava.</Text>
+          <Text style={[styles.meta, { color: p.soft }]}>Još nema prijava.</Text>
         </Panel>
       ) : (
-        data.applications.map((application) => <ReviewCard key={application.id} application={application} />)
+        data.applications.map((application, index) => (
+          <ReviewCard key={application.id} index={index} application={application} />
+        ))
       )}
     </Frame>
   );
 }
 
-function ReviewCard({ application }: { application: Application }) {
+function ReviewCard({ application, index }: { application: Application; index: number }) {
   const { data, run } = useKorak();
+  const p = usePalette();
   const [mentorId, setMentorId] = useState<number | null>(null);
   const [declining, setDeclining] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -51,36 +56,39 @@ function ReviewCard({ application }: { application: Application }) {
     .join(' i ');
 
   async function act(body: Parameters<typeof run>[0]) {
-    if (busy) return;
+    if (busy) return false;
     setBusy(true);
-    await run(body);
+    const ok = await run(body);
     setBusy(false);
+    return ok;
   }
 
   return (
-    <Panel>
+    <Panel index={index}>
       <View style={styles.row}>
-        <Text style={styles.team}>{team}</Text>
+        <Text style={[styles.team, { color: p.ink }]}>{team}</Text>
         <Tag label={statuses[application.status]} tone={application.status} />
       </View>
-      <Text style={styles.offer}>{offer.title}</Text>
-      {application.answer ? <Text style={styles.answer}>{application.answer}</Text> : null}
-      {application.feedback ? <Text style={styles.meta}>Savet kompanije · {application.feedback}</Text> : null}
+      <Text style={[styles.offer, { color: p.ink }]}>{offer.title}</Text>
+      {application.answer ? <Text style={[styles.answer, { color: p.ink }]}>{application.answer}</Text> : null}
+      {application.feedback ? <Text style={[styles.meta, { color: p.soft }]}>Savet kompanije · {application.feedback}</Text> : null}
       {(application.attachment || (application.notes && application.notes.length > 0)) && (
         <View style={styles.block}>
           <Button kind="secondary" label={openNotes ? 'Sakrij priloge' : 'Prilozi uz rešenje'} onPress={() => setOpenNotes((value) => !value)} />
           {openNotes && application.attachment ? (
-            <View style={styles.note}>
-              <Text style={styles.team}>{application.attachment.title}</Text>
-              <Text style={styles.answer}>{application.attachment.body}</Text>
-              {application.attachment.revision ? <Text style={styles.meta}>{application.attachment.revision}</Text> : null}
+            <View style={[styles.note, { backgroundColor: p.paper }]}>
+              <Text style={[styles.team, { color: p.ink }]}>{application.attachment.title}</Text>
+              <Text style={[styles.answer, { color: p.ink }]}>{application.attachment.body}</Text>
+              {application.attachment.revision ? (
+                <Text style={[styles.meta, { color: p.soft }]}>{application.attachment.revision}</Text>
+              ) : null}
             </View>
           ) : null}
           {openNotes
             ? application.notes?.map((note) => (
-                <View key={note.id} style={styles.note}>
-                  <Text style={styles.team}>{byId(data.mentors, note.mentorId)?.name}</Text>
-                  {note.text ? <Text style={styles.answer}>{note.text}</Text> : null}
+                <View key={note.id} style={[styles.note, { backgroundColor: p.paper }]}>
+                  <Text style={[styles.team, { color: p.ink }]}>{byId(data.mentors, note.mentorId)?.name}</Text>
+                  {note.text ? <Text style={[styles.answer, { color: p.ink }]}>{note.text}</Text> : null}
                 </View>
               ))
             : null}
@@ -88,7 +96,7 @@ function ReviewCard({ application }: { application: Application }) {
       )}
       {application.status === 'submitted' ? (
         <View style={styles.block}>
-          <Text style={styles.label}>Mentor</Text>
+          <Text style={[styles.label, { color: p.ink }]}>Mentor</Text>
           <View style={styles.wrap}>
             {mentors.map((mentor) => (
               <Choice
@@ -103,7 +111,11 @@ function ReviewCard({ application }: { application: Application }) {
           <Button
             label="Prihvati"
             disabled={!mentorId || busy}
-            onPress={() => void act({ action: 'accept', id: application.id, mentorId: mentorId || undefined })}
+            onPress={() =>
+              void act({ action: 'accept', id: application.id, mentorId: mentorId || undefined }).then((ok) => {
+                if (ok) void hapticSuccess();
+              })
+            }
           />
           <Button kind="secondary" label={declining ? 'Sakrij predlog' : 'Odbij uz predlog'} onPress={() => setDeclining((value) => !value)} />
           {declining ? (
@@ -113,31 +125,42 @@ function ReviewCard({ application }: { application: Application }) {
                 kind="danger"
                 label="Odbij"
                 disabled={busy || !feedback.trim()}
-                onPress={() => void act({ action: 'decline', id: application.id, feedback: feedback.trim() })}
+                onPress={() =>
+                  void act({ action: 'decline', id: application.id, feedback: feedback.trim() }).then((ok) => {
+                    if (ok) void hapticWarning();
+                  })
+                }
               />
             </>
           ) : null}
         </View>
       ) : null}
       {application.delivered ? (
-        <Text style={styles.done}>Pogodnost je uručena</Text>
+        <Text style={[styles.done, { color: p.greenInk }]}>Pogodnost je uručena</Text>
       ) : ['accepted', 'registered'].includes(application.status) ? (
-        <Button label="Označi pogodnost kao uručenu" onPress={() => void act({ action: 'deliver', id: application.id })} />
+        <Button
+          label="Označi pogodnost kao uručenu"
+          onPress={() =>
+            void act({ action: 'deliver', id: application.id }).then((ok) => {
+              if (ok) void hapticSuccess();
+            })
+          }
+        />
       ) : null}
     </Panel>
   );
 }
 
 const styles = StyleSheet.create({
-  lead: { color: colors.soft, fontSize: 16, lineHeight: 22, marginTop: -6 },
-  offer: { fontSize: 22, fontWeight: '800', color: colors.ink, letterSpacing: -0.3 },
-  meta: { color: colors.soft, lineHeight: 20 },
+  lead: { ...font.body, marginTop: -6 },
+  offer: font.title2,
+  meta: font.subhead,
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, alignItems: 'center' },
-  team: { fontWeight: '700', color: colors.ink, flex: 1 },
-  answer: { color: colors.ink, lineHeight: 22 },
+  team: { fontWeight: '700', flex: 1, fontSize: 17, lineHeight: 22 },
+  answer: font.body,
   block: { gap: 8 },
-  label: { fontWeight: '700', color: colors.ink },
+  label: { fontWeight: '600', fontSize: 15, lineHeight: 20 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  note: { backgroundColor: colors.paper, borderRadius: 14, padding: 12, gap: 4 },
-  done: { fontWeight: '800', color: colors.greenInk },
+  note: { borderRadius: 14, padding: 12, gap: 4 },
+  done: { fontWeight: '800', fontSize: 17, lineHeight: 22 },
 });

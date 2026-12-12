@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
+import { hapticSuccess } from '../haptics';
 import { formatDate, names } from '../labels';
+import { Enter, FocusFade } from '../motion';
 import { useKorak } from '../state';
+import { type as font, usePalette } from '../theme';
 import { byId } from '../types';
-import { BackLink, BrandBar, Button, Choice, Field, Frame, Panel, Tag } from '../ui';
-import { colors } from '../theme';
+import { BackLink, BrandBar, Button, Choice, Field, Frame, Panel, Tag, useTabClearance } from '../ui';
 
 type RoomRoute = RouteProp<{ Room: { roomId: number } }, 'Room'>;
 
@@ -13,6 +15,9 @@ export function RoomScreen() {
   const route = useRoute<RoomRoute>();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const { data, run } = useKorak();
+  const p = usePalette();
+  const clearance = useTabClearance();
+  const [header, setHeader] = useState(110);
   const room = data ? byId(data.rooms, route.params.roomId) : undefined;
   const [time, setTime] = useState('');
   const [text, setText] = useState('');
@@ -27,8 +32,8 @@ export function RoomScreen() {
       <Frame>
         <BackLink onPress={() => navigation.goBack()} />
         <Panel>
-          <Text style={styles.heading}>Soba nije pronađena</Text>
-          <Text style={styles.body}>Osveži listu. Termin postoji samo za učesnike i mentora.</Text>
+          <Text style={[styles.heading, { color: p.ink }]}>Soba nije pronađena</Text>
+          <Text style={[styles.body, { color: p.ink }]}>Osveži listu. Termin postoji samo za učesnike i mentora.</Text>
         </Panel>
       </Frame>
     );
@@ -44,25 +49,26 @@ export function RoomScreen() {
     setBusy(true);
     const ok = await run(body);
     setBusy(false);
+    if (ok) void hapticSuccess();
     return ok;
   }
 
   return (
-    <View style={styles.screen}>
-      <BrandBar />
+    <FocusFade>
+    <View style={[styles.screen, { backgroundColor: p.paper, paddingBottom: clearance }]}>
       <ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingTop: header }]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >
       <BackLink onPress={() => navigation.goBack()} label="Nazad" />
-      <Text style={styles.pageTitle}>Termin i razgovor</Text>
+      <Text accessibilityRole="header" style={[styles.pageTitle, { color: p.ink }]}>Termin i razgovor</Text>
       <Panel>
-        <Text style={styles.heading}>{room.title}</Text>
-        <Text style={styles.body}>{room.body}</Text>
-        <Text style={styles.meta}>Tim · {names(data.students, room.students)}</Text>
-        <Text style={styles.mentor}>Mentor · {mentor?.name || 'Mentor'}</Text>
-        {mentor ? <Text style={styles.meta}>{mentor.specialty}</Text> : null}
+        <Text style={[styles.heading, { color: p.ink }]}>{room.title}</Text>
+        <Text style={[styles.body, { color: p.ink }]}>{room.body}</Text>
+        <Text style={[styles.meta, { color: p.soft }]}>Tim · {names(data.students, room.students)}</Text>
+        <Text style={[styles.mentor, { color: p.ink }]}>Mentor · {mentor?.name || 'Mentor'}</Text>
+        {mentor ? <Text style={[styles.meta, { color: p.soft }]}>{mentor.specialty}</Text> : null}
         {room.time ? (
           <Tag
             label={`${room.time} · ${room.confirmed ? 'Potvrđeno' : 'Predloženo'}`}
@@ -70,15 +76,15 @@ export function RoomScreen() {
           />
         ) : null}
         {room.revision ? (
-          <View style={styles.revision}>
-            <Text style={styles.mentor}>Izmenjeno rešenje</Text>
-            <Text style={styles.body}>{room.revision}</Text>
-            <Text style={styles.meta}>Obrazloženje · {room.reason}</Text>
+          <View style={[styles.revision, { backgroundColor: p.paper }]}>
+            <Text style={[styles.mentor, { color: p.ink }]}>Izmenjeno rešenje</Text>
+            <Text style={[styles.body, { color: p.ink }]}>{room.revision}</Text>
+            <Text style={[styles.meta, { color: p.soft }]}>Obrazloženje · {room.reason}</Text>
           </View>
         ) : null}
         {!room.confirmed && student ? (
           <View style={styles.block}>
-            <Text style={styles.label}>Slobodni termini</Text>
+            <Text style={[styles.label, { color: p.ink }]}>Slobodni termini</Text>
             {free.length > 0 ? (
               <View style={styles.wrap}>
                 {free.map((slot) => (
@@ -86,7 +92,7 @@ export function RoomScreen() {
                 ))}
               </View>
             ) : (
-              <Text style={styles.meta}>Nema slobodnih termina.</Text>
+              <Text style={[styles.meta, { color: p.soft }]}>Nema slobodnih termina.</Text>
             )}
             <Button
               label={room.time ? 'Promeni termin' : 'Predloži termin'}
@@ -99,29 +105,31 @@ export function RoomScreen() {
           room.time ? (
             <Button label="Potvrdi termin" disabled={busy} onPress={() => void act({ action: 'approve', id: room.id })} />
           ) : (
-            <Text style={styles.meta}>Čeka se predlog termina.</Text>
+            <Text style={[styles.meta, { color: p.soft }]}>Čeka se predlog termina.</Text>
           )
         ) : null}
       </Panel>
       {room.confirmed ? (
         <Panel>
-          <Text style={styles.heading}>Razgovor</Text>
-          {room.messages.length === 0 ? <Text style={styles.meta}>Još nema poruka.</Text> : null}
+          <Text style={[styles.heading, { color: p.ink }]}>Razgovor</Text>
+          {room.messages.length === 0 ? <Text style={[styles.meta, { color: p.soft }]}>Još nema poruka.</Text> : null}
           {room.messages.map((message, index) => {
             const mine = message.author === data.me.name;
             return (
-              <View key={`${message.date}-${index}`} style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-                <Text style={styles.author}>{message.author}</Text>
-                <Text style={styles.body}>{message.text}</Text>
-                <Text style={styles.time}>{formatDate(message.date)}</Text>
+              <Enter key={`${message.date}-${index}`} index={index}>
+              <View style={[styles.bubble, { backgroundColor: mine ? p.mine : p.theirs }, mine ? styles.mine : styles.theirs]}>
+                <Text style={[styles.author, { color: p.ink }]}>{message.author}</Text>
+                <Text style={[styles.body, { color: p.ink }]}>{message.text}</Text>
+                <Text style={[styles.time, { color: p.soft }]}>{formatDate(message.date)}</Text>
               </View>
+              </Enter>
             );
             })}
         </Panel>
       ) : null}
       {room.confirmed && student && !room.revision ? (
         <Panel>
-          <Text style={styles.heading}>Izmena rešenja</Text>
+          <Text style={[styles.heading, { color: p.ink }]}>Izmena rešenja</Text>
           <Field label="Izmenjeno rešenje" value={revision} onChangeText={setRevision} multiline />
           <Field label="Zašto?" value={reason} onChangeText={setReason} multiline />
           <Button
@@ -143,12 +151,12 @@ export function RoomScreen() {
             const existing = data.notes.filter((item) => item.roomId === room.id && item.studentId === studentId);
             return (
               <Panel key={studentId}>
-                <Text style={styles.heading}>{byId(data.students, studentId)?.name || 'Učenik'}</Text>
+                <Text style={[styles.heading, { color: p.ink }]}>{byId(data.students, studentId)?.name || 'Učenik'}</Text>
                 {existing.length > 0 ? (
                   existing.map((item) => (
-                    <View key={item.id} style={styles.revision}>
-                      <Text style={styles.meta}>{formatDate(item.date)}</Text>
-                      <Text style={styles.body}>{item.text}</Text>
+                    <View key={item.id} style={[styles.revision, { backgroundColor: p.paper }]}>
+                      <Text style={[styles.meta, { color: p.soft }]}>{formatDate(item.date)}</Text>
+                      <Text style={[styles.body, { color: p.ink }]}>{item.text}</Text>
                     </View>
                   ))
                 ) : (
@@ -184,7 +192,7 @@ export function RoomScreen() {
         : null}
       </ScrollView>
       {room.confirmed ? (
-        <View style={styles.composer}>
+        <View style={[styles.composer, { backgroundColor: p.card, borderTopColor: p.line }]}>
           <Field label="Poruka" value={text} onChangeText={setText} multiline compact maxLength={1200} />
           <Button
             label="Pošalji"
@@ -197,34 +205,34 @@ export function RoomScreen() {
           />
         </View>
       ) : null}
+      <BrandBar onHeight={setHeader} />
     </View>
+    </FocusFade>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1 },
   scroll: { padding: 16, paddingBottom: 24, gap: 14 },
   composer: {
     gap: 8,
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 12,
-    backgroundColor: colors.white,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  pageTitle: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8, color: colors.ink },
-  heading: { fontSize: 22, fontWeight: '800', color: colors.ink },
-  body: { color: colors.ink, lineHeight: 22 },
-  meta: { color: colors.soft, lineHeight: 20 },
-  mentor: { fontWeight: '700', color: colors.ink },
+  pageTitle: font.largeTitle,
+  heading: font.title2,
+  body: font.body,
+  meta: font.subhead,
+  mentor: { fontWeight: '700', fontSize: 17, lineHeight: 22 },
   block: { gap: 8 },
-  label: { fontWeight: '700', color: colors.ink },
+  label: { fontWeight: '600', fontSize: 15, lineHeight: 20 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  revision: { backgroundColor: colors.paper, borderRadius: 14, padding: 12, gap: 4 },
+  revision: { borderRadius: 14, padding: 12, gap: 4 },
   bubble: { borderRadius: 16, padding: 12, gap: 4, maxWidth: '100%' },
-  mine: { backgroundColor: colors.pale, alignSelf: 'flex-end' },
-  theirs: { backgroundColor: colors.paper, alignSelf: 'flex-start' },
-  author: { fontWeight: '700', color: colors.ink },
-  time: { color: colors.soft, fontSize: 12 },
+  mine: { alignSelf: 'flex-end' },
+  theirs: { alignSelf: 'flex-start' },
+  author: { fontWeight: '700', fontSize: 15, lineHeight: 20 },
+  time: { fontSize: 12, lineHeight: 16 },
 });

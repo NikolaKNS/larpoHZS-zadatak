@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
+import { hapticSuccess } from '../haptics';
 import { formatDate, kinds, statuses, unavailable } from '../labels';
 import { useKorak } from '../state';
+import { type as font, usePalette } from '../theme';
 import { byId } from '../types';
 import { BackLink, Button, Choice, Eyebrow, Field, Frame, Muted, Panel, Title } from '../ui';
-import { colors } from '../theme';
 
 type ApplyRoute = RouteProp<{ Apply: { offerId: number } }, 'Apply'>;
 
@@ -13,6 +14,7 @@ export function ApplyScreen() {
   const route = useRoute<ApplyRoute>();
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const { data, run } = useKorak();
+  const p = usePalette();
   const offer = data ? byId(data.offers, route.params.offerId) : undefined;
   const [answer, setAnswer] = useState('');
   const [partner, setPartner] = useState<number | null>(null);
@@ -58,6 +60,7 @@ export function ApplyScreen() {
     });
     setSending(false);
     if (!ok) return;
+    void hapticSuccess();
     navigation.goBack();
     navigation.navigate('Prijave');
   }
@@ -69,10 +72,10 @@ export function ApplyScreen() {
         <Eyebrow>{`${host} · ${kinds[offer.kind]}`}</Eyebrow>
         <Title>{offer.title}</Title>
         <Muted>{offer.description}</Muted>
-        <Text style={styles.meta}>
+        <Text style={[styles.meta, { color: p.ink }]}>
           {offer.location} · {offer.schedule}
         </Text>
-        <Text style={styles.benefit}>{offer.benefit}</Text>
+        <Text style={[styles.benefit, { color: p.ink }]}>{offer.benefit}</Text>
         <Muted>
           {offer.eligibility ? `${offer.eligibility} · ` : ''}Prijave do {formatDate(offer.deadline)} (Beograd)
         </Muted>
@@ -82,7 +85,7 @@ export function ApplyScreen() {
             onPress={() => navigation.navigate('Prijave')}
           />
         ) : closed ? (
-          <Text style={styles.notice}>{closed}</Text>
+          <Text style={[styles.notice, { backgroundColor: p.pale, color: p.ink }]}>{closed}</Text>
         ) : (
           <View style={styles.form}>
             <Field
@@ -92,10 +95,10 @@ export function ApplyScreen() {
               multiline
               placeholder={offer.selective ? 'Napiši kratak odgovor' : 'Opciono'}
             />
-            {tried && missing ? <Text style={styles.warn}>Odgovor je obavezan.</Text> : null}
+            {tried && missing ? <Text style={[styles.warn, { color: p.alert }]}>Odgovor je obavezan.</Text> : null}
             {offer.pairs && offer.left >= 2 ? (
               <View style={styles.block}>
-                <Text style={styles.label}>Prijava u paru</Text>
+                <Text style={[styles.label, { color: p.ink }]}>Prijava u paru</Text>
                 <View style={styles.wrap}>
                   <Choice label="Samostalno" selected={!partner} onPress={() => setPartner(null)} />
                   {data.students
@@ -113,7 +116,7 @@ export function ApplyScreen() {
             ) : null}
             {offer.selective && prior.length > 0 ? (
               <View style={styles.block}>
-                <Text style={styles.label}>Priloži samostalni projekat</Text>
+                <Text style={[styles.label, { color: p.ink }]}>Priloži samostalni projekat</Text>
                 <View style={styles.wrap}>
                   <Choice label="Bez priloga" selected={!project} onPress={() => setProject(null)} />
                   {prior.map((application) => (
@@ -156,18 +159,17 @@ export function ApplyScreen() {
 }
 
 const styles = StyleSheet.create({
-  meta: { color: colors.ink, fontSize: 15 },
-  benefit: { fontWeight: '700', color: colors.ink, fontSize: 16 },
+  meta: font.subhead,
+  benefit: { ...font.body, fontWeight: '700' },
   notice: {
-    backgroundColor: colors.pale,
-    color: colors.ink,
     borderRadius: 14,
     padding: 14,
     overflow: 'hidden',
+    ...font.body,
   },
   form: { gap: 12 },
   block: { gap: 8 },
-  label: { fontWeight: '700', color: colors.ink },
+  label: { fontWeight: '600', fontSize: 15, lineHeight: 20 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  warn: { color: colors.alert, fontWeight: '600' },
+  warn: { fontWeight: '600', fontSize: 15, lineHeight: 20 },
 });
