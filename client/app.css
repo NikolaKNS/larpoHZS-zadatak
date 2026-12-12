@@ -397,3 +397,131 @@ main:has(#feed) {
     transition: none;
   }
 }
+.daily-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 16px 0 18px;
+  padding: 22px 24px;
+  background: #eee9ff;
+  border-radius: 22px;
+  color: inherit;
+}
+.daily-card h2 {
+  font-size: 22px;
+  margin-top: 4px;
+}
+.daily-card p {
+  margin: 8px 0 0;
+  color: #514669;
+}
+.daily-side,
+.daily-stats {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 132px;
+}
+.daily-stats {
+  grid-template-columns: 1fr 1fr;
+  justify-items: start;
+  margin: 4px 0 8px;
+}
+.daily-stats > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.daily-side strong,
+.daily-stats strong {
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.daily-side > span:not(.button),
+.daily-stats span {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.daily-card .tag {
+  color: #4c29b8;
+}
+.daily-side .button {
+  margin-top: 8px;
+}
+.daily-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #171928;
+  color: #f4f1ff;
+  padding: 14px 16px;
+  border-radius: 14px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.daily-options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+button.daily-option {
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+}
+button.daily-option:disabled {
+  opacity: 1;
+  cursor: default;
+  transform: none;
+}
+button.daily-option.is-right {
+  background: #e2f7ef;
+  border-color: #9ad7c0;
+  color: #12644d;
+}
+button.daily-option.is-wrong {
+  background: #fde8ee;
+  border-color: #f3b3c2;
+  color: #8d2040;
+}
+.daily-letter {
+  width: 1.4em;
+  font-weight: 750;
+}
+.share {
+  display: grid;
+  grid-template-columns: 1.2em minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.share-track {
+  height: 8px;
+  background: var(--pale);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.share-track span {
+  display: block;
+  height: 100%;
+  background: var(--purple);
+}
+@media (max-width: 640px) {
+  .daily-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 18px;
+  }
+  .daily-side {
+    grid-template-columns: auto 1fr auto;
+    justify-items: start;
+    align-items: center;
+  }
+  .daily-side .button {
+    margin-top: 0;
+  }
+}

@@ -4,6 +4,7 @@ import {
   useApp,
   byId,
   date,
+  dayLabel,
   open,
   Link,
   Panel,
@@ -226,11 +227,27 @@ function Revision({ room }) {
   );
 }
 export function Portfolio() {
-  const { notes, projects, applications, rooms, offers, requests, competitions } = useApp();
+  const { notes, projects, applications, rooms, offers, requests, competitions, daily } = useApp();
   const work = applications.filter((a) => a.answer && !['withdrawn', 'invited'].includes(a.status));
   return (
     <section className="narrow stack">
       <h1>Portfolio</h1>
+      {daily && (
+        <Panel>
+          <span className="eyebrow">Pitanje dana</span>
+          <div className="daily-stats">
+            <div>
+              <strong>{daily.streak}</strong>
+              <span>Uzastopni dani</span>
+            </div>
+            <div>
+              <strong>{daily.correct}</strong>
+              <span>Tačni odgovori</span>
+            </div>
+          </div>
+          <Link href="/daily">{daily.mine ? 'Današnji rezultat' : 'Odgovori na današnje'}</Link>
+        </Panel>
+      )}
       <Notes items={notes} />
       {!projects.length && !work.length && (
         <Panel>
@@ -265,7 +282,7 @@ export function Portfolio() {
   );
 }
 export function Mentor() {
-  const { rooms, students } = useApp();
+  const { rooms, students, dailyReport } = useApp();
   return (
     <section className="narrow stack">
       <h1>Mentorstvo</h1>
@@ -280,6 +297,22 @@ export function Mentor() {
           <RoomLink id={r.id} />
         </Panel>
       ))}
+      {!!dailyReport?.length && (
+        <>
+          <h2>Pitanje dana</h2>
+          {dailyReport.map((row) => (
+            <Panel key={row.studentId}>
+              <h3>{byId(students, row.studentId).name}</h3>
+              {!row.recent.length && <p>Nema odgovora u poslednjih sedam dana.</p>}
+              {row.recent.map((entry) => (
+                <p key={entry.date}>
+                  {dayLabel(entry.date)} · {entry.correct ? 'Tačno' : 'Netačno'} · {entry.prompt}
+                </p>
+              ))}
+            </Panel>
+          ))}
+        </>
+      )}
     </section>
   );
 }
@@ -325,7 +358,7 @@ export function Room({ room: r }) {
             {r.messages.map((m, i) => (
               <div key={i}>
                 <strong>{m.author}</strong> <small>{date(m.date)}</small>
-                <p>{m.text}</p>
+                <p className="prose">{m.text}</p>
               </div>
             ))}
             <Form action="message" id={r.id}>
