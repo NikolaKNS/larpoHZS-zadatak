@@ -1,6 +1,6 @@
 > **Archived proposal.** This is the earlier competition design and engineering reference. See the [current MVP plan](MENTORSTVO-PLAN.md) for scope and priorities.
 
-# Korak · Od igrača do kreatora
+# Mentro · Od igrača do kreatora
 
 **Mentorstvo 2.0 · HZS 9 · 12–13 December 2026 · Europe/Belgrade**
 
@@ -8,7 +8,7 @@
 >
 > **Osmisli dva dugmeta za minut. Bez koda i prijave.** Sačuvaj ideju za portfolio čak i ako se ne takmičiš.
 
-Korak turns the moment a student thinks *„Pa ovo mogu i ja!”* into a first piece of work. A short ad shows how a real product solved a familiar problem. Students can take two paths. In **Competitions**, they join a teammate and improve a solution over several rounds set by a company or organization. The strongest teams work with a mentor before the final. In **[Open](#open)**, they pitch their own ideas and choose which projects companies and mentors can discover. Everyone can leave with something they can explain on a CV.
+Mentro turns the moment a student thinks *„Pa ovo mogu i ja!”* into a first piece of work. A short ad shows how a real product solved a familiar problem. Students can take two paths. In **Competitions**, they join a teammate and improve a solution over several rounds set by a company or organization. The strongest teams work with a mentor before the final. In **[Open](#open)**, they pitch their own ideas and choose which projects companies and mentors can discover. Everyone can leave with something they can explain on a CV.
 
 **Internships and scholarships.** Companies can offer internships and organizations can fund scholarships for the best teams. In the proposed 12-team pilot, the top four teams earn mentoring. Each member of the winning pair receives an internship and a scholarship. Only publish that offer when the organizers have secured all four awards and verified eligibility. An interview or an invitation to apply gets its own label. **No sponsor, internship or scholarship is confirmed for this proposal.**
 
@@ -127,7 +127,7 @@ Give students a private map of their progress across Open projects and competiti
 
 **Example CV entry after completing the test**
 
-> **Korak · Game design challenge · UX research**
+> **Mentro · Game design challenge · UX research**
 >
 > Tested a two-button rematch screen with two classmates. Found that “Help” suggested settings, proposed a clearer label and documented the next test.
 
@@ -278,7 +278,7 @@ korak.example.org {
 1. Point DNS at the existing ingress. Run Compose services `web` and `db`, with a persistent database volume. Publish only `127.0.0.1:8010:8000` for Gunicorn. If Caddy is containerized, use a shared proxy network and `reverse_proxy web:8000` instead. Keep the database on the internal application network. See the [Caddy proxy guide](https://caddyserver.com/docs/quick-starts/reverse-proxy).
 2. Follow the [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/). Set `DEBUG=False`, exact allowed host and trusted HTTPS origin, secure cookies, CSRF checks and environment-only credentials. Trust [forwarded HTTPS](https://docs.djangoproject.com/en/5.2/ref/settings/#secure-proxy-ssl-header) only from the controlled proxy. Rate-limit sign-in and invites. Allow anonymous play. Require invites for team and mentor access.
 3. Back up the database, build the tagged image, run migrations, collect static files, run `manage.py check --deploy` and start the app. Validate Caddy configuration before reloading. Check `/healthz`, static assets and a complete booking externally. Keep the previous image and matching backup available for rollback.
-4. For reminders, run a once-per-minute Django command with a single scheduler. Select confirmed bookings due in 15 minutes, skip cancelled or superseded rows, and use the [Discord webhook API](https://docs.discord.com/developers/resources/webhook#execute-webhook) with `wait=true`, a short timeout and mentions disabled. Send only *„Sastanak počinje za 15 minuta. Otvori Korak.”* Route through an organizer-configured private demo webhook stored outside Git. Record delivery, avoid duplicate sends and keep failures independent of booking. Use a separate near-term fixture to test. Never send real team activity to a shared event channel.
+4. For reminders, run a once-per-minute Django command with a single scheduler. Select confirmed bookings due in 15 minutes, skip cancelled or superseded rows, and use the [Discord webhook API](https://docs.discord.com/developers/resources/webhook#execute-webhook) with `wait=true`, a short timeout and mentions disabled. Send only *„Sastanak počinje za 15 minuta. Otvori Mentro.”* Route through an organizer-configured private demo webhook stored outside Git. Record delivery, avoid duplicate sends and keep failures independent of booking. Use a separate near-term fixture to test. Never send real team activity to a shared event channel.
 
 **Release boundary.** Keep licenses and attribution for dependencies, assets and borrowed material. Confirm competition rules for any generated code. Use fictional accounts until the school or organizer agrees on mentor verification, reporting, supervision, data retention and permissions for student participation. Keep communication in team rooms and provide a visible route to the organizer for help.
 

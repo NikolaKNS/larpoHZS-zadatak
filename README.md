@@ -1,4 +1,4 @@
-# Korak · local MVP
+# Mentro · local MVP
 
 ## Node.js and React
 
@@ -11,7 +11,7 @@ npm test
 npm start
 ```
 
-Open [Korak](http://127.0.0.1:8011/). The Node HTTP server bundles the React client with esbuild at startup and serves the CSS and [stock photos](client/static/ARTWORK.md) in `client/`. Restart after editing the client.
+Open [Mentro](http://127.0.0.1:8011/). The Node HTTP server bundles the React client with esbuild at startup and serves the CSS and [stock photos](client/static/ARTWORK.md) in `client/`. Restart after editing the client.
 
 The default database is `korak-node.sqlite3`. On first use the server imports an existing `korak-node.json` without changing it. A legacy `KORAK_DB_FILE=example.json` imports into `example.sqlite3` in the same way. Subsequent changes go to SQLite. For a fresh rehearsal run `KORAK_DB_FILE=practice.sqlite3 npm start`. Use one process per database. The default host is loopback and the port can be changed with `PORT`.
 

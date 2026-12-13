@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { SvgXml } from 'react-native-svg';
+import Svg, { Circle, Path, SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pickProfilePhoto } from './photo';
 import { useKorak } from './state';
@@ -157,12 +157,37 @@ export function PortfolioList({
   );
 }
 
+export function MentroMark({ size = 28 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 32 32" accessibilityElementsHidden>
+      <Circle cx={16} cy={16} r={13.2} stroke={colors.ink} strokeWidth={1.65} fill="none" />
+      <Path
+        d="M9.1 22.2V10.1L16 16.15 22.9 10.1v12.1"
+        stroke={colors.ink}
+        strokeWidth={1.65}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function MentroWordmark({ size = 22 }: { size?: number }) {
+  return (
+    <View style={styles.wordmark} accessibilityRole="header" accessibilityLabel="Mentro">
+      <MentroMark size={size + 8} />
+      <Text style={[styles.brand, { fontSize: size, letterSpacing: -0.8 }]}>Mentro</Text>
+    </View>
+  );
+}
+
 export function BrandBar() {
   const insets = useSafeAreaInsets();
   const { data, setPicking } = useKorak();
   return (
     <View style={[styles.brandBar, { paddingTop: insets.top + 8 }]}>
-      <Text style={styles.brand}>❯❯ Korak</Text>
+      <MentroWordmark size={22} />
       {data ? (
         <Pressable
           accessibilityRole="button"
@@ -378,7 +403,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  brand: { fontSize: 22, fontWeight: '800', letterSpacing: -0.6, color: colors.ink },
+  wordmark: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brand: { fontWeight: '800', color: colors.ink },
   roleChip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   avatar: {
     width: 34,

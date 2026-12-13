@@ -171,7 +171,7 @@ if (require.main === module) {
   createServer(database, { legacyFile, demo: process.env.KORAK_DEMO !== '0' }).listen(
     port,
     host,
-    () => console.log('Korak http://' + host + ':' + port),
+    () => console.log('Mentro http://' + host + ':' + port),
   );
 }
 module.exports = { createServer, bundle };

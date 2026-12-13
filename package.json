@@ -2,7 +2,7 @@
   "name": "korak-node",
   "version": "1.0.0",
   "private": true,
-  "description": "Korak local MVP with a Node.js API and React frontend",
+  "description": "Mentro local MVP with a Node.js API and React frontend",
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",

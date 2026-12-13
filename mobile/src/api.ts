@@ -32,7 +32,7 @@ export async function request<T>(
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new Error('Server nije dostupan. Proveri adresu i da li Korak radi.');
+    throw new Error('Server nije dostupan. Proveri adresu i da li Mentro radi.');
   }
   if (response.status === 401) throw new Unauthorized('Prijavi se ponovo.');
   const data = await response.json().catch(() => {

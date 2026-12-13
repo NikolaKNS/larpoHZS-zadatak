@@ -27,7 +27,7 @@ const KorakContext = createContext<KorakContextValue | null>(null);
 
 export function useKorak() {
   const value = useContext(KorakContext);
-  if (!value) throw new Error('Korak nije spreman.');
+  if (!value) throw new Error('Mentro nije spreman.');
   return value;
 }
 

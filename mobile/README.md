@@ -1,4 +1,4 @@
-# Korak mobile
+# Mentro mobile
 
 Expo (React Native, TypeScript) client for the same Node API as the web app. The UI is Serbian (Latin) and uses the web palette.
 
