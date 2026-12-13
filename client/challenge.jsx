@@ -3,9 +3,9 @@ import { byId, Field, Form, Icon, Panel, useApp } from './ui';
 
 export function ChallengeLink() {
   return (
-    <a className="challenge-link" href="/challenge" aria-label="Izazov 2:1 · Revanš ili savet?">
+    <a className="challenge-link" href="/challenge" aria-label="Revanš ili savet, dizajn ekrana posle poraza">
       <Icon name="controller" />
-      Izazov <span>2:1</span>
+      Revanš ili savet
     </a>
   );
 }

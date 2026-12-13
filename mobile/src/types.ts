@@ -52,6 +52,15 @@ export type Note = {
   text?: string;
 };
 
+export type PortfolioSnapshot = {
+  studentId: number;
+  school: string;
+  bio: string;
+  tags: string[];
+  interests: string[];
+  projects: ProfileProject[];
+};
+
 export type Application = {
   id: number;
   studentId: number;
@@ -66,6 +75,7 @@ export type Application = {
   delivered?: boolean;
   attachment?: { title: string; body: string; revision?: string };
   notes?: Note[];
+  portfolios?: PortfolioSnapshot[];
 };
 
 export type ChatMessage = { author: string; text: string; date: string };
@@ -77,6 +87,7 @@ export type Room = {
   title: string;
   body: string;
   messages: ChatMessage[];
+  portfolios?: PortfolioSnapshot[];
   time?: string;
   confirmed?: boolean;
   revision?: string;

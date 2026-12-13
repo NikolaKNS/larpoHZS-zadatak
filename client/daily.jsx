@@ -26,7 +26,10 @@ export function DailyCard() {
         </p>
       </div>
       <div className="daily-side">
-        <strong>{daily.streak}</strong>
+        <strong className="streak">
+          <Icon name="flame" />
+          {daily.streak}
+        </strong>
         <span>Uzastopni dani</span>
         <span className="button primary">
           {daily.mine ? 'Rezultat' : 'Odgovori'} <Icon name="arrow" />
@@ -62,7 +65,10 @@ export function Daily() {
       <div className="row">
         <span className="tag">{q.difficulty}</span>
         <span className="tag">{q.topic}</span>
-        <span className="muted">Uzastopni dani: {daily.streak}</span>
+        <span className="muted streak">
+          <Icon name="flame" />
+          Uzastopni dani: {daily.streak}
+        </span>
         <span className="muted">Tačnih odgovora: {daily.correct}</span>
       </div>
       {q.code && (

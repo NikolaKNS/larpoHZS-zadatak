@@ -15,7 +15,10 @@ function currentSession() {
 
 export async function signIn(credentials) {
   const { token, me } = await request(base, '/api/auth', undefined, credentials);
-  const account = { ...me, demo: false, email: credentials.email.trim().toLowerCase() };
+  const account =
+    credentials.action === 'demo'
+      ? { ...me, demo: true }
+      : { ...me, demo: false, email: credentials.email.trim().toLowerCase() };
   const session = { token, account };
   sessionStorage.setItem(sessionKey, JSON.stringify(session));
   return session;

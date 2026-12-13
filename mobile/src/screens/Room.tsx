@@ -4,7 +4,7 @@ import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type 
 import { formatDate, names } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
-import { BackLink, BrandBar, Button, Choice, Field, Frame, Panel, Tag } from '../ui';
+import { BackLink, BrandBar, Button, Choice, Field, Frame, Panel, PortfolioList, Tag } from '../ui';
 import { colors } from '../theme';
 
 type RoomRoute = RouteProp<{ Room: { roomId: number } }, 'Room'>;
@@ -60,6 +60,7 @@ export function RoomScreen() {
       <Panel>
         <Text style={styles.heading}>{room.title}</Text>
         <Text style={styles.body}>{room.body}</Text>
+        {!student ? <PortfolioList portfolios={room.portfolios} students={data.students} /> : null}
         <Text style={styles.meta}>Tim · {names(data.students, room.students)}</Text>
         <Text style={styles.mentor}>Mentor · {mentor?.name || 'Mentor'}</Text>
         {mentor ? <Text style={styles.meta}>{mentor.specialty}</Text> : null}

@@ -16,6 +16,7 @@ import {
   personLabel,
   RoomLink,
   PublishFields,
+  PortfolioBrief,
 } from './ui';
 import { ChallengeLink } from './challenge';
 import { NextSteps } from './meetings';
@@ -517,6 +518,7 @@ export function Applications({ company }) {
                 <p className="prose">{a.answer}</p>
               </div>
             )}
+            {company && <PortfolioBrief portfolios={a.portfolios} students={students} />}
             {a.shareNotes && a.status === 'submitted' && (
               <button className="secondary" onClick={() => act('revoke')}>
                 Prekini deljenje zapažanja
