@@ -8,6 +8,7 @@ import {
   kinds,
   Icon,
   Link,
+  Monogram,
   Panel,
   Form,
   Field,
@@ -44,6 +45,7 @@ function places(number) {
 
 function Card({ offer: o, notify }) {
   const { companies, saved, applications, run } = useApp();
+  const company = byId(companies, o.companyId);
   const app = activeApplication(applications, o.id);
   const marked = saved.includes(o.id);
   const [saving, setSaving] = useState(false);
@@ -63,10 +65,13 @@ function Card({ offer: o, notify }) {
       <div className="info">
         <div className="between">
           <span className="host">
-            <span className="software-icon">
-              <Icon name={o.companyId === 1 ? 'controller' : 'code'} />
-            </span>
-            {byId(companies, o.companyId).name}
+            <Monogram name={company.name} />
+            {company.name}
+            {company.website && (
+              <a className="company-site" href={company.website} target="_blank" rel="noreferrer">
+                Sajt
+              </a>
+            )}
             {!unavailable(o) && (
               <span className="availability">
                 {o.selective ? 'Do ' : 'Još '}
@@ -310,7 +315,8 @@ export function Apply({ offer: o }) {
   const { students, me, applications, offers, notes, companies } = useApp();
   const [partner, choosePartner] = useState('');
   const current = activeApplication(applications, o.id);
-  const host = byId(companies, o.companyId).name;
+  const company = byId(companies, o.companyId);
+  const host = company.name;
   const draftKey = 'korak-answer-' + me.key + '-' + o.id;
   if (me.role !== 'students')
     return (
@@ -349,6 +355,11 @@ export function Apply({ offer: o }) {
         <span className="eyebrow">
           {host} · {kinds[o.kind]}
         </span>
+        {company.website && (
+          <a className="company-site" href={company.website} target="_blank" rel="noreferrer">
+            Sajt kompanije
+          </a>
+        )}
         <h1>{o.title}</h1>
         <p>{o.description}</p>
         <p>

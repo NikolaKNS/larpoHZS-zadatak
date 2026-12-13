@@ -345,6 +345,35 @@ main:has(#feed) {
   width: 22px;
   height: 22px;
 }
+.software-icon.monogram {
+  color: #ffdb59;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.company-site {
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 650;
+}
+.deck-company {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.deck-monogram {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: #171928cc;
+  color: #ffdb59;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
 .availability {
   color: #12644d;
   background: #e2f7ef;

@@ -61,7 +61,7 @@ async function run() {
     await page.getByRole('heading', { name: 'Moje prilike' }).waitFor();
     assert.equal(page.url(), origin + '/company');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
-    await button('Most Softver').click();
+    await button('Vega IT').click();
     assert.equal(await page.getByRole('menuitem').count(), 2);
     await menuItem('Odjava').click();
     await openAs(page, origin + '/mentor', 'mentors-1');

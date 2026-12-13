@@ -36,8 +36,8 @@ export function RolePicker() {
         <Text style={styles.kicker}>Mentorstvo 2.0 · HZS 9</Text>
         <Text style={styles.title}>Izaberi demo ulogu</Text>
         <Text style={styles.lead}>
-          Poveži mentore i učeničke timove. Mina, Vuk, Nordeus i ostali su izmišljeni nalozi iz
-          iste probe. Una učenica i Una mentorka nisu ista osoba.
+          Poveži mentore i učeničke timove. Demo nalozi su lokalna proba: imena kompanija su
+          stvarna, a timovi i prijave nisu. Una učenica i Una mentorka nisu ista osoba.
         </Text>
         {roleKey ? (
           <Pressable accessibilityRole="button" onPress={() => setPicking(false)} style={styles.back}>

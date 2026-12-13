@@ -4,6 +4,7 @@ import {
   Animated,
   Image,
   PanResponder,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,7 +18,7 @@ import { assetUrl } from '../api';
 import { categories, formatDate, kinds, places, unavailable } from '../labels';
 import { useKorak } from '../state';
 import { byId, type Offer, type OfferKind } from '../types';
-import { BrandBar, Button, Eyebrow, Muted } from '../ui';
+import { BrandBar, Button, Eyebrow, Monogram, Muted } from '../ui';
 import { colors } from '../theme';
 
 const kindColor: Record<OfferKind, string> = {
@@ -256,6 +257,7 @@ export function DiscoverScreen() {
                 <CardFace
                   offer={behind}
                   company={byId(data.companies, behind.companyId)?.name || 'Kompanija'}
+                  website={byId(data.companies, behind.companyId)?.website}
                   image={assetUrl(baseUrl, behind.art)}
                 />
               </View>
@@ -274,6 +276,7 @@ export function DiscoverScreen() {
               <FlippableCard
                 offer={top}
                 company={byId(data.companies, top.companyId)?.name || 'Kompanija'}
+                website={byId(data.companies, top.companyId)?.website}
                 image={assetUrl(baseUrl, top.art)}
                 flipped={flipped}
                 applied={!!applied}
@@ -356,10 +359,10 @@ function Round({
   );
 }
 
-type CardProps = { offer: Offer; company: string; image: string };
+type CardProps = { offer: Offer; company: string; website?: string; image: string };
 
 function FlippableCard({
-  offer, company, image, flipped, applied, onApply,
+  offer, company, website, image, flipped, applied, onApply,
 }: CardProps & { flipped: boolean; applied: boolean; onApply: () => void }) {
   const [turn] = useState(() => new Animated.Value(0));
   const reduceMotion = useRef(false);
@@ -399,7 +402,15 @@ function FlippableCard({
       </Animated.View>
       <Animated.View style={face(true)} aria-hidden={!flipped} pointerEvents={flipped ? 'auto' : 'none'}>
         <ScrollView style={styles.reverse} contentContainerStyle={styles.details}>
-          <Eyebrow>{company + ' · ' + offer.topic}</Eyebrow>
+          <View style={styles.companyRow}>
+            <Monogram name={company} />
+            <Eyebrow>{company + ' · ' + offer.topic}</Eyebrow>
+          </View>
+          {website ? (
+            <Text style={styles.site} onPress={() => Linking.openURL(website).catch(() => {})}>
+              Sajt kompanije
+            </Text>
+          ) : null}
           <Text style={styles.detailTitle}>{offer.title}</Text>
           <Text style={styles.detailText}>{offer.description}</Text>
           <Text style={styles.detailStrong}>{offer.location} · {offer.schedule}</Text>
@@ -432,9 +443,12 @@ function CardFace({ offer, company, image }: CardProps) {
         <Text style={styles.cardTitle} numberOfLines={2}>
           {offer.title}
         </Text>
-        <Text style={styles.company} numberOfLines={1}>
-          {company}
-        </Text>
+        <View style={styles.companyRow}>
+          <Monogram name={company} />
+          <Text style={styles.company} numberOfLines={1}>
+            {company}
+          </Text>
+        </View>
         <Text style={styles.description} numberOfLines={3}>
           {offer.description}
         </Text>
@@ -510,7 +524,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   cardTitle: { color: colors.white, fontSize: 28, fontWeight: '800', letterSpacing: -0.4 },
-  company: { color: colors.white, fontWeight: '700' },
+  companyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  company: { color: colors.white, fontWeight: '700', flexShrink: 1 },
+  site: { color: colors.purple, fontWeight: '700', textDecorationLine: 'underline' },
   description: { color: '#efeaff', lineHeight: 20 },
   stamp: {
     position: 'absolute',

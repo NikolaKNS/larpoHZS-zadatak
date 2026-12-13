@@ -162,7 +162,7 @@ test('only a committed team or solo entry retires competing invitations on that 
 });
 test('one remaining seat cannot be double booked', async (t) => {
   const { api } = await demo(t);
-  await api(company, 'publish', {
+  const published = await api(company, 'publish', {
     title: 'Test',
     topic: 'Igre',
     deadline: '2099-01-01',
@@ -173,10 +173,14 @@ test('one remaining seat cannot be double booked', async (t) => {
     schedule: 'Petak',
     benefit: 'Savet',
   });
-  const results = await Promise.allSettled([mina, vuk].map((key) => api(key, 'apply', { id: 4 })));
+  const created = published.offers.find((offer) => offer.title === 'Test');
+  assert.ok(created);
+  const results = await Promise.allSettled(
+    [mina, vuk].map((key) => api(key, 'apply', { id: created.id })),
+  );
   assert.equal(results.filter((x) => x.status === 'fulfilled').length, 1);
   assert.equal((await api(company)).applications.length, 1);
-  assert.equal((await api(mina)).offers.at(-1).left, 0);
+  assert.equal((await api(mina)).offers.find((offer) => offer.id === created.id).left, 0);
 });
 test('ideas remain private until sent and only one winner can be chosen', async (t) => {
   const { api } = await demo(t);

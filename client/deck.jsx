@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import { byId, date, Icon, kinds, Link } from './ui';
+import { byId, date, Icon, kinds, Link, monogram } from './ui';
 
 function IconX() {
   return (
@@ -53,7 +53,7 @@ export function OfferFacts({ offer, children }) {
   );
 }
 
-function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, applied }) {
+function SwipeCard({ offer, company, website, active, depth, onCommit, flyRef, flipped, applied }) {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const opacity = useMotionValue(1);
@@ -118,6 +118,11 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, a
             <span className="eyebrow">
               {company} · {offer.topic}
             </span>
+            {website && (
+              <a className="company-site" href={website} target="_blank" rel="noreferrer">
+                Sajt kompanije
+              </a>
+            )}
             <h2>{offer.title}</h2>
             <p className="prose">{offer.description}</p>
             <OfferFacts offer={offer}>
@@ -144,7 +149,12 @@ function SwipeCard({ offer, company, active, depth, onCommit, flyRef, flipped, a
           <div className="deck-copy">
             <span className="deck-kind">{kinds[offer.kind]}</span>
             <h2>{offer.title}</h2>
-            <strong>{company}</strong>
+            <strong className="deck-company">
+              <span className="deck-monogram" aria-hidden="true">
+                {monogram(company)}
+              </span>
+              {company}
+            </strong>
             <p>{offer.description}</p>
           </div>
         </div>
@@ -307,6 +317,7 @@ export function Deck({ offers, saved, companies, applicationFor, run, notify }) 
               key={offer.id}
               offer={offer}
               company={byId(companies, offer.companyId).name}
+              website={byId(companies, offer.companyId).website}
               active={depth === 0}
               depth={depth}
               onCommit={commit}
