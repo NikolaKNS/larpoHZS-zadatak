@@ -1,6 +1,6 @@
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
-import { formatDate, statuses, unavailable } from '../labels';
+import { formatDate, portfolioNotice, statuses, unavailable } from '../labels';
 import { useKorak } from '../state';
 import { byId, type Application } from '../types';
 import { Button, Faces, Frame, Panel, Tag, Title } from '../ui';
@@ -86,7 +86,10 @@ function ApplicationCard({
         <Button label="Termin i razgovor" onPress={() => onRoom(application.roomId!)} />
       ) : null}
       {recipient && !blocked && offer.left >= 2 ? (
-        <Button label="Potvrdi prijavu" onPress={() => void onRun({ action: 'confirm', id: application.id })} />
+        <>
+          <Text style={styles.meta}>{portfolioNotice}</Text>
+          <Button label="Potvrdi prijavu" onPress={() => void onRun({ action: 'confirm', id: application.id })} />
+        </>
       ) : null}
       {['submitted', 'registered', 'invited'].includes(application.status) ? (
         <Button

@@ -1,5 +1,5 @@
 // Demo programs for real companies that operate in Serbia.
-// These are not live job postings. Descriptions stay generic on purpose.
+// These are fictional exercises, not live job postings.
 const deadline = '2030-12-31T18:00:00Z';
 
 function offer(fields) {
@@ -60,10 +60,10 @@ const seed = {
       schedule: 'Subota, 10:00–13:00',
       benefit: 'Razgovor sa dizajnerom igre i portfolio projekat',
       description:
-        'Osmisli uvodni minut sportske mobilne igre i objasni kako igrač odmah razume cilj.',
+        'Još dve sekunde do kraja. Igra staje. Lopta je kod tebe, a saigrač je sam pod košem.',
       capacity: 8,
       pairs: true,
-      question: 'Koji problem igra rešava i kako izgleda prvi minut?',
+      question: 'Kako da početnik bez teksta otkrije da može i da šutira i da doda loptu?',
       art: 'game',
     }),
     offer({
@@ -77,9 +77,9 @@ const seed = {
       eligibility: 'Za početnike koji žele da uče',
       benefit: 'Rad na prototipu uz mentora iz razvojnog tima',
       description:
-        'Uz mentora sklopi malu veb stranicu za izmišljeni servis i proveri da je razumljiva na prvi pogled.',
+        'Školski bend traži bubnjara za petak. Napravi stranicu na kojoj se prijaviš za probu.',
       capacity: 5,
-      question: 'Koji problem stranica rešava i kako bi proverio/la da je jasna?',
+      question: 'Šta bubnjar mora da zna pre prijave i kako možeš da proveriš da li to vidi na prvi pogled?',
       art: 'web',
     }),
     offer({
@@ -93,7 +93,7 @@ const seed = {
       eligibility: 'Samostalno ili u paru',
       benefit: 'Potvrda učešća i razgovor sa timom za kvalitet',
       description:
-        'Igraj probnu verziju sportske igre, zapiši šta ne radi i objasni kako da se to ponovi.',
+        'Igra ponekad upiše isti gol dvaput. Ispitaj šta se dešava kad lopta pređe liniju tačno na isteku vremena.',
       capacity: 12,
       pairs: true,
       art: 'qa',
@@ -108,9 +108,9 @@ const seed = {
       schedule: 'Jul, četiri nedelje',
       benefit: 'Mentorski rad na maloj sceni igre',
       description:
-        'Uz mentora napravi kratku scenu sportske igre i objasni kako se lik kreće po terenu.',
+        'Napravi scenu u kojoj skejter preskače klupu. Neki igrači pritisnu dugme za skok trenutak prerano.',
       capacity: 6,
-      question: 'Koju scenu bi napravio/la i kako bi proverio/la kretanje lika?',
+      question: 'Koliko dugo igra treba da pamti pritisak na dugme za skok? Opiši kako to možeš da proveriš.',
       art: 'game',
     }),
     offer({
@@ -123,9 +123,9 @@ const seed = {
       schedule: 'Avgust, četiri nedelje',
       benefit: 'Uvid u to kako se čuvaju rezultati meča',
       description:
-        'Pogledaj kako jedna sportska igra pamti rezultat i predloži jednostavan spisak podataka o meču.',
+        'Usred slavlja zbog gola nestaje internet. Kad se veza vrati, server dobija dve poruke o istom golu.',
       capacity: 4,
-      question: 'Koje podatke o meču bi sačuvao/la i zašto?',
+      question: 'Kako bi server razlikovao dva brza gola od dve poruke o istom golu?',
       art: 'web',
     }),
     offer({
@@ -138,10 +138,10 @@ const seed = {
       schedule: 'Subota, 11:00–14:00',
       benefit: 'Vežba čitanja izmišljenog izveštaja o igri',
       description:
-        'Na izmišljenom primeru pogledaj šta igrači rade u prvoj sedmici i predloži jednu promenu.',
+        'U izmišljenoj ligi 80 od 100 igrača završi trening. Samo 20 započne prvi meč.',
       capacity: 10,
       pairs: true,
-      question: 'Koji signal bi pratio/la i kakvu promenu bi predložio/la?',
+      question: 'Kako da saznaš da li igrači odustaju posle treninga ili ne mogu da pronađu prvi meč?',
       art: 'web',
     }),
     offer({
@@ -154,10 +154,10 @@ const seed = {
       schedule: 'Nedelja, 12:00–15:00',
       benefit: 'Komentar dizajnera na tvoju nagradu',
       description:
-        'Osmisli jednostavnu nagradu u sportskoj igri tako da početnik oseti napredak, a iskusniji igrač i dalje ima cilj.',
+        'Svi u timu jure golove jer samo strelac dobija novčiće. Niko više ne dodaje loptu.',
       capacity: 8,
       pairs: true,
-      question: 'Kako nagrada pomaže početniku, a da igra ne postane dosadna?',
+      question: 'Kako nagraditi dobru asistenciju, a da igrači ne skupljaju novčiće beskrajnim dodavanjem?',
       art: 'game',
     }),
     offer({
@@ -170,10 +170,10 @@ const seed = {
       schedule: 'Subota, 14:00–17:00',
       benefit: 'Komentar na skicu ekrana i lika',
       description:
-        'Predloži boje, lik i jedan ekran mobilne sportske igre koju razume neko ko je prvi put otvara.',
+        'Zamisli utakmicu na crno-belom ekranu. Oba tima nose sive dresove.',
       capacity: 8,
       pairs: true,
-      question: 'Kako izgleda glavni lik i zašto se uklapa u sport?',
+      question: 'Po čemu bi se saigrač razlikovao od protivnika čak i kad su oba lika mala i u pokretu?',
       art: 'game',
     }),
     offer({
@@ -186,9 +186,9 @@ const seed = {
       schedule: 'Jun, tri nedelje',
       benefit: 'Vežba prijave greške uz mentora za kvalitet',
       description:
-        'Nauči kako se prijavljuje greška u igri: šta se desilo, šta si očekivao/la i kako da se ponovi.',
+        'Kad pauziraš trku, automobili se zaustave, ali štoperica ponekad nastavi da radi.',
       capacity: 5,
-      question: 'Opiši jednu grešku iz igre koju znaš tako da je neko drugi može ponoviti.',
+      question: 'Kojim koracima tim može da ponovi grešku sa štopericom i proveri da li je ispravljena?',
       art: 'qa',
     }),
     offer({
@@ -201,7 +201,8 @@ const seed = {
       schedule: 'Subota i nedelja, 10:00–16:00',
       eligibility: 'Samostalno ili u paru',
       benefit: 'Prikaz skice pred timom koji pravi igre',
-      description: 'Za vikend skiciraj jedno jasno pravilo mini igre na temu sporta.',
+      description:
+        'Jedan telefon, dva igrača i po jedan prst na ekranu. Za vikend osmisli sport koji možete da igrate u autobusu.',
       capacity: 16,
       pairs: true,
       art: 'game',
@@ -216,9 +217,9 @@ const seed = {
       schedule: 'Četiri susreta, sredom 17:00',
       benefit: 'Četiri susreta sa mentorom i kratak prototip u portfoliju',
       description:
-        'Kroz četiri susreta, od jedne rečenice o igri do kratkog prototipa koji možeš da pokažeš.',
+        'Na četiri susreta napravi prototip igre koja traje kraće od malog odmora.',
       capacity: 8,
-      question: 'Koju igru bi voleo/la da napraviš i kome je namenjena?',
+      question: 'Šta je cilj igre i koji deo možeš da isprobaš s društvom već na papiru?',
       art: 'game',
     }),
     offer({
@@ -231,10 +232,10 @@ const seed = {
       schedule: 'Petak, 16:00–19:00',
       benefit: 'Komentar na tvoj vikend događaj u igri',
       description:
-        'Osmisli vikend događaj u sportskoj igri koji traje dva dana i daje igračima razlog da se vrate.',
+        'Vikend turnir traje dva dana. Neko igra od subote ujutru, a neko stiže tek u nedelju.',
       capacity: 10,
       pairs: true,
-      question: 'Šta igrač radi prvog dana i šta dobija na kraju?',
+      question: 'Kako dati šansu nekome ko se priključi u nedelju i sačuvati prednost koju su drugi zaslužili?',
       art: 'game',
     }),
     offer({
@@ -247,10 +248,10 @@ const seed = {
       schedule: 'Subota, 10:00–13:00',
       benefit: 'Poređenje dve verzije kretanja uz mentora',
       description:
-        'Uporedi dve verzije kretanja lopte ili lika i objasni koja deluje prijatnije početniku.',
+        'U jednoj verziji klizač staje čim pustiš ekran. U drugoj klizi još pola sekunde.',
       capacity: 10,
       pairs: true,
-      question: 'Koja verzija je jasnija početniku i po čemu to vidiš?',
+      question: 'Šta bi na istoj stazi pokazalo koju verziju klizača početnici lakše kontrolišu?',
       art: 'game',
     }),
     offer({
@@ -263,10 +264,10 @@ const seed = {
       schedule: 'Subota, 11:00–14:00',
       benefit: 'Komentar na tok jedne funkcije proizvoda',
       description:
-        'Izaberi jednu funkciju izmišljenog servisa i pokaži korake od otvaranja do završenog zadatka.',
+        'Čas je premešten u drugu učionicu. Pola odeljenja gleda jučerašnju sliku rasporeda na telefonu.',
       capacity: 10,
       pairs: true,
-      question: 'Koji zadatak korisnik završava i gde može da zapne?',
+      question: 'Šta možeš da dodaš rasporedu da čak i sa stare slike učenici lako dođu do izmene?',
       art: 'web',
     }),
     offer({
@@ -279,9 +280,9 @@ const seed = {
       schedule: 'Jul, četiri nedelje',
       benefit: 'Mentorski rad na malom servisu',
       description:
-        'Uz mentora opiši mali veb servis koji pamti jednu listu i odgovara kada neko pita za nju.',
+        'Dvoje učenika u istom trenutku traži poslednje mesto u školskom autobusu.',
       capacity: 6,
-      question: 'Šta servis pamti i šta vraća kada je lista prazna?',
+      question: 'Kako bi servis odlučio čija je rezervacija uspela i šta bi javio drugom učeniku?',
       art: 'web',
     }),
     offer({
@@ -294,10 +295,10 @@ const seed = {
       schedule: 'Subota, 10:00–13:00',
       benefit: 'Vežba dogovora u paru i kratak pregled',
       description:
-        'U paru podelite jedan mali zadatak: ko crta tok, ko proverava da početnik može da ga prati.',
+        'Za odmor treba naručiti 20 sendviča. Dvoje iz odeljenja istovremeno menja spisak.',
       capacity: 12,
       pairs: true,
-      question: 'Kako biste podelili zadatak i kako znate da je tok jasan?',
+      question: 'Kako biste u paru proverili da li su obe izmene ostale na spisku i ko bi šta testirao?',
       art: 'web',
     }),
     offer({
@@ -310,9 +311,9 @@ const seed = {
       schedule: 'Avgust, četiri nedelje',
       benefit: 'Mentorski pregled jedne funkcije proizvoda',
       description:
-        'Izaberi jedan problem korisnika i opiši najmanju verziju proizvoda koja ga rešava.',
+        'Na školskom turniru svi pitaju kada igraju. Organizator ima vremena da posle svakog meča unese samo rezultat.',
       capacity: 6,
-      question: 'Ko ima problem i šta je najmanja stvar koju proizvod radi za njega?',
+      question: 'Kako bi sledeći par saznao da je na redu čim organizator upiše rezultat?',
       art: 'web',
     }),
     offer({
@@ -324,10 +325,11 @@ const seed = {
       location: 'Niš',
       schedule: 'Subota, 12:00–15:00',
       benefit: 'Komentar na skicu ekrana',
-      description: 'Nacrtaj jedan ekran proizvoda i napiši šta korisnik radi na njemu.',
+      description:
+        'Prvi put si u školi domaćinu. Do početka takmičenja imaš minut i tražiš salu 12.',
       capacity: 10,
       pairs: true,
-      question: 'Šta se vidi na ekranu i koji je prvi potez korisnika?',
+      question: 'Šta treba da stane na jedan ekran da takmičar sa ulaza lako pronađe salu 12?',
       art: 'web',
     }),
     offer({
@@ -340,9 +342,9 @@ const seed = {
       schedule: 'Jul, tri nedelje',
       benefit: 'Komentar dizajnera puzzle igara na tvoje pravilo',
       description:
-        'Osmisli pravilo kratke puzzle igre koje se razume bez dugačkog uputstva.',
+        'U lavirintu svaki korak pomera i tvoj odraz u ogledalu. Do izlaza moraju stići oba lika.',
       capacity: 4,
-      question: 'Koje je pravilo i kako igrač shvata da je pogrešio?',
+      question: 'Kako bi prvi potez otkrio pravilo ogledala bez ijedne reči uputstva?',
       art: 'game',
     }),
     offer({
@@ -354,10 +356,11 @@ const seed = {
       location: 'Beograd',
       schedule: 'Nedelja, 11:00–14:00',
       benefit: 'Pregled jednog nivoa sa mentorom',
-      description: 'Složi jedan nivo puzzle igre koji početnik može da završi za nekoliko poteza.',
+      description:
+        'Četiri pločice sa slovima stoje u redu. U jednom potezu možeš da zameniš mesta dvema susednim pločicama.',
       capacity: 8,
       pairs: true,
-      question: 'Koja su prva tri poteza i zašto su baš tim redom?',
+      question: 'Kako da poređaš slova reči IGRA tako da za vraćanje u pravi redosled treba tačno tri poteza?',
       art: 'game',
     }),
     offer({
@@ -370,10 +373,10 @@ const seed = {
       schedule: 'Subota, 10:00–13:00',
       benefit: 'Komentar na ulogu i izgled lika',
       description:
-        'Opiši digitalnog lika za igru ili film: ko je, kako se kreće i po čemu se pamti.',
+        'U nemom filmu dva robota izgledaju isto. Jedan kasni na voz, drugi čeka nekog na peronu.',
       capacity: 8,
       pairs: true,
-      question: 'Ko je lik i po čemu ga gledalac prepoznaje?',
+      question: 'Koji pokret bi odao svakog robota pre nego što se voz pojavi?',
       art: 'game',
     }),
     offer({
@@ -386,9 +389,9 @@ const seed = {
       schedule: 'Avgust, četiri nedelje',
       benefit: 'Mentorski rad na kratkom opisu lika',
       description:
-        'Uz mentora pripremi kratak dosije lika: uloga, glas i jedna emocija koju treba da pokaže.',
+        'Kapitenka je promašila odlučujući šut. Okreće se ekipi i kaže „Vidimo se sutra.“',
       capacity: 4,
-      question: 'Koju emociju lik pokazuje i u kojoj sceni?',
+      question: 'Kako bi istu rečenicu izgovorila kad želi da ohrabri ekipu, a kako kad jedva krije suze?',
       art: 'game',
     }),
     offer({
@@ -401,9 +404,9 @@ const seed = {
       schedule: 'Jul, četiri nedelje',
       benefit: 'Uvid u to kako uređaj javlja da je spreman',
       description:
-        'Opiši kako bi jednostavan uređaj javio korisniku da je uključen, zauzet ili u grešci.',
+        'Školski 3D štampač ima jednu belu lampicu. Nekad je spreman, nekad štampa, a nekad mu ponestane materijala.',
       capacity: 5,
-      question: 'Koja tri stanja uređaj pokazuje i kako ih korisnik razlikuje?',
+      question: 'Kako jednom lampicom pokazati da je štampač spreman, da radi ili da traži još materijala?',
       art: 'web',
     }),
     offer({
@@ -417,7 +420,7 @@ const seed = {
       eligibility: 'Samostalno ili u paru',
       benefit: 'Potvrda učešća i vežba izveštaja o grešci',
       description:
-        'Na primeru izmišljenog uređaja zapiši šta ne radi i korake kojima se to ponavlja.',
+        'Brojač na vratima prijavi samo jednu osobu kad dvoje uđu zajedno. Isprobaj različite razmake i zapiši kada greši.',
       capacity: 12,
       pairs: true,
       art: 'qa',
@@ -432,9 +435,9 @@ const seed = {
       schedule: 'Jun, tri nedelje',
       benefit: 'Mentorski pregled jednog izveštaja o grešci',
       description:
-        'Zamisli alat koji programeru pokazuje zašto je poziv ka serveru pukao, i opiši šta bi prikazao.',
+        'Program šalje fotografiju od 8 MB. Server vraća samo „413“, a dozvoljava najviše 5 MB.',
       capacity: 4,
-      question: 'Šta programer prvo treba da vidi kada poziv ne uspe?',
+      question: 'Šta bi umesto samog broja 413 trebalo da piše u poruci da sledeće slanje fotografije uspe?',
       art: 'web',
     }),
     offer({
@@ -447,10 +450,10 @@ const seed = {
       schedule: 'Subota, 11:00–14:00',
       benefit: 'Vežba čitanja kratkog izveštaja',
       description:
-        'Dobijaš kratak izmišljeni trag greške. Obeleži šta se desilo i šta bi pitao/la dalje.',
+        'U 12.00 stiže jedna prijava. U 12.01 sistem šalje dve potvrde za isto mesto.',
       capacity: 10,
       pairs: true,
-      question: 'Gde u tragu vidiš problem i koje pitanje postavljaš sledeće?',
+      question: 'Koji podatak bi otkrio da li se prijava sačuvala dvaput ili je samo poruka poslata dvaput?',
       art: 'qa',
     }),
     offer({
@@ -463,9 +466,9 @@ const seed = {
       schedule: 'Jul, četiri nedelje',
       benefit: 'Mentorski rad na toku rezervacije',
       description:
-        'Opiši tok u kom neko bira izlet, proverava datum i ostavlja zahtev, bez suvišnih koraka.',
+        'Za izlet ste odabrali subotu. Tek na poslednjem koraku saznajete da tog dana nema mesta.',
       capacity: 5,
-      question: 'Koji korak bi izbacio/la i zašto?',
+      question: 'Gde korisnik prvi put vidi slobodne datume i kako menja termin bez ponovnog unosa podataka?',
       art: 'web',
     }),
     offer({
@@ -477,10 +480,11 @@ const seed = {
       location: 'Beograd',
       schedule: 'Subota, 10:00–13:00',
       benefit: 'Komentar na tri ekrana toka',
-      description: 'Skiciraj tri ekrana: pretraga, izbor i potvrda. Svaki ekran ima jedan zadatak.',
+      description:
+        'Četvoro prijatelja traži zajednički izlet čamcem. Prva ponuda ima samo tri slobodna mesta.',
       capacity: 10,
       pairs: true,
-      question: 'Šta korisnik radi na svakom ekranu i kako zna da je završio?',
+      question: 'Kako da u tri ekrana grupa pronađe i rezerviše četiri mesta na istom čamcu?',
       art: 'web',
     }),
     offer({
@@ -493,9 +497,9 @@ const seed = {
       schedule: 'Avgust, četiri nedelje',
       benefit: 'Mentorski pregled jednog zaključka iz tabele',
       description:
-        'Na maloj izmišljenoj tabeli pronađi jedan obrazac i reci kome bi taj zaključak pomogao.',
+        'U izmišljenoj školi petkom se proda po 80 užina, ostalim danima po 50. Ovog petka pola škole ide na izlet.',
       capacity: 4,
-      question: 'Koji obrazac vidiš i kome on nešto znači?',
+      question: 'Koliko užina predlažeš za petak i koji podatak bi najviše promenio tvoju procenu?',
       art: 'web',
     }),
     offer({
@@ -508,10 +512,10 @@ const seed = {
       schedule: 'Nedelja, 12:00–15:00',
       benefit: 'Vežba objašnjenja brojeva običnim rečima',
       description:
-        'Dobijaš kratku tabelu. Napiši jednu rečenicu koju bi razumeo neko ko ne voli brojeve.',
+        'Na jednu radionicu došlo je 18 od 20 prijavljenih, a na drugu 30 od 50. Obe ekipe tvrde da imaju bolji odziv.',
       capacity: 10,
       pairs: true,
-      question: 'Koja je jedna rečenica zaključka i šta u tabeli je podržava?',
+      question: 'Ko je privukao više ljudi, a ko veći deo prijavljenih? Potkrepi odgovor brojevima.',
       art: 'web',
     }),
     offer({
@@ -524,9 +528,9 @@ const seed = {
       schedule: 'Jul, četiri nedelje',
       benefit: 'Mentorski rad na maloj funkciji',
       description:
-        'Uz mentora opiši jednu funkciju programa: ulaz, rezultat i šta se dešava kada ulaz fali.',
+        'Napiši pravilo za rangiranje na školskom kvizu. Dva tima imaju isti broj bodova, treći još nema rezultat.',
       capacity: 6,
-      question: 'Šta funkcija prima, šta vraća i šta radi kada podatak fali?',
+      question: 'Koje mesto dobija svaki tim ako su rezultati 8, 8 i prazno? Šta se menja ako treći dobije nulu?',
       art: 'web',
     }),
     offer({
@@ -539,10 +543,10 @@ const seed = {
       schedule: 'Subota, 10:00–13:00',
       benefit: 'Pregled stranice koja rešava jedan zadatak',
       description:
-        'Složi stranicu sa jednim zadatkom, naslovom i dugmetom čija namena se vidi bez objašnjenja.',
+        'Na školskom bazaru prodaju se polovni udžbenici. Dvoje učenika želi isti primerak.',
       capacity: 10,
       pairs: true,
-      question: 'Šta dugme radi i kako korisnik zna da je uspeo?',
+      question: 'Šta piše na dugmetu dok je knjiga slobodna, a šta vide ostali čim je neko rezerviše?',
       art: 'web',
     }),
     offer({
@@ -555,9 +559,9 @@ const seed = {
       schedule: 'Jun, tri nedelje',
       benefit: 'Mentorski rad na prototipu stranice',
       description:
-        'Od jedne rečenice o korisniku do kratke stranice koja mu pomaže da završi jedan zadatak.',
+        'U kutiji za izgubljene stvari je pet crnih dukseva. Napravi stranicu za pronalaženje vlasnika.',
       capacity: 5,
-      question: 'Ko je korisnik i koji zadatak završava na stranici?',
+      question: 'Koji detalj duksa treba da vide svi, a koji treba da zna samo vlasnik?',
       art: 'web',
     }),
     offer({
@@ -569,10 +573,11 @@ const seed = {
       location: 'Niš',
       schedule: 'Subota, 11:00–14:00',
       benefit: 'Komentar na skicu i kratak tekst',
-      description: 'Nacrtaj skicu stranice i napiši tri rečenice koje korisnik vidi pre dugmeta.',
+      description:
+        'Poziv za školsku predstavu deli se telefonom. Ulaz je besplatan, ali se mesto rezerviše unapred.',
       capacity: 8,
       pairs: true,
-      question: 'Šta piše iznad dugmeta i zašto je to dovoljno?',
+      question: 'Kako da naslov i tekst na dugmetu objasne da je potrebna rezervacija čak i kad se ulaz ne plaća?',
       art: 'web',
     }),
   ],
@@ -587,7 +592,8 @@ seed.competitions = [
     companyId: 1,
     title: 'Prvi minut igre',
     topic: 'Mobilne igre',
-    criteria: 'Kako igra u prvih 60 sekundi upoznaje igrača sa pravilima?',
+    criteria:
+      'Osmisli trku u kojoj komande otkrivamo tokom vožnje. Pokaži kako igrač u prvom minutu nauči da skrene i zakoči bez čitanja uputstva.',
     reward: 'Razgovor sa dizajnerom igre',
     deadline,
   },
@@ -596,7 +602,8 @@ seed.competitions = [
     companyId: 2,
     title: 'Jasna stranica',
     topic: 'Veb proizvod',
-    criteria: 'Objasni problem i kako početnik proverava da je stranica jasna.',
+    criteria:
+      'Na stranici za školsku razmenu knjiga pokaži kako neko za deset sekundi može da nađe udžbenik za svoj razred i proveri da li je slobodan.',
     reward: 'Pregled prototipa',
     deadline,
   },
@@ -605,7 +612,8 @@ seed.competitions = [
     companyId: 5,
     title: 'Zagonetka za pet minuta',
     topic: 'Puzzle igre',
-    criteria: 'Pravilo mora da se razume bez uputstva.',
+    criteria:
+      'Osmisli zagonetku sa tri prekidača i jednim izlazom. Pokaži kako pogrešan potez otkriva deo pravila, a ne celo rešenje.',
     reward: 'Komentar dizajnera puzzle igara',
     deadline,
   },
@@ -614,7 +622,8 @@ seed.competitions = [
     companyId: 10,
     title: 'Priča iz podataka',
     topic: 'Podaci',
-    criteria: 'Pokaži jedan zaključak i kako si do njega došao/la.',
+    criteria:
+      'Pre promene reda vožnje kasnilo je 6 od 30 autobusa, a posle 8 od 80. Objasni putnicima šta se poboljšalo i šta još treba proveriti.',
     reward: 'Razgovor sa timom za podatke',
     deadline,
   },
@@ -623,7 +632,8 @@ seed.competitions = [
     companyId: 6,
     title: 'Lik koji se pamti',
     topic: 'Digitalni likovi',
-    criteria: 'Lik treba da ima jasnu ulogu u priči.',
+    criteria:
+      'Na tri skice pokaži kako isti lik ulazi u praznu učionicu pre ispita, posle petice i posle jedinice. Koristi govor tela, bez teksta.',
     reward: 'Komentar na skicu lika',
     deadline,
   },

@@ -323,6 +323,28 @@ test('Expo accepts Bearer auth and legacy identity claims cannot switch accounts
   assert.deepEqual((await api(vuk)).saved, []);
 });
 
+test('team portfolio copies go only to the reviewing company and assigned mentor', async (t) => {
+  const { api } = await demo(t);
+  await api(mina, 'profileProject', { title: 'Skica za prijavu' });
+  await api(vuk, 'profile', { school: 'Škola za dizajn', tags: [], interests: [] });
+  await api(mina, 'apply', { id: 1, answer: 'Plan', partner: 2 });
+  assert.deepEqual((await api(company)).applications, []);
+  await api(vuk, 'confirm', { id: 1 });
+  await api(mina, 'profileProject', { title: 'Kasniji rad' });
+  const [{ portfolios }] = (await api(company)).applications;
+  assert.deepEqual(portfolios[0].projects.map((p) => p.title), ['Skica za prijavu']);
+  assert.equal(portfolios[1].school, 'Škola za dizajn');
+  assert.deepEqual((await api('companies-2')).applications, []);
+  await api(company, 'accept', { id: 1, mentorId: 1 });
+  assert.deepEqual((await api(mentor)).rooms[0].portfolios, portfolios);
+  assert.deepEqual((await api('mentors-2')).rooms, []);
+  for (const key of [mina, vuk]) {
+    const view = await api(key);
+    assert.equal(view.applications[0].portfolios, undefined);
+    assert.equal(view.rooms[0].portfolios, undefined);
+    assert.equal(view.rooms[0].body, 'Plan');
+  }
+});
 test('an application delivers the portfolio to the company and mentor live', async (t) => {
   const { api, url, session } = await demo(t);
   await api(mina, 'profile', {
@@ -494,6 +516,19 @@ test('a single dated opening cannot be double booked and completed rooms retain 
   await api(key, 'revise', { id, revision: 'Drugi pokušaj', reason: 'Proba' });
   await api('mentors-2', 'reviewRevision', { id }, 400);
   assert.ok((await api(mentor, 'reviewRevision', { id })).rooms[winner].reviewedAt);
+});
+
+test('escape room playtests keep the puzzle after restart and hide the prediction', async (t) => {
+  const { api, restart } = await demo(t);
+  const idea = { title: 'Poslednja vrata', body: 'Jedan ekran', question: 'Ko bira trag?' };
+  const design = { first: 'Trag', second: 'Probaj opet', prediction: 'second' };
+  await api(mina, 'idea', { ...idea, design: { ...design, scene: 'unknown' } }, 400);
+  await api(mina, 'idea', { ...idea, design: { ...design, scene: 'doors' } });
+  await api(mina, 'inviteTester', { id: 1, studentId: 2 });
+  await restart();
+  assert.deepEqual((await api(vuk)).playtests, [
+    { id: 1, studentId: 1, scene: 'doors', first: 'Trag', second: 'Probaj opet' },
+  ]);
 });
 
 test('first tap is permanent, prediction is hidden and results reach only the assigned mentor', async (t) => {

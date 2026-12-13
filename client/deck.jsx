@@ -65,6 +65,7 @@ function SwipeCard({ offer, company, website, active, depth, onCommit, flyRef, f
 
   useLayoutEffect(() => {
     if (!flipped || !details.current) return;
+    details.current.scrollTop = 0;
     details.current.closest('.deck-block').scrollIntoView({ block: 'start' });
     details.current.focus({ preventScroll: true });
   }, [flipped]);
@@ -130,7 +131,7 @@ function SwipeCard({ offer, company, website, active, depth, onCommit, flyRef, f
         </div>
         <section
           className="deck-back"
-          id="offer-details"
+          id={flipped ? 'offer-details' : undefined}
           aria-label="Detalji prilike"
           aria-hidden={flipped ? undefined : true}
           inert={flipped ? undefined : true}

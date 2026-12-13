@@ -158,7 +158,14 @@ function snapshot(db, me) {
   const notes = db.notes.filter((n) =>
     student ? n.studentId === id : role === 'mentors' && n.mentorId === id,
   );
-  const visibleApplications = applications.map((a) => {
+  // Portfolio copies are for the reviewing company and assigned mentor.
+  function visibleRecord(record) {
+    if (!student || !record.portfolios) return record;
+    const { portfolios, ...shared } = record;
+    return shared;
+  }
+  const visibleApplications = applications.map((application) => {
+    const a = visibleRecord(application);
     const { attachment, shareNotes, ...entry } = a;
     if (student && a.studentId === id) return a;
     if (company && a.status === 'submitted') {
@@ -186,7 +193,8 @@ function snapshot(db, me) {
     offers: db.offers.map((o) => ({ ...o, left: o.capacity - used(db, o) })),
     applications: visibleApplications,
     notes: student ? notes.map(({ id, mentorId, date }) => ({ id, mentorId, date })) : notes,
-    rooms: rooms.map((room) => {
+    rooms: rooms.map((record) => {
+      const room = visibleRecord(record);
       const source = requests.find((r) => r.roomId === room.id);
       const project = find(db.projects, room.projectId ?? source?.projectId);
       return project ? { ...room, question: project.question, ...designResult(project) } : room;
@@ -201,6 +209,7 @@ function snapshot(db, me) {
         .map((p) => ({
           id: p.id,
           studentId: p.studentId,
+          ...(p.design.scene && { scene: p.design.scene }),
           first: p.design.first,
           second: p.design.second,
           choice: p.test.choice,
@@ -509,7 +518,10 @@ function mutate(db, me, b) {
           'Dugmad treba da imaju različite nazive.',
         );
         check(['first', 'second'].includes(b.design.prediction));
+        // Designs saved before the escape room use the original match screen.
+        check(b.design.scene === undefined || b.design.scene === 'doors');
         p.design = { first, second, prediction: b.design.prediction };
+        if (b.design.scene) p.design.scene = b.design.scene;
       }
       if (!b.companyId && !b.competitionId && b.action === 'idea') break;
       const companyId = b.competitionId ? c?.companyId : Number(b.companyId);
@@ -590,6 +602,7 @@ function mutate(db, me, b) {
           );
           check(first !== original.first || second !== original.second, 'Izmeni bar jedno dugme.');
           room.revisedDesign = { first, second };
+          if (original.scene) room.revisedDesign.scene = original.scene;
           room.revision = first + ' / ' + second;
         } else {
           room.revision = field(b.revision);

@@ -43,10 +43,27 @@ async function run() {
       register('Mina', 'students'),
       register('Vuk', 'students'),
     ]);
-    await link(student, /Revanš ili savet/);
-    await click(student, 'Odmah revanš');
-    await click(student, 'Savet');
-    await student.getByLabel('Prvo dugme', { exact: true }).fill('Nova igra');
+    await link(student, /Poslednja vrata, izazov/);
+    const puzzle = (page) => page.locator('.door-words').first();
+    await puzzle(student).waitFor();
+    assert.deepEqual(await puzzle(student).locator('span').allTextContents(), [
+      'SAT', 'VRATA', 'MOST', 'PROZOR',
+    ]);
+    await click(student, 'Pokušaj ponovo');
+    const lockCode = student.getByLabel('Koja šifra otvara vrata?');
+    await lockCode.fill('0000');
+    await click(student, 'Proveri šifru');
+    await student.getByText(/Vrata su još zaključana/).waitFor();
+    await click(student, 'Daj mi trag');
+    await student.getByText(/SAT = 3/).waitFor();
+    assert.equal(await student.getByText(/3546/).count(), 0);
+    await lockCode.fill('3546');
+    await click(student, 'Proveri šifru');
+    await student.getByText(/Vrata su otvorena/).waitFor();
+    await click(student, 'Pokaži šifru');
+    await student.getByText(/Svaka cifra je broj slova/).waitFor();
+    assert.equal(await student.evaluate(() => document.documentElement.scrollWidth), 320);
+    await student.getByLabel('Prvo dugme', { exact: true }).fill('Probaj opet');
     await student.getByLabel('Drugo dugme', { exact: true }).fill('Vidi trag');
     await student.locator('[name=prediction]').selectOption('first');
     await student.locator('[name=body]').fill('Novi igrači');
@@ -58,15 +75,17 @@ async function run() {
     await student.getByLabel('Ko će isprobati ekran').selectOption({ index: 1 });
     await click(student, 'Pošalji poziv za probu');
     await link(peer, 'Isprobaj ekran');
+    await puzzle(peer).waitFor();
     await click(peer, 'Vidi trag');
     await peer.getByText(/Tvoj izbor/).waitFor();
     await peer.reload();
     await peer.getByLabel('Zašto baš to dugme').fill('Treba mi pomoć.');
     assert.equal(await peer.getByText(/Očekivani izbor/).count(), 0);
     await click(peer, 'Pošalji utisak');
-    await peer.getByText('Očekivani izbor · Nova igra').waitFor();
+    await peer.getByText('Očekivani izbor · Probaj opet').waitFor();
     await student.getByText(/Treba mi pomoć/).waitFor();
     await link(company, 'Ideje');
+    await puzzle(company).waitFor();
     await company.locator('[name=feedback]').fill('Uprosti početak.');
     await click(company, 'Pošalji savet');
     await company.getByText('Uprosti početak.').waitFor();
@@ -87,6 +106,7 @@ async function run() {
     await mentor.getByText('Potvrdi termin', { exact: true }).waitFor();
     await link(mentor, 'Termin i razgovor');
     await mentor.getByText('Kako da pomognem početnicima?').waitFor();
+    await puzzle(mentor).waitFor();
     await mentor.getByText(/Treba mi pomoć/).waitFor();
     await click(mentor, 'Potvrdi termin');
     await student.getByLabel('Poruka').fill('Šta dalje?');
@@ -108,6 +128,7 @@ async function run() {
     await click(student, 'Mina');
     await student.getByRole('menuitem', { name: 'Portfolio' }).click();
     await student.getByText('Pokaži mi kako').waitFor();
+    assert.equal(await student.locator('.door-words').count(), 2);
     for (const p of [student, mentor, peer, company]) {
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
     }

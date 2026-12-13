@@ -27,7 +27,7 @@ For a team application, publish an opportunity as the company and register two s
 
 ## Web challenge, testing and mentorship
 
-1. From **Otkrij**, select **Izazov** to open **Revanš ili savet?**, make a choice, predict the beginner result and design two buttons. The example numbers are fictional. Save privately or choose a company to request feedback.
+1. From **Otkrij**, open **Poslednja vrata**. Try the four-word escape room puzzle, ask for a clue or reveal the code. The displayed 30 seconds are part of the scenario. Design two buttons for teammates who disagree about taking help, predict a friend's first tap and save privately or request company feedback.
 2. On the saved idea invite one other student to try the buttons. You can withdraw the invitation until their first tap. They see the test in **Otkrij** and **Ideje**. Their first tap is final. They see the prediction only after explaining the choice. The author and assigned mentors receive the result.
 3. Under **Ideje**, the company can provide advice and assign a mentor now or later. The room shows the question, original design, company advice and any peer result. After confirmation, exchange messages and revise the labels. The portfolio retains both versions and the explanation.
 4. **Mentorstvo** shows pending proposals, unanswered student messages, missing availability and unreviewed revisions. Reply to clear a question and mark revisions reviewed separately. The filter **Čeka me** shows only rooms needing action.
@@ -38,7 +38,7 @@ Mentors publish non-overlapping 30-minute openings using local input. Booking la
 
 In **Otkrij**, tap the info button to flip the current card. Tap it again to flip back, or choose **Prijavi se** on the back to apply. Swipe right to save, left to skip and use the arrow to undo a skip. The web filters also support topic and location.
 
-Open **Portfolio → Uredi profil** to change school, bio, tags and interests. Separate tags and interests with commas. Under **Moji projekti**, students can add, edit or remove a project and include an optional web link. These details are visible only to sessions for that student account. Ideas, competition entries and application solutions stay separate.
+Open **Portfolio → Uredi profil** to change school, bio, tags and interests. Separate tags and interests with commas. Under **Moji projekti**, students can add, edit or remove a project and include an optional web link. Submitting an application shares a copy of these fields and personal projects with the hosting company and, on assignment, the mentor. For a pair this happens for both students when the invited student confirms. Teammates see the shared answer and revision without receiving each other’s profile copies. Later edits leave the submitted copy unchanged. Ideas, competition entries and application solutions stay separate.
 
 **Pitanje dana** is on the top of **Otkrij** and at `/daily`. As a student, answer the multiple-choice question once. The same question is shown to every student for the current date in Europe/Belgrade. Afterward you see whether you were right, a short explanation, and what share of students picked each option. The streak and the total of correct answers stay on **Portfolio**. After your mentor confirms a mentoring time, **Pitaj mentora** posts the question into that room. For mentors, **Mentorstvo** lists how assigned students did on the last seven days.
 
@@ -48,7 +48,7 @@ Open **Portfolio → Uredi profil** to change school, bio, tags and interests. S
 - Send `Authorization: Bearer <token>` for `GET /api`, `POST /api` and logout. Mutations require the signed-in account’s `key` and an `action`. The server checks access in `database.js` and `model.js`.
 - Student snapshots include `profile`. Use `profile` to save `school`, `bio`, `tags` and `interests`. Each list accepts up to 12 strings of 40 characters each. Use `profileProject` with `title`, optional `body` and optional HTTP(S) `url`. Supply the project `id` to edit it or use `removeProfileProject` with its `id` to delete it.
 - For availability, send `addSlot` or `removeSlot` with a UTC ISO `time` including milliseconds. Use a room `id` and `time` for `book`, `approve`, `cancelMeeting`, or `completeMeeting`. The web client includes the previous time or null as `previous` when booking. Use `reviewRevision` with a room ID to acknowledge a revision.
-- An `idea` may include `design` with two labels (`first`, `second`) and a `prediction` of `first` or `second`. Send `inviteTester` or `withdrawTest` with the project ID and `studentId`. The invited student sends `firstTap` with `choice`, then `explainTap` with `reason`, both using the project ID. A company can use `assignMentor` with an answered request ID and `mentorId`. A design revision accepts `first`, `second` and `reason`.
+- An `idea` may include `design` with two labels (`first`, `second`) and a `prediction` of `first` or `second`. Set `design.scene` to `doors` for the escape room. Omitting it keeps the original soccer screen. Send `inviteTester` or `withdrawTest` with the project ID and `studentId`. The invited student sends `firstTap` with `choice`, then `explainTap` with `reason`, both using the project ID. A company can use `assignMentor` with an answered request ID and `mentorId`. A design revision accepts `first`, `second` and `reason`.
 - Connect to `/api/live` over WebSocket and send the token as the first message. The server sends an account-specific snapshot on connection and after each mutation. Both clients reconnect and discard stale snapshots using `version`.
 
 [Product plan](MENTORSTVO-PLAN.md) · [HZS brief](PREZENTACIJAhzs.pdf) · [Earlier audit](MENTORSTVO-AUDIT.md)
@@ -59,9 +59,15 @@ Explore game development, web development and software testing in Serbian, regis
 
 Demo offers use real companies that operate in Serbia, including Nordeus, Vega IT, Levi9, HTEC, Two Desperados, 3Lateral, RT-RK, Tenderly, FishingBooker, Things Solver, Quantox and Eton Digital. Nordeus has the largest share. The programs, mentors and competitions are rehearsal examples for HZS 9, not live job postings. No submission leaves the local app.
 
+## HZS pitch and rehearsal
+
+Open [MENTRO-PITCH.html](MENTRO-PITCH.html) directly in a browser. The slides work offline. Use the arrow keys or swipe to change slides, **F** for fullscreen and **N** for a separate presenter window with the timer, setup, live script and jury questions. Move the notes to a private screen before projecting.
+
+The live demo uses the web app in four tabs. Follow **Priprema za demonstraciju uživo** in the notes to prepare fresh accounts and a separate backup database. Switch to the app on slide 3 and return to slide 4 after showing the portfolio.
+
 ## Additional checks
 
-`npm test` covers HTTP, WebSockets, storage, student profiles and the quiz. Run `node scripts/check-live-load.js` to exercise 101 accounts and 20 live broadcasts in a temporary database.
+`npm test` covers HTTP, WebSockets, storage, student profiles and the quiz. Run `node scripts/check-live-load.js` to exercise 101 accounts and 20 live broadcasts in a temporary database. See the [local ApacheBench and WebSocket results](BENCHMARK.md) for measurements and reproduction steps.
 
 The optional browser checks exercise sign-in, navigation, discovery, profile editing and the live mentoring workflow in separate tabs. Install the browser runner separately to keep app dependencies at their locked versions.
 
@@ -73,6 +79,7 @@ NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-profile.js
 NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-navigation.js
 NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-mentoring.js
 NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-challenge.js
+NODE_PATH=/tmp/korak-checks/node_modules node scripts/check-pitch.js
 ```
 
 With an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable.

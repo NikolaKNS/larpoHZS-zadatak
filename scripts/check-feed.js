@@ -60,12 +60,15 @@ async function checkFeed(browser, width, height) {
     const back = page.locator('#offer-details');
     await back.getByText(first.location, { exact: true }).waitFor();
     assert.equal(await page.locator('.deck-card').count(), 1);
-    assert.equal(await page.locator('.deck-front').count(), 0);
+    assert.equal(await page.locator('.deck-front').getAttribute('aria-hidden'), 'true');
+    assert.equal(await page.locator('.deck-front').evaluate((el) => el.inert), true);
     await back.evaluate(async (details) => {
       await Promise.all(details.getAnimations().map((animation) => animation.finished));
     });
     assert.equal(page.url(), origin + '/');
-    const apply = back.getByRole('link');
+    const site = back.getByRole('link', { name: 'Sajt kompanije' });
+    assert.equal(await site.getAttribute('href'), seed.companies[0].website);
+    const apply = back.getByRole('link', { name: 'Prijavi se' });
     assert.equal(await apply.getAttribute('href'), '/apply/1');
     const header = await page.locator('.top').boundingBox();
     const details = back.locator('.deck-details');

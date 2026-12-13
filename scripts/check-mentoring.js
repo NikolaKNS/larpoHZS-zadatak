@@ -30,15 +30,23 @@ async function run() {
       login('companies-1', '/company', 1280),
       login('mentors-1', '/mentor', 1280),
     ]);
-    await company.getByRole('link', { name: /Pregled i link/ }).click();
+    await company
+      .getByRole('article')
+      .filter({ hasText: 'Dizajn prvog minuta igre' })
+      .getByRole('link', { name: /Pregled i link/ })
+      .click();
     assert.equal(await company.getByLabel('Link za učenike').inputValue(), origin + '/apply/1');
     await company.getByRole('link', { name: /Moje prilike/ }).click();
 
-    await student.locator('[name=answer]').fill('Igrač otkriva pravila kroz prvu zagonetku.');
+    await student.locator('[name=answer]').fill('Koš i saigrač zasvetle kad dodirneš loptu.');
     await student.getByLabel('Prijava u paru').selectOption({ label: 'Vuk' });
+    await student.getByText(/Uz prijavu kompanija dobija kopiju/).waitFor();
     await click(student, 'Pošalji poziv');
+    await partner.getByText(/Uz prijavu kompanija dobija kopiju/).waitFor();
     await click(partner, 'Potvrdi prijavu');
-    await company.getByText(/Koji problem igra rešava/).waitFor();
+    await company.getByText(/Kako da početnik bez teksta/).waitFor();
+    await company.getByText('Portfolio · Mina').waitFor();
+    await company.getByText('Portfolio · Vuk').waitFor();
     await company.getByLabel('Mentor').selectOption({ label: 'Una' });
     await click(company, 'Prihvati');
     await student.getByRole('link', { name: 'Termin i razgovor' }).click();
@@ -56,7 +64,11 @@ async function run() {
     await click(student, 'Promeni predlog');
     await mentor.getByText(next + ' · Čeka tvoju potvrdu').waitFor();
     await mentor.getByRole('link', { name: 'Termin i razgovor' }).click();
-    await mentor.getByText('Tim · Mina i Vuk').waitFor();
+    await mentor.getByText(/^Tim ·/).waitFor();
+    const names = await mentor.locator('strong.people .person').allTextContents();
+    assert.deepEqual(names, ['Mina', 'Vuk']);
+    await mentor.getByText('Portfolio · Mina').waitFor();
+    await mentor.getByText('Portfolio · Vuk').waitFor();
     await click(mentor, 'Potvrdi termin');
     await student.getByText(next + ' · Potvrđeno').waitFor();
     const question = 'Šta se desi ako igrač pogreši?';

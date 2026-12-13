@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
-import { formatDate, kinds, statuses, unavailable } from '../labels';
+import { formatDate, kinds, portfolioNotice, statuses, unavailable } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
 import { BackLink, Button, Choice, Eyebrow, Field, Frame, Monogram, Muted, Panel, Title } from '../ui';
@@ -150,6 +150,7 @@ export function ApplyScreen() {
                   ? `${host} pregleda odgovor i bira učesnike za mentorstvo.`
                   : 'Rezervacija se potvrđuje odmah.'}
             </Muted>
+            <Muted>{portfolioNotice}</Muted>
             <Button
               label={
                 sending ? 'Šaljem…' : partner ? 'Pošalji poziv' : selective ? 'Pošalji prijavu' : 'Rezerviši mesto'

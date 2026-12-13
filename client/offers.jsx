@@ -314,6 +314,14 @@ export function Feed({ savedOnly }) {
     </section>
   );
 }
+function PortfolioNotice() {
+  return (
+    <small>
+      Uz prijavu kompanija dobija kopiju tvog profila i projekata iz odeljka „Moji projekti“.
+      Ako ti dodeli mentora, i on dobija kopiju.
+    </small>
+  );
+}
 export function Apply({ offer: o }) {
   const { students, me, applications, offers, notes, companies } = useApp();
   const [partner, choosePartner] = useState('');
@@ -436,6 +444,7 @@ export function Apply({ offer: o }) {
                     ? host + ' pregleda odgovor i bira učesnike za mentorstvo.'
                     : 'Rezervacija se potvrđuje odmah.'}
             </p>
+            <PortfolioNotice />
             <button className="primary" disabled={!!partner && o.left < 2}>
               {partner ? 'Pošalji poziv' : o.selective ? 'Pošalji prijavu' : 'Rezerviši mesto'}
             </button>
@@ -546,9 +555,12 @@ export function Applications({ company }) {
               <>
                 <RoomLink id={a.roomId} />
                 {recipient && open(o) && o.left >= 2 && (
-                  <button className="primary" onClick={() => act('confirm')}>
-                    Potvrdi prijavu
-                  </button>
+                  <>
+                    <PortfolioNotice />
+                    <button className="primary" onClick={() => act('confirm')}>
+                      Potvrdi prijavu
+                    </button>
+                  </>
                 )}
                 {['submitted', 'registered', 'invited'].includes(a.status) && (
                   <button

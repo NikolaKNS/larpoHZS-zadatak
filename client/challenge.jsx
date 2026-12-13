@@ -1,11 +1,18 @@
 import { useState } from 'react';
 import { byId, Field, Form, Icon, Panel, useApp } from './ui';
 
+const words = ['SAT', 'VRATA', 'MOST', 'PROZOR'];
+const code = words.map((word) => word.length).join('');
+
 export function ChallengeLink() {
   return (
-    <a className="challenge-link" href="/challenge" aria-label="Revanš ili savet, dizajn ekrana posle poraza">
+    <a
+      className="challenge-link"
+      href="/challenge"
+      aria-label="Poslednja vrata, izazov iz dizajna igre"
+    >
       <Icon name="controller" />
-      Revanš ili savet
+      Poslednja vrata
     </a>
   );
 }
@@ -13,10 +20,26 @@ export function ChallengeLink() {
 export function Screen({ design, tap, choice, busy }) {
   return (
     <div className="game-screen">
-      <span>
-        Rival <b>2 : 1</b> Tvoj tim
-      </span>
-      <span>Poraz u poslednjem minutu</span>
+      {design.scene === 'doors' ? (
+        <>
+          <span className="door-clock">
+            Poslednja vrata <b>00:30</b>
+          </span>
+          <span>Tri pogrešna pokušaja. Tim čeka šifru od četiri cifre.</span>
+          <div className="door-words">
+            {words.map((word) => (
+              <span key={word}>{word}</span>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <span>
+            Rival <b>2 : 1</b> Tvoj tim
+          </span>
+          <span>Poraz u poslednjem minutu</span>
+        </>
+      )}
       <div className="screen-actions">
         {['first', 'second'].map((key, index) => {
           const label = design[key] || (index ? 'Drugo dugme' : 'Prvo dugme');
@@ -38,6 +61,57 @@ export function Screen({ design, tap, choice, busy }) {
         })}
       </div>
     </div>
+  );
+}
+
+function Lock() {
+  const [attempt, setAttempt] = useState('');
+  const [hint, showHint] = useState(false);
+  const [wrong, setWrong] = useState(false);
+  const [solved, setSolved] = useState(false);
+  if (solved) return <p role="status">Vrata su otvorena! Šifra je {code}.</p>;
+  return (
+    <form
+      className="stack"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (attempt === code) setSolved(true);
+        else setWrong(true);
+      }}
+    >
+      <label>
+        Koja šifra otvara vrata?
+        <input
+          inputMode="numeric"
+          autoComplete="off"
+          required
+          pattern="[0-9]{4}"
+          maxLength={4}
+          value={attempt}
+          onChange={(event) => {
+            setAttempt(event.target.value);
+            setWrong(false);
+          }}
+        />
+      </label>
+      {wrong && <p role="status">Vrata su još zaključana. Probaj drugu šifru.</p>}
+      {hint && (
+        <p role="status">
+          <strong>
+            {words[0]} = {code[0]}
+          </strong>
+          . Koje su preostale cifre za {words[1]}, {words[2]} i {words[3]}?
+        </p>
+      )}
+      <div className="row">
+        <button className="primary">Proveri šifru</button>
+        {!hint && (
+          <button type="button" className="secondary" onClick={() => showHint(true)}>
+            Daj mi trag
+          </button>
+        )}
+      </div>
+    </form>
   );
 }
 
@@ -161,7 +235,6 @@ export function TestInbox() {
 export function Challenge() {
   const { companies, run } = useApp();
   const [vote, choose] = useState('');
-  const [guess, predict] = useState('');
   const [first, setFirst] = useState('');
   const [second, setSecond] = useState('');
   const [companyId, setCompanyId] = useState('');
@@ -178,7 +251,7 @@ export function Challenge() {
         title: first.trim() + ' / ' + second.trim(),
         body: data.body,
         question: data.question,
-        design: { first, second, prediction: data.prediction },
+        design: { scene: 'doors', first, second, prediction: data.prediction },
       },
       (updated) =>
         (companyId ? '/ideas?sent=1' : '/profile?saved=1') + '#idea-' + updated.projects.at(-1).id,
@@ -193,45 +266,34 @@ export function Challenge() {
       </a>
       <div>
         <p className="eyebrow">Izazov · Dizajn igre</p>
-        <h1>Revanš ili savet?</h1>
-        <p>Šta bi ponudio/la igraču posle poraza? Isprobaj ideju, pa zatraži mišljenje.</p>
+        <h1>Poslednja vrata</h1>
+        <p>
+          Igrate sobu za bekstvo. Na poslednjim vratima pišu četiri reči. Do kraja igre ostalo je 30
+          sekundi. Šta biraš?
+        </p>
       </div>
       <Panel>
         <Screen
-          design={{ first: 'Odmah revanš', second: 'Savet pre revanša' }}
+          design={{ scene: 'doors', first: 'Pokušaj ponovo', second: 'Pokaži šifru' }}
           tap={choose}
           choice={vote}
         />
-        {vote && (
-          <>
-            <p>
-              Tvoj izbor je {vote === 'first' ? 'revanš' : 'savet'}. U izmišljenom testu 60 od 100
-              igra ponovo uz revanš, a 55 uz savet. Šta bolje prolazi kod početnika?
-            </p>
-            <div className="row">
-              {['Revanš', 'Savet'].map((v) => (
-                <button
-                  key={v}
-                  aria-pressed={guess === v}
-                  className={guess === v ? 'primary' : 'secondary'}
-                  onClick={() => predict(v)}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {guess && (
-          <p className="idea-response" role="status">
-            {guess === 'Savet' ? 'Tačno!' : 'Pogledaj rezultate.'} Uz savet se vratilo 20 od 40
-            početnika, a uz revanš samo 10 od 40. Kome je namenjen tvoj ekran?
+        <small>Ovo je trenutak iz igre. Sat miruje dok razmišljaš.</small>
+        {vote === 'first' && <Lock />}
+        {vote === 'second' && (
+          <p role="status" className="idea-response">
+            Šifra je <strong>{code}</strong>. Svaka cifra je broj slova u jednoj reči, redom sleva
+            nadesno.
           </p>
         )}
       </Panel>
-      {guess && (
+      {vote && (
         <Panel>
-          <h2>Dizajniraj svoj ekran</h2>
+          <h2>Ko odlučuje za ceo tim?</h2>
+          <p>
+            Jedan saigrač traži šifru. Drugi kaže „Čekaj, mislim da znam!“ Svi gledate isti ekran.
+            Osmisli dva dugmeta koja bi ponudio timu u tom trenutku.
+          </p>
           <form className="stack" onSubmit={submit}>
             <div className="columns">
               <label>
@@ -253,7 +315,7 @@ export function Challenge() {
                 />
               </label>
             </div>
-            <Screen design={{ first, second }} />
+            <Screen design={{ scene: 'doors', first, second }} />
             <label>
               Šta će drugar prvo pritisnuti?
               <select name="prediction" required>
@@ -262,9 +324,9 @@ export function Challenge() {
                 <option value="second">{second || 'Drugo dugme'}</option>
               </select>
             </label>
-            <Field name="body">Za koga praviš ekran i zašto?</Field>
+            <Field name="body">Šta se dešava posle svakog izbora i kako to pomaže timu?</Field>
             <Field name="question" max={240}>
-              Pitanje za mentora
+              Oko čega se još dvoumiš? Postavi pitanje mentoru.
             </Field>
             <label>
               Kome šalješ ideju?

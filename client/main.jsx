@@ -584,7 +584,7 @@ function App() {
                 {' '}
                 ·{' '}
                 <a className="link" href="/challenge">
-                  Revanš ili savet
+                  Poslednja vrata
                 </a>
               </>
             )}

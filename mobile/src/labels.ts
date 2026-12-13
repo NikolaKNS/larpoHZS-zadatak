@@ -28,6 +28,9 @@ export const roleLabels = {
   mentors: 'Mentori',
 } as const;
 
+export const portfolioNotice =
+  'Uz prijavu kompanija dobija kopiju tvog profila i projekata iz odeljka „Moji projekti“. Ako ti dodeli mentora, i on dobija kopiju.';
+
 export function openOffer(offer: { closed?: boolean; deadline: string }) {
   return !offer.closed && Date.parse(offer.deadline) > Date.now();
 }
