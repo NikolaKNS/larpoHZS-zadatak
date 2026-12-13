@@ -2,8 +2,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatDate } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
+import { ProfileBanner } from '../banner';
 import { Streak } from '../flame';
-import { Avatar, Button, Eyebrow, Frame, Panel, PhotoControls, Tag, Title } from '../ui';
+import { Button, Eyebrow, Frame, Panel, Tag } from '../ui';
 import { colors } from '../theme';
 import { StudentProfile } from './StudentProfile';
 
@@ -16,14 +17,13 @@ export function PortfolioScreen() {
 
   return (
     <Frame>
-      <View style={styles.hero}>
-        <Avatar name={data.me.name} photo={data.me.photo} size={72} />
-        <View style={styles.heroText}>
-          <Title>{data.me.name}</Title>
-          <Text style={styles.role}>Portfolio · učenik</Text>
-          <PhotoControls photo={data.me.photo} />
-        </View>
-      </View>
+      <ProfileBanner
+        name={data.me.name}
+        photo={data.me.photo}
+        banner={data.me.banner}
+        headline={data.profile?.school || 'Učenik'}
+        allowPhoto
+      />
       {data.profile ? <StudentProfile key={data.me.key} profile={data.profile} /> : null}
       {data.daily ? (
         <Panel>

@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useKorak } from '../state';
 import { byId } from '../types';
-import { Avatar, Button, Frame, Panel, PhotoControls, Title } from '../ui';
+import { ProfileBanner } from '../banner';
+import { Button, Frame, Panel } from '../ui';
 import { colors } from '../theme';
 
 export function RoleHome() {
@@ -20,12 +21,13 @@ export function RoleHome() {
 
   return (
     <Frame>
-      <View style={styles.hero}>
-        <Avatar name={data.me.name} photo={data.me.photo} size={72} />
-        <Title>{data.me.name}</Title>
-        {data.me.role === 'mentors' ? <PhotoControls photo={data.me.photo} /> : null}
-        <Text style={styles.detail}>{detail}</Text>
-      </View>
+      <ProfileBanner
+        name={data.me.name}
+        photo={data.me.photo}
+        banner={data.me.role === 'companies' ? byId(data.companies, data.me.id)?.banner || data.me.banner : data.me.banner}
+        headline={detail}
+        allowPhoto={data.me.role === 'mentors'}
+      />
       <Panel>
         <Text style={styles.body}>{copy}</Text>
         <Button label="Promeni demo ulogu" onPress={() => setPicking(true)} />

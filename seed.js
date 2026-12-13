@@ -651,11 +651,17 @@ function portrait(n) {
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
 
-seed.students.forEach((person, index) => {
-  person.photo = portrait(index + 1);
-});
-seed.mentors.forEach((person, index) => {
-  person.photo = portrait(index + 11);
+const bannerPresets = ['violet', 'dawn', 'forest', 'ink', 'sea'];
+function assignLook(list, offset) {
+  list.forEach((person, index) => {
+    person.photo = portrait(offset + index);
+    person.banner = 'preset:' + bannerPresets[(offset + index) % bannerPresets.length];
+  });
+}
+assignLook(seed.students, 1);
+assignLook(seed.mentors, 11);
+seed.companies.forEach((person, index) => {
+  person.banner = 'preset:' + bannerPresets[(index + 2) % bannerPresets.length];
 });
 
 module.exports = seed;

@@ -1,8 +1,8 @@
 export type Role = 'students' | 'companies' | 'mentors';
 
-export type Me = { role: Role; id: number; name: string; key: string; photo?: string };
+export type Me = { role: Role; id: number; name: string; key: string; photo?: string; banner?: string };
 
-export type Person = { id: number; name: string; photo?: string };
+export type Person = { id: number; name: string; photo?: string; banner?: string };
 
 export type Company = Person & { website?: string };
 

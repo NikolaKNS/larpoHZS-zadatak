@@ -132,9 +132,9 @@ export function Link({ href, children }) {
     </a>
   );
 }
-export function Panel({ children, id }) {
+export function Panel({ children, id, className = '' }) {
   return (
-    <article id={id} className="stack panel">
+    <article id={id} className={'stack panel' + (className ? ' ' + className : '')}>
       {children}
     </article>
   );

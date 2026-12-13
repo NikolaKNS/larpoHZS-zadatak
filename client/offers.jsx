@@ -19,6 +19,7 @@ import {
   PublishFields,
   PortfolioBrief,
 } from './ui';
+import { ProfileHeader } from './banner';
 import { ChallengeLink } from './challenge';
 import { NextSteps } from './meetings';
 import { DailyCard } from './daily';
@@ -459,6 +460,11 @@ export function Applications({ company }) {
           <Link href="/company/new">Nova prilika</Link>
         </div>}
       </div>
+      {company && (
+        <Panel className="cover-card">
+          <ProfileHeader name={me.name} banner={me.banner} headline="Kompanija" />
+        </Panel>
+      )}
       {company &&
         offers
           .filter((o) => o.companyId === me.id)
