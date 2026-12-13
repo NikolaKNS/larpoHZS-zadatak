@@ -63,7 +63,7 @@ Demo offers use real companies that operate in Serbia, including Nordeus, Vega I
 
 Open [MENTRO-PITCH.html](MENTRO-PITCH.html) directly in a browser. The slides work offline. Use the arrow keys or swipe to change slides, **F** for fullscreen and **N** for a separate presenter window with the timer, setup, live script and jury questions. Move the notes to a private screen before projecting.
 
-The live demo uses the web app in four tabs. Follow **Priprema za demonstraciju uživo** in the notes to prepare fresh accounts and a separate backup database. Switch to the app on slide 3 and return to slide 4 after showing the portfolio.
+The live demo uses the web app in four tabs. Follow **Priprema za demonstraciju uživo** in the notes to prepare fresh accounts and a separate backup database. Switch to the app on slide 4 at 02:10 and return to slide 5 at 06:10 after showing the portfolio.
 
 ## Additional checks
 

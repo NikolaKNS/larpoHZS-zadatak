@@ -83,8 +83,14 @@ async function run() {
     const [notes] = await Promise.all([deck.waitForEvent('popup'), deck.keyboard.press('n')]);
     notes.setDefaultTimeout(7000);
     await notes.locator('#start').click();
+    const slide = deck.locator('section:visible');
+    await slide.getByRole('heading', { name: 'Mentro', exact: true }).waitFor();
+    await slide.getByText(/Srednjoškolci i studenti/).waitFor();
     await deck.keyboard.press('ArrowRight');
     await notes.keyboard.press('ArrowRight');
+    await slide.getByText('Kompanija zadaje problem').waitFor();
+    await slide.getByText('Učenik ili student predlaže projekat').waitFor();
+    await deck.keyboard.press('ArrowRight');
     await notes.getByText(/Demonstracija uživo/).waitFor();
     assert.equal(
       await deck.locator('section:visible h2').textContent(),
@@ -142,23 +148,33 @@ async function run() {
     await filip.getByText(reason).waitFor();
     await tara.getByText(revision).waitFor();
     assert.equal(await studio.getByText(reply).count(), 0);
-    for (let i = 4; i <= 9; i++) {
+    for (let i = 5; i <= 12; i++) {
       await deck.keyboard.press('ArrowRight');
-      assert.equal(await notes.locator('#page').textContent(), i + ' / 9');
+      assert.equal(await notes.locator('#page').textContent(), i + ' / 12');
       await notes.locator('article h2').first().waitFor();
-      const slide = deck.locator('section:visible');
-      if (i === 4) {
+      if (i === 5) {
         await slide.getByText(reply, { exact: false }).waitFor();
         await slide.getByText('SAT = 3').waitFor();
-      } else if (i === 5) {
-        await slide.getByText('Kompanija zadaje problem').waitFor();
-        await slide.getByText('Učenik predlaže projekat').waitFor();
-      } else if (i === 6) {
+      } else if (i === 7) {
         await slide.getByText('Pitanje dana', { exact: true }).waitFor();
         await slide.getByText(/Pitaj mentora/).waitFor();
+      } else if (i === 9) {
+        await slide.getByText(/sponzorisale radionice.*besplatno/).waitFor();
+      } else if (i === 11) {
+        await slide.getByText('Tim Larpo', { exact: true }).waitFor();
+        assert.deepEqual(await slide.getByRole('listitem').allTextContents(), [
+          'Nikola Kolarović',
+          'Miloš Vuksan',
+          'Nikola Gnjatović',
+        ]);
+      } else if (i === 12) {
+        await slide.getByText(/Jedna škola i dve kompanije/).waitFor();
       }
     }
     await deck.locator('section:visible').getByText('Poslednja vrata').waitFor();
+    await notes.getByText('Pitanja žirija posle desetog minuta').click();
+    await notes.getByRole('heading', { name: /selekcije za Hakaton/ }).waitFor();
+    await notes.getByRole('heading', { name: /studenti fakulteta/ }).waitFor();
     assert.deepEqual(errors, []);
     console.log('Live messages, revision, reason and Filip portfolio passed with no page errors');
   } finally {

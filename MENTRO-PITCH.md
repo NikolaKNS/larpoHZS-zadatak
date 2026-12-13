@@ -1,125 +1,274 @@
 # Mentro | Kako prepoznati talenat pre prvog CV-ja?
 
-HZS 9 · Mentorstvo 2.0 · Beleške za izlagače
+**Tim Larpo** — Nikola Kolarović, Miloš Vuksan i Nikola Gnjatović
+
+HZS 9 · Mentorstvo 2.0 · [Prezentacija](MENTRO-PITCH.html)
 
 ## Kratak govor | 45 sekundi
 
-Zamislite da danas ocenjujete naš tim samo na osnovu biografija. Kako biste znali šta umemo da napravimo zajedno?
+Da danas ocenjujete naš tim samo na osnovu biografija, šta biste propustili da vidite?
 
-Napravili smo Mentro da bi i srednjoškolac sa praznim CV-jem mogao da pokaže kako razmišlja. Kompanija postavi stvaran problem. Učenici predlože rešenje, a odabrani timovi sa mentorom preispituju svoju ideju. U portfoliju im ostaju obe verzije i objašnjenje šta su promenili i zašto.
+Mentro povezuje srednjoškolce i studente sa mentorima iz kompanija. Mogu da se prijave za radionicu ili da kompaniji pošalju svoju ideju. Prvi pokušaj daje mentoru povod za razgovor. Posle razgovora tim u portfoliju čuva obe verzije i objašnjava zašto je promenio odluku.
 
-Tako već u srednjoj školi dobijamo više prilika da učimo od ljudi iz struke. Kompanije uz mali trošak istražuju inovativna rešenja i rano prepoznaju mlade talente po tome kako uče.
+Kompanija tako upoznaje mlade kroz rad i čuje predloge kojih se njen tim možda nije setio. Za prvu radionicu tražimo jednu školu i dve kompanije. Predlažemo da kompanije sponzorišu radionice kako bi učešće bilo besplatno.
 
 ## Plan nastupa | 10 minuta sa demonstracijom
 
-**00:00–00:45 · Slajd 1 · Šta biste propustili da vidite?** Izgovorite kratak govor. Posle prvog pitanja napravite pauzu. Na slajdu je samo prazan CV sa imenom šesnaestogodišnje Ive.
+Otvorite prezentaciju u pregledaču. Taster **N** otvara beleške i sat, a **F** uključuje ceo ekran. Demonstracija u četiri kartice traje od **02:10 do 06:10**. Na slajdu 4 pređite u aplikaciju. Posle portfolija vratite se na slajd 5.
 
-**00:45–01:40 · Slajd 2 · Prvi razgovor sa mentorom.** „Iva voli igre. Nikad nije radila sa mentorom. Kome da se obrati i šta uopšte da ga pita?“ Pokažite kako se „Želim da pravim igre“ pretvara u „Kako da pomognem početniku koji je upravo promašio penal?“
+| Vreme | Slajd | Tema |
+| --- | --- | --- |
+| 00:00–00:20 | 1 | Mentro i prazan CV |
+| 00:20–00:50 | 2 | Problem učenika i mentora |
+| 00:50–01:35 | 3 | Ko može da pokrene projekat i kako |
+| 01:35–06:10 | 4 | Glasanje i demonstracija uživo |
+| 06:10–06:55 | 5 | Šta učenici i kompanija dobijaju |
+| 06:55–07:20 | 6 | Prednost u odnosu na čet i kalendar |
+| 07:20–07:45 | 7 | Pitanje dana i motivacija |
+| 07:45–08:15 | 8 | Tehnologija i lokalni test |
+| 08:15–08:50 | 9 | Sponzorstvo i prve škole |
+| 08:50–09:20 | 10 | Plan provere s učenicima i kompanijama |
+| 09:20–09:35 | 11 | Tim Larpo |
+| 09:35–10:00 | 12 | Poziv na saradnju |
 
-**01:40–02:30 · Slajd 3 · Šta biste ponudili igraču?** „Gubite 2:1. U poslednjem minutu promašujete penal. Ko bi odmah tražio revanš, a ko bi prvo pogledao savet?“ Tražite glasanje rukom. „A šta biste ponudili nekome ko igra prvi put?“ Pređite na radionicu u veb aplikaciji.
+## Govor i uputstva za demonstraciju
 
-**02:30–06:45 · Demonstracija uživo.** Iva i Filip se prijavljuju u paru. Studio bira tim, Tara potvrđuje termin, a jedno pitanje menja njihov predlog. Završite prikazom portfolija.
+### Slajd 1 | 00:00–00:20 Šta nedostaje u Ivinom CV-ju?
 
-**06:45–07:45 · Slajd 4 · Šta se promenilo?** Uporedite dva predloga. Objasnite šta su učenici naučili i na osnovu čega mentor može da prepozna potencijal.
+Mi smo tim Larpo. Ako biste Ivu procenili samo po ovom CV-ju, šta biste propustili da vidite?
 
-**07:45–08:30 · Slajd 5 · Kako radi Mentro?** Objasnite kako se poruka pojavila u drugoj kartici. Prikažite rezultat lokalnog testa sa 101 nalogom.
+> Pokažite prazno mesto za projekte. Zastanite.
 
-**08:30–09:35 · Slajd 6 · Koliko košta jedna radionica?** Predložite pilot sa školom i dve kompanije. Pokažite računicu i recite po čemu biste znali da vredi ponoviti radionicu.
+Mentro povezuje srednjoškolce i studente sa mentorima iz kompanija kroz rad na stvarnim problemima.
 
-**09:35–10:00 · Završnica.** Vratite se na Ivin CV, sada sa prvim projektom. Završite pozivom na saradnju. Pitanja žirija slede posle desetog minuta.
+### Slajd 2 | 00:20–00:50 Problem za obe strane
 
----
+Zamislite Ivu. Ima šesnaest godina i želi da pravi igre. Nikad nije radila s mentorom. Šta da napiše posle „Možete li da mi pomognete?“
 
-# Demonstracija uživo | 4 minuta i 15 sekundi
+Tara iz studija za igre želi da pomogne, ali iz praznog CV-ja teško može da proceni šta Iva već ume i oko čega se dvoumi.
 
-Uloge u četiri kartice pregledača redom su Iva, Filip, Studio Kadar i mentorka Tara. Svi podaci su izmišljeni. Jedna osoba upravlja aplikacijom dok druga govori.
+### Slajd 3 | 00:50–01:35 Rešenje i korisnici
 
-## 02:30–03:15 | Tim šalje prvi predlog
+Kompanija može da uporedi predloge više timova. I studenti mogu da se prijave, dobiju mentora i grade portfolio.
 
-**Iva** otvara prijavu za radionicu „Posle promašenog penala“. Pročitajte pripremljeni odgovor. „Ponudili bismo revanš ili kratak savet kako da igrač bolje šutira.“ U polju **Prijava u paru** bira Filipa i klikne na **Pošalji poziv**. Filip u odeljku **Moje prijave** bira **Potvrdi prijavu**.
+A ako nema konkursa? Iva igra u autobusu bez zvuka i propušta trag. Preko kartice „Ideje“ predlaže studiju da svetlo zatreperi u istom ritmu. Studio može da joj odgovori i dodeli mentora.
 
-„Ovo je prvi rad našeg tima. Da bismo počeli, bilo je dovoljno da objasnimo jednu odluku u igri.“
+Pogledajmo sada kako Studio Kadar pokreće radionicu. Dizajneri znaju svaku šifru napamet. Kako da procene kad novom igraču treba pomoć?
 
-## 03:15–03:50 | Studio bira tim
+> Radionica i nalozi su izmišljeni. Dodela mentora znači podršku za dalji rad na ideji.
 
-**Studio Kadar** otvara **Prilike → Pristigle prijave**. Pročitajte odgovor, u polju **Mentor** izaberite Taru i kliknite na **Prihvati**.
+### Slajd 4 | 01:35–02:10 Glasanje rukom
 
-„Pozvali bismo ih zato što su primetili da jedan igrač želi novu šansu, a drugi želi da razume grešku. Sada nas zanima kako će tu ideju razviti.“
+U sobi za bekstvo ostalo vam je trideset sekundi. Na poslednjim vratima četiri reči kriju šifru. Tri puta ste pogrešili.
 
-## 03:50–04:35 | Tim i mentorka dogovaraju termin
+Ko bi pokušao još jednom? A ko bi tražio da igra pokaže šifru?
 
-**Iva** otvara **Moje prijave → Termin i razgovor**, bira slobodan termin od 30 minuta i klikne na **Predloži termin**. **Tara** otvara **Mentorstvo → Termin i razgovor**. Pokažite da već vidi pitanje i prvi odgovor tima. Kliknite na **Potvrdi termin**.
+> Tražite da glasaju rukom. Ako je neko već rešio zagonetku, zamolite ga da sačuva odgovor za kasnije.
 
-„Tara već zna gde je tim stao. Čim potvrdi termin, mogu da počnu razgovor.“
+Pogledajmo prijavu Ive i Filipa. Svi nalozi su izmišljeni.
 
-## 04:35–05:30 | Pitanje koje menja rešenje
+### 02:10–06:10 Demonstracija uživo
 
-**Filip** otvara **Termin i razgovor** i šalje poruku „Da li je dovoljan savet o tome kako da šutiram?“ **Tara** odgovara „Koliko dugo igrač mora da čeka da bi isprobao savet?“ Pokažite pristiglu poruku na Ivinom ekranu.
+> Ostavite slajd 4 otvoren. Pređite u pripremljen prozor sa četiri kartice. Jedna osoba govori, druga upravlja aplikacijom.
 
-„Ako mora da igra celu novu utakmicu, možda više neće ni dobiti penal.“ Zastanite da žiri sam uoči problem.
+#### 02:10 Prvi pokušaj
 
-## 05:30–06:45 | Druga verzija u portfoliju
+> Iva pokazuje pripremljeni odgovor. U polju **Prijava u paru** bira Filipa i klikne na **Pošalji poziv**. Filip u odeljku **Moje prijave** bira **Potvrdi prijavu**.
 
-**Iva** u polje **Izmenjeno rešenje** upisuje „Uz revanš nudimo opciju ‘Ponovi penal’. Igrač dobija jedan savet i odmah ponavlja isti šut.“ U polje **Zašto?** upisuje „Može odmah da proveri šta je naučio, bez čekanja na sledeću utakmicu.“ Klikne na **Sačuvaj u portfolio**.
+Evo njihovog predloga. „Posle treće greške ponudili bismo dva dugmeta, ‘Pokušaj ponovo’ i ‘Pokaži šifru’, da tim stigne do izlaza.“
 
-**Filip** otvara **Portfolio**. Pokažite početni predlog, izmenu i razlog. „Tara nam je postavila jedno pitanje. Do ideje da ponovimo penal došli smo sami.“ Ostavite obe verzije na ekranu nekoliko sekundi.
+Filip može da pročita šta Iva šalje u njihovo ime. Tek kad on potvrdi, studio dobija zajednički odgovor i kopiju podataka iz oba profila.
 
----
+#### 02:50 Zašto baš ovaj tim?
 
-# Posle demonstracije | Šta žiri treba da zapamti
+> Studio Kadar otvara **Prilike**. Pod **Pristigle prijave** pokažite odgovor i opciju **Odbij uz predlog**. U polju **Mentor** izaberite Taru i kliknite na **Prihvati**.
 
-## 06:45–07:45 | Kako se prepoznaje talenat
+Zašto baš njih? Odredili su kada se pomoć pojavljuje i ostavili igračima izbor. Tara sada ima konkretan predlog o kojem može da razgovara s njima.
 
-**Na slajdu** stavite „Pročitaj savet“ i „Odmah ponovi isti penal“ jedno pored drugog. Ispod napišite pitanje „Šta bismo sledeće proverili?“
+Šta ako studio odbije prijavu? Tada mora da napiše predlog za tim. Učenicima prvi rad ostaje u portfoliju.
 
-„Prvi predlog je bio da igrač pročita savet. U drugom može odmah da ga primeni. Iva i Filip su upravo uradili ono što žele da omoguće igraču. Dobili su povratnu informaciju i odmah su je primenili.“
+#### 03:20 Tarinih pola sata
 
-„Tako zamišljamo skauting mladih talenata. Tim ume da preispita pretpostavku i obrazloži novu odluku. Sledeće bismo proverili koliko početnika posle ponovljenog penala poželi da igra još jednu utakmicu.“
+> Iva iz **Moje prijave** otvara **Termin i razgovor**. Bira slobodan termin od 30 minuta i klikne na **Predloži termin**. Tara u odeljku **Mentorstvo** pokazuje filter **Čeka me**. Otvorite **Termin i razgovor**, pokažite prvi predlog i kliknite na **Potvrdi termin**.
 
-**Šire mogućnosti.** Učenici mogu da otkriju prakse, radionice i takmičenja ili da pošalju sopstvenu ideju na savet. Učenik zadržava prvi odgovor u portfoliju čak i ako ga kompanija ne odabere. Mentor kroz filter **Čeka me** prati pitanja i izmene više timova.
+Kad Iva predloži termin, Mentro ga čuva za njen tim dok Tara ne odgovori.
 
-## 07:45–08:30 | Kako je poruka stigla do Ive
+Ako Tara vodi više timova, pod „Čeka me“ vidi ko čeka potvrdu, kome duguje odgovor i čiju izmenu treba da pogleda.
 
-„Veb aplikaciju smo napravili u Reactu. Mobilna verzija koristi React Native i Expo. Obe koriste isti Node.js server i SQLite bazu. Server proverava ko ima pristup razgovoru i da li je termin slobodan. WebSocket veza omogućava da Iva odmah vidi Tarin odgovor.“
+Ovde već ima zadatak i prvi pokušaj. Čim potvrdi termin, mogu da razgovaraju, čak i pre sastanka.
 
-**Na slajdu** prikažite 101 istovremeno povezan testni nalog, 20 objava i 2.020 proverenih ažuriranja bez greške. Test je izveden lokalno. Merili smo isporuku objava, a uticaj mentorstva tek treba proveriti sa učenicima.
+#### 04:00 Pitanje koje menja rešenje
 
-## 08:30–09:35 | Koliko košta jedna radionica?
+> Filip iz **Moje prijave** otvara **Termin i razgovor**. Pošaljite sledeće dve poruke kao Filip i Tara. Pročitajte ih naglas.
 
-„Zamislite da studio želi da otkrije zašto početnici odustaju posle poraza. Jednim zadatkom može da prikupi dvanaest različitih predloga i izdvoji četiri tima za mentorstvo. Tako uz mali početni trošak bira koje ideje vredi dalje testirati.“
+**Filip** „Ako ja zatražim šifru, videće je i Iva. Šta ako ona želi još jedan pokušaj?“
 
-**Procena za radionicu.** Pregled 12 prijava po 5 minuta traje 60 minuta. Dva mentora se pripremaju po 10 minuta. Četiri tima dobijaju po 40 minuta za prvi odgovor, sastanak i osvrt. Ukupno je to 4 sata rada zaposlenih, uz dodatno vreme za organizaciju.
+**Tara** „Šta želite da igrači sami otkriju?“
 
-**Predlog pilota.** Jedna škola i dve kompanije. Beležimo koliko se učenika prvi put susreće sa mentorom, koliko vremena kompanije ulože i koje ideje bi dalje testirale. Cilj je da održimo četiri mentorska razgovora i dobijemo najmanje dve izmene koje timovi umeju da obrazlože.
+> Pokažite poruku na Ivinom ekranu. Sačekajte tri sekunde pre objašnjenja.
 
-## 09:35–10:00 | Poslednje reči
+Zamislite da ste na korak od rešenja. Neko pored vas pritisne „Pokaži šifru“. Vrata su otvorena. Da li biste imali osećaj da ste rešili zagonetku?
 
-„Na početku ste videli prazan CV. Sada znate kako Iva i Filip razmišljaju kada im neko postavi dobro pitanje. Pozivamo Nordeus fondaciju i FON da nam pomognu da povežemo jednu školu i dve kompanije za prvu radionicu. Hajde da mladima damo priliku da pokažu talenat dok još otkrivaju u čemu su dobri.“
+#### 04:55 Odluka tima
 
----
+> Iva unosi dve rečenice u **Izmenjeno rešenje**, zatim obrazloženje u **Zašto?** i bira **Sačuvaj u portfolio**.
 
-# Priprema za nastup | Proba i pitanja žirija
+„Predlažemo dugme ‘Daj mi trag’. Tek kad oba igrača potvrde da žele pomoć, na ekranu se pojavi SAT = 3.“
 
-## Pre nego što uključite projektor
+„Tako niko ne može da pokvari drugom pokušaj. Zajedno otkrivaju pravilo i preostale tri cifre.“
 
-**Pokretanje.** Iz korena projekta, uz Node.js 24 ili noviji i instalirane zavisnosti, pokrenite sledeću komandu. Za svaku punu probu upotrebite novo ime baze. Tim može samo jednom da sačuva izmenu.
+> Filip u meniju sa svojim imenom otvara **Portfolio**. Spustite se do naslova radionice. Ostavite obe verzije i razlog na ekranu nekoliko sekundi.
 
-`KORAK_DEMO=0 KORAK_DB_FILE=proba-1.sqlite3 npm start`
+Pogledajte šta su promenili. U prvoj verziji tim može da preskoči zagonetku. U drugoj dobija mali trag. Da vidimo da li je i vama dovoljan.
 
-**Nalozi.** Otvorite http://127.0.0.1:8011/ u četiri odvojene kartice. Izaberite **Registracija** i napravite izmišljene naloge za Ivu, Filipa i Studio Kadar. U nalogu studija otvorite **Pozovi mentora**. Kod iskoristite pri registraciji Tare u četvrtoj kartici.
+> U 06:10 vratite se u prozor prezentacije i pređite na slajd 5.
 
-**Dostupnost.** Tara otvara **Mentorstvo → Moji termini** i dodaje dva buduća termina bez preklapanja. Studio bira **Prilike → Nova prilika** i objavljuje radionicu „Posle promašenog penala“. Unesite budući rok, najmanje dva mesta i označite **Prijave u paru**.
+### Slajd 5 | 06:10–06:55 Šta su dobili tim i studio?
 
-**Pitanje za selekciju.** Upišite „Kako biste pomogli početniku koji je promašio penal i izgubio 2:1?“ Ovo polje uključuje izbor timova. Otvorite **Pregled i link za učenike** i kopirajte link u Ivinu karticu. Pripremite prvi odgovor bez slanja. Filip otvara **Moje prijave**, studio **Prilike**, a Tara **Mentorstvo**.
+Ako je SAT tri, koja je šifra?
 
-**Rezervni plan.** Unapred pripremite drugu radionicu sa prihvaćenim timom i slobodnim terminom. Ako prijava zapne, nastavite uživo od zakazivanja. Sačuvajte vreme za poruku, izmenu i portfolio. Pravila HZS-a isključuju snimak demonstracije.
+> Sačekajte pet sekundi. Ako niko ne odgovori, pitajte koliko slova ima reč VRATA. Pozovite nekoga da objasni pravilo.
 
-## Kratki odgovori za žiri
+Tri, pet, četiri, šest. Broj slova u svakoj reči.
 
-**Kako znate da bi učenici ovo koristili?** Ako ste već razgovarali sa učenicima, na drugom slajdu navedite koliko ih je bilo, jednu konkretnu prepreku i šta ste zbog nje promenili. U projektu nema dokumentovanih rezultata takvog istraživanja. U prvom testu pratili bismo da li bar pet od šest učenika za dva minuta samostalno pronađe odgovarajuću priliku.
+**Tara je učenicima dala upravo ono što su oni ponudili igračima. Jedan trag.**
 
-**Šta kompanija dobija, a šta pripada učeniku?** Kompanija upoznaje tim kroz poslati rad i dobija ideje za dalju proveru. Predlažemo da rad ostane učenicima, a da se svaka komercijalna upotreba posebno dogovori i plati. Ušteda dolazi od ranog ispitivanja ideja.
+> Zastanite posle reči „trag“.
 
-**Kako štitite maloletnike?** Prototip ima registraciju, prijavu i prava pristupa po ulozi. Za pravi pilot predviđamo proveru mentora, nadzor škole i način prijave problema. Na sceni koristimo samo izmišljene naloge.
+Studio je pitao kada da ponudi pomoć. Filip je primetio da jedan igrač može drugom da pokvari igru. Studio sada može da testira šta se menja kada oboje odlučuju.
 
-**Zašto bi se mentor vratio?** Pre sastanka vidi šta je tim već pokušao. Posle sastanka vidi šta je tim promenio. U pilotu bismo proverili da li bi mentor ponovio radionicu uz isti utrošak vremena.
+### Slajd 6 | 06:55–07:20 Prednost u odnosu na postojeće alate
+
+U grupnom četu Tara bi tražila poslednju verziju među porukama. Ovde odmah vidi koji tim čeka njen osvrt i šta je promenio. A kad Ivu sledeći put neko pita šta ume, ona ima rad koji može da pokaže.
+
+### Slajd 7 | 07:20–07:45 Razlog za povratak
+
+Recimo da Iva šest dana zaredom odgovara tačno. Sutra može da dostigne treći nivo. A ako pogreši, može da pročita objašnjenje, uporedi svoj odgovor s drugima i pita Taru kako da sačuva redosled komandi u svojoj igri.
+
+### Slajd 8 | 07:45–08:15 Šta smo tehnički proverili?
+
+Veb i mobilna aplikacija koriste isti Node.js server. On proverava pristup i preko WebSocket veze šalje poruke timu i mentorki.
+
+Odvojeno smo lokalno proverili objave takmičenja. Svaki od 101 povezanog testnog naloga primio je svih 20 objava. To je 2.020 ažuriranja bez greške.
+
+### Slajd 9 | 08:15–08:50 Prvi partneri i model finansiranja
+
+Predlažemo da kompanije sponzorišu radionice. Srednjoškolci i studenti učestvuju besplatno, a kompanije upoznaju mlade kroz rad i dobijaju predloge koje mogu dalje da provere.
+
+Prve timove pozvali bismo preko škole. Za dvanaest prijava i rad sa četiri tima procenjujemo ukupno četiri sata rada zaposlenih, plus organizaciju. Spremnost kompanija da plate tek treba proveriti.
+
+> Računicu ostavite za pitanja. Četiri sata su procena vremena za obe kompanije zajedno.
+
+### Slajd 10 | 08:50–09:20 Plan provere
+
+Još nismo sproveli istraživanje. Prvo bismo pozvali šest učenika, bar četvoro bez iskustva s mentorom. Pratili bismo i ko se vraća na Pitanje dana.
+
+Na zasebnoj radionici proverili bismo umeju li timovi da obrazlože izmene i žele li obe kompanije da nastave saradnju.
+
+### Slajd 11 | 09:20–09:35 Ko stoji iza Mentra?
+
+Zajedno smo napravili prototip. Pre rada s maloletnicima želimo da sa školom dogovorimo proveru mentora, nadzor i način da učenik prijavi problem.
+
+### Slajd 12 | 09:35–10:00 Poziv na saradnju
+
+Na početku ste videli prazan CV. Šta sada znate o Ivi?
+
+> Pogledajte publiku. Kratko zastanite.
+
+Iva ume da obrazloži svoju odluku. Studio ima novu ideju za probu.
+
+Pozivamo Nordeus fondaciju i FON da nas povežu sa jednom školom i dve kompanije za prvu radionicu.
+
+> Ostavite Ivin projekat na ekranu tokom pitanja žirija. CV ilustruje šta je Iva naučila. Aplikacija čuva rad u portfoliju.
+
+## Priprema za demonstraciju uživo
+
+Otvorite beleške na drugom ekranu pre povezivanja projektora. Strelice menjaju slajd iz oba prozora. U glavnom prozoru F uključuje ceo ekran, N otvara beleške. Pokrenite sat na početku govora. Demonstracija počinje na četvrtom slajdu. Sat nastavlja da radi dok koristite aplikaciju.
+
+1. Uz Node.js 24 ili noviji prvo instalirajte zavisnosti sa `npm ci`. Iz korena projekta pokrenite `KORAK_DEMO=0 KORAK_DB_FILE=proba-1.sqlite3 npm start`. Za svaku probu upotrebite novo ime baze. Tim može da sačuva samo jednu izmenu po razgovoru.
+
+2. Otvorite [lokalni Mentro](http://127.0.0.1:8011/) u četiri zasebne kartice. Preko **Registracija** napravite izmišljene naloge redom za Ivu i Filipa kao učenike i Studio Kadar kao kompaniju. U meniju studija otvorite **Moj nalog**, zatim **Pozovi mentora**. Kod unesite pri registraciji Tare kao mentora u četvrtoj kartici.
+
+3. Tara u odeljku **Mentorstvo** otvara **Moji termini** i dodaje dva buduća termina od 30 minuta bez preklapanja.
+
+4. Studio otvara **Prilike** i bira **Nova prilika**. Naslov je „Poslednja vrata“, tema „Dizajn igara“, vrsta „Radionica“. U polje **Opis** upišite „Na vratima piše SAT, VRATA, MOST, PROZOR. Ekipa traži šifru od četiri cifre i svi gledaju isti ekran.“ Unesite budući rok, lokaciju, termin i bar dva mesta. Kao pogodnost upišite razgovor sa mentorom. Uključite **Prijave u paru**.
+
+5. Obavezno popunite **Pitanje za selekciju** da bi studio mogao da bira tim. „Igrači su tri puta pogrešili. Ostalo je 30 sekundi. Kada biste im ponudili pomoć i kakvu?“ Kliknite na **Objavi**.
+
+6. Preko **Pregled i link za učenike** kopirajte link u Ivinu karticu. Unesite „Posle treće greške ponudili bismo dva dugmeta, ‘Pokušaj ponovo’ i ‘Pokaži šifru’, da tim stigne do izlaza.“ Sačekajte nastup pre slanja. Filip otvara **Moje prijave**, studio **Prilike**, Tara **Mentorstvo**.
+
+**Rezervni plan.** Pre nastupa u drugom terminalu pokrenite `PORT=8012 KORAK_DEMO=0 KORAK_DB_FILE=rezerva-1.sqlite3 npm start`. Svaki put izaberite novu bazu i za rezervu. U zasebnom prozoru na [portu 8012](http://127.0.0.1:8012/) ponovite pripremu u četiri kartice. Tamo pošaljite i potvrdite prijavu para, pa prihvatite tim i dodelite Taru. Ostavite termin slobodan. Glavna proba na portu 8011 tako počinje s praznim portfolijima. Ako prijava zapne, recite da prelazite na unapred prihvaćenu prijavu, otvorite rezervni prozor i nastavite od koraka za 03:20. Ako aplikacija stane, usmeno objasnite primer uz slajd 5. Ne koristite snimak demonstracije.
+
+## Pitanja žirija posle desetog minuta
+
+### Po čemu se Mentro razlikuje od selekcije za Hakaton za srednjoškolce?
+
+Sličnost je u tome što i ovde i u Mentru tim kroz zadatak pokazuje kako razmišlja. Na HZS-u domaći zadatak odlučuje ko ide u finale. A šta ako Iva ima ideju danas, a nijedan konkurs nije otvoren?
+
+Preko kartice „Ideje“ može odmah da predloži studiju da svetlo zatreperi u ritmu zvučnog traga. Studio može da joj dodeli mentora. Posle razgovora u portfoliju joj ostaju prvi predlog, izmena i objašnjenje zašto je promenila rešenje.
+
+**Ako pitaju za faze selekcije.** Na HZS 9 prijavljujete se samostalno ili timski. Svaki član radi onlajn IT test. Odabrani timovi prolaze radionice, a domaći zadatak određuje finaliste. U finalu timovi rade uz mentore. Izvor je [zvanični sajt HZS 9, raspored i česta pitanja](https://hzs.fonis.rs/).
+
+### Zar i u Mentru kompanija ne bira timove?
+
+Da, kada ima ograničen broj mentorskih mesta. Može i da otvori direktne prijave. Ako odbije prijavu sa zadatkom, mora da pošalje savet, a prvi rad ostaje u portfoliju. Pitanje dana služi za vežbu. Rezultat nije uslov za prijavu.
+
+### Mogu li da se prijave i studenti fakulteta?
+
+Da. Na platformi biraju ulogu „Učenik“ i prijavljuju se na prilike čije uslove ispunjavaju. Mogu da šalju svoje ideje kompanijama, dobiju savet i mentorstvo, vežbaju uz Pitanje dana i grade portfolio. Za prvi pilot planiramo jednu srednju školu.
+
+### Ko bi plaćao Mentro?
+
+Predlažemo sponzorstvo po radionici. Pre dogovora bismo sa kompanijama utvrdili koje troškove pokrivaju i koliko mentorskog vremena mogu da izdvoje. Cena još nije utvrđena. Učešće bi za srednjoškolce i studente bilo besplatno.
+
+### Kako biste došli do prvih korisnika?
+
+Prvo bismo sa dve kompanije dogovorili zadatke i termine. Nastavnik bi zatim podelio link do radionice sa učenicima. Pre širenja na druge škole proverili bismo da li se timovi prijavljuju samostalno i da li obe kompanije žele novu radionicu.
+
+### Zašto bi kompanija uložila vreme zaposlenih?
+
+Može da izabere mali, stvaran problem koji sme da podeli s učenicima. Kroz prijave vidi različite pristupe, a njen mentor vidi kako tim reaguje na pitanje i obrazlaže odluku. Posle radionice tražili bismo jedan konkretan primer ideje koju bi kompanija isprobala i izmerili utrošeno vreme.
+
+### Može li učenik sam da pokrene projekat?
+
+U kartici „Ideje“ bira „Nova ideja“, opisuje problem i rešenje, postavlja pitanje i bira kompaniju. Kompanija može da pošalje savet i dodeli mentora odmah ili kasnije. Učenik zatim predlaže termin. Dodela mentora znači da će dobiti podršku za rad na predlogu. Finansiranje i komercijalna upotreba traže poseban dogovor.
+
+### Kako znate da Pitanje dana motiviše učenike?
+
+To tek treba da proverimo. Pratili bismo koliko dana tokom jedne nedelje svaki učenik odgovara i da li se vraća posle pogrešnog odgovora. Pitali bismo ih šta ih je privuklo i da li ih prekid niza obeshrabruje. Učenik posle svakog pokušaja može da pročita objašnjenje.
+
+### Zašto Mentro kad već imamo kalendar i grupni čet?
+
+Tara otvara termin uz konkretan pokušaj tima. Kada Iva sačuva izmenu, Tara vidi i obrazloženje, a „Čeka me“ joj pokazuje da je novi rad spreman za pregled. Tim zadržava obe verzije u portfoliju. Tako i sledeći razgovor može da počne od poslednje odluke učenika.
+
+### Šta ste proverili sa učenicima?
+
+Nismo sproveli korisničko istraživanje. Prikazali smo izmišljeni primer. Za prvu probu cilj je da bar pet od šest učenika za dva minuta samostalno pronađe odgovarajuću priliku. Zatim bismo pratili šta su pokušali i koje bi pitanje postavili mentoru. Zabeležili bismo gde su zastali, posebno oni koji prvi put traže pomoć.
+
+### Šta ako tim ne dobije mentora?
+
+Ako kompanija odbije prijavu, mora da napiše predlog za tim. Učenici taj predlog vide u odeljku „Moje prijave“, a svoj prvi odgovor mogu da pokažu u portfoliju.
+
+### Kako ste izračunali četiri sata?
+
+To je procena za jednu radionicu. Pregled 12 prijava po pet minuta traje sat vremena. Dva mentora se pripremaju po deset minuta. Za svaki od četiri tima računamo pet minuta za prvi odgovor, 30 za razgovor i pet za osvrt. Zbir je 60 + 20 + 160 = 240 minuta rada zaposlenih. Organizaciju merimo posebno.
+
+### Kako biste proverili da li je trag dovoljno dobar?
+
+Dali bismo dvema grupama istu zagonetku, jednoj s prvom verzijom pomoći, drugoj s tragom. Uporedili bismo koliko timova stigne do izlaza i koliko ih posle može da objasni pravilo. Zatim bismo im dali četiri nove reči da vidimo mogu li samostalno da primene isto pravilo.
+
+### Šta kompanija vidi i kome pripada rad?
+
+Čim učenik pošalje samostalnu prijavu ili drugi član potvrdi par, kompanija dobija odgovor i kopiju podataka svakog učesnika u tom trenutku. To obuhvata školu, biografiju, veštine, interesovanja i radove iz odeljka „Moji projekti“. Dodeljeni mentor vidi kopiju i razgovor. Kompanija nema pristup prepisci. Predlažemo da rad ostane učenicima i da se svaka komercijalna upotreba posebno dogovori i plati.
+
+### Kako štitite maloletnike?
+
+Prototip proverava prijavu i pristup po ulozi. Koristimo samo izmišljene podatke. Pre rada sa učenicima planiramo proveru mentora, nadzor škole i način prijave problema.
+
+### Zašto bi se mentor vratio?
+
+Pre sastanka vidi prvi pokušaj, posle vidi izmenu. Filter „Čeka me“ izdvaja timove kojima treba odgovor. U pilotu bismo pitali mentore da li bi ponovili radionicu uz isti utrošak vremena.
+
+### Šta još učenik može da uradi?
+
+Može da potraži praksu ili takmičenje i da pošalje sopstvenu ideju kompaniji na savet. I posle odbijene prijave odgovor ostaje u njegovom portfoliju.
