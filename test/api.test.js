@@ -323,6 +323,47 @@ test('Expo accepts Bearer auth and legacy identity claims cannot switch accounts
   assert.deepEqual((await api(vuk)).saved, []);
 });
 
+test('an application delivers the portfolio to the company and mentor live', async (t) => {
+  const { api, url, session } = await demo(t);
+  await api(mina, 'profile', {
+    school: 'Gimnazija',
+    bio: 'Pravim igre',
+    tags: ['Unity'],
+    interests: ['igre'],
+  });
+  await api(mina, 'profileProject', {
+    title: 'Skica',
+    body: 'Lik',
+    url: 'https://example.org/skica',
+  });
+  async function open(key) {
+    const socket = new WebSocket(url.replace('http:', 'ws:') + '/api/live');
+    await once(socket, 'open');
+    socket.send(await session(key));
+    return socket;
+  }
+  async function next(socket) {
+    const [data] = await once(socket, 'message');
+    return JSON.parse(data);
+  }
+  const companySock = await open(company);
+  assert.equal((await next(companySock)).applications.length, 0);
+  const update = next(companySock);
+  await api(mina, 'apply', { id: 1, answer: 'Plan' });
+  const live = await update;
+  assert.equal(live.applications[0].portfolios[0].school, 'Gimnazija');
+  assert.equal(live.applications[0].portfolios[0].bio, 'Pravim igre');
+  assert.equal(live.applications[0].portfolios[0].projects[0].title, 'Skica');
+  assert.equal((await api(vuk)).applications.length, 0);
+  const mentorSock = await open(mentor);
+  await next(mentorSock);
+  const mentorUpdate = next(mentorSock);
+  await api(company, 'accept', { id: 1, mentorId: 1 });
+  const mentorView = await mentorUpdate;
+  assert.equal(mentorView.rooms[0].portfolios[0].bio, 'Pravim igre');
+  companySock.close();
+  mentorSock.close();
+});
 test('live updates respect pair consent and session revocation', { timeout: 10000 }, async (t) => {
   const { api, url, session, auth } = await demo(t);
   async function open(token) {

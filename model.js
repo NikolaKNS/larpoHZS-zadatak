@@ -29,6 +29,17 @@ function labels(values) {
   }
   return result;
 }
+function portfolioOf(student) {
+  const profile = profileFor(student);
+  return {
+    studentId: student.id,
+    school: profile.school,
+    bio: profile.bio,
+    tags: profile.tags,
+    interests: profile.interests,
+    projects: profile.projects.map(({ id, title, body, url }) => ({ id, title, body, url })),
+  };
+}
 function profileFor({ bio = '', school = '', tags = [], interests = '', profileProjects = [] }) {
   // Seed and legacy students store interests as a comma-separated string.
   if (typeof interests === 'string') {
@@ -201,6 +212,9 @@ function mutate(db, me, b) {
     // Only a committed application supersedes other pending invitations.
     for (const invite of conflicts) invite.status = 'withdrawn';
     entry.status = o.selective ? 'submitted' : 'registered';
+    entry.portfolios = members(entry).map((studentId) =>
+      portfolioOf(find(db.students, studentId)),
+    );
   }
   switch (b.action) {
     case 'profile': {
@@ -340,7 +354,10 @@ function mutate(db, me, b) {
       check(company && o?.companyId === id && a.status === 'submitted');
       if (b.action === 'accept') {
         check(used(db, o) + members(a).length <= o.capacity, 'Nema dovoljno mesta.');
-        a.roomId = assign(members(a), o.title, a.answer, { question: o.question });
+        a.roomId = assign(members(a), o.title, a.answer, {
+          question: o.question,
+          portfolios: a.portfolios,
+        });
         a.status = 'accepted';
       } else {
         a.feedback = field(b.feedback);

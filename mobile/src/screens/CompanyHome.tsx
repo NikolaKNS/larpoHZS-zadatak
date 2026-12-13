@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { statuses } from '../labels';
 import { useKorak } from '../state';
 import { byId, type Application } from '../types';
-import { Button, Choice, Field, Frame, Panel, Tag, Title } from '../ui';
+import { Button, Choice, Field, Frame, Panel, PortfolioList, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
 export function CompanyHome() {
@@ -65,6 +65,7 @@ function ReviewCard({ application }: { application: Application }) {
       </View>
       <Text style={styles.offer}>{offer.title}</Text>
       {application.answer ? <Text style={styles.answer}>{application.answer}</Text> : null}
+      <PortfolioList portfolios={application.portfolios} students={data.students} />
       {application.feedback ? <Text style={styles.meta}>Savet kompanije · {application.feedback}</Text> : null}
       {(application.attachment || (application.notes && application.notes.length > 0)) && (
         <View style={styles.block}>

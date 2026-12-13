@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKorak } from './state';
+import type { Person, PortfolioSnapshot } from './types';
 import { cardShadow, colors } from './theme';
 
 export function monogram(name: string) {
@@ -18,6 +19,60 @@ export function Monogram({ name }: { name: string }) {
   return (
     <View style={styles.monogram}>
       <Text style={styles.monogramText}>{monogram(name)}</Text>
+    </View>
+  );
+}
+
+export function PortfolioList({
+  portfolios,
+  students,
+}: {
+  portfolios?: PortfolioSnapshot[];
+  students: Person[];
+}) {
+  if (!portfolios?.length) return null;
+  return (
+    <View style={styles.portfolioList}>
+      {portfolios.map((item) => {
+        const name = students.find((person) => person.id === item.studentId)?.name;
+        const empty =
+          !item.school &&
+          !item.bio &&
+          !item.tags?.length &&
+          !item.interests?.length &&
+          !item.projects?.length;
+        return (
+          <View key={item.studentId} style={styles.portfolio}>
+            <Text style={styles.portfolioTitle}>Portfolio{name ? ' · ' + name : ''}</Text>
+            {empty ? (
+              <Text style={styles.portfolioBody}>Škola, interesovanja i projekti nisu uneti.</Text>
+            ) : (
+              <>
+                {item.school ? <Text style={styles.portfolioBody}>{item.school}</Text> : null}
+                {item.bio ? <Text style={styles.portfolioBody}>{item.bio}</Text> : null}
+                {item.tags?.length ? (
+                  <Text style={styles.portfolioBody}>Veštine · {item.tags.join(', ')}</Text>
+                ) : null}
+                {item.interests?.length ? (
+                  <Text style={styles.portfolioBody}>Interesovanja · {item.interests.join(', ')}</Text>
+                ) : null}
+                {item.projects?.map((project) => (
+                  <Text key={project.id} style={styles.portfolioBody}>
+                    {project.title}
+                    {project.body ? ' · ' + project.body : ''}
+                    {project.url ? (
+                      <Text style={styles.portfolioLink} onPress={() => Linking.openURL(project.url).catch(() => {})}>
+                        {' '}
+                        Otvori projekat
+                      </Text>
+                    ) : null}
+                  </Text>
+                ))}
+              </>
+            )}
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -260,6 +315,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   monogramText: { color: '#ffdb59', fontWeight: '800', fontSize: 11, letterSpacing: -0.4 },
+  portfolioList: { gap: 8 },
+  portfolio: {
+    gap: 4,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: colors.paper,
+  },
+  portfolioTitle: { fontWeight: '800', color: colors.ink },
+  portfolioBody: { color: colors.ink, lineHeight: 20 },
+  portfolioLink: { color: colors.purple, fontWeight: '700' },
   roleName: { fontWeight: '700', color: colors.ink, fontSize: 15 },
   scroll: { padding: 16, paddingBottom: 36, gap: 14 },
   panel: {

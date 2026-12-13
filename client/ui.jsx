@@ -140,6 +140,48 @@ export function PublishFields() {
   );
 }
 
+export function PortfolioBrief({ portfolios, students }) {
+  if (!portfolios?.length) return null;
+  return portfolios.map((item) => {
+    const name = byId(students, item.studentId)?.name;
+    const empty =
+      !item.school &&
+      !item.bio &&
+      !item.tags?.length &&
+      !item.interests?.length &&
+      !item.projects?.length;
+    return (
+      <div className="idea-response" key={item.studentId}>
+        <strong>Portfolio{name ? ' · ' + name : ''}</strong>
+        {empty ? (
+          <p>Škola, interesovanja i projekti nisu uneti.</p>
+        ) : (
+          <>
+            {item.school && <p>{item.school}</p>}
+            {item.bio && <p className="prose">{item.bio}</p>}
+            {!!item.tags?.length && <p>Veštine · {item.tags.join(', ')}</p>}
+            {!!item.interests?.length && <p>Interesovanja · {item.interests.join(', ')}</p>}
+            {item.projects?.map((project) => (
+              <p key={project.id}>
+                {project.title}
+                {project.body ? ' · ' + project.body : ''}
+                {project.url && (
+                  <>
+                    {' '}
+                    <a href={project.url} target="_blank" rel="noreferrer">
+                      Otvori projekat
+                    </a>
+                  </>
+                )}
+              </p>
+            ))}
+          </>
+        )}
+      </div>
+    );
+  });
+}
+
 export function Notes({ items }) {
   const { mentors } = useApp();
   return items?.map((n) => (

@@ -3,7 +3,9 @@ import { Design, TestInvite, TestInbox, Screen } from './challenge';
 import { Inbox, Meeting } from './meetings';
 import { StudentProfile } from './profile';
 import {
+  Icon,
   Notes,
+  PortfolioBrief,
   useApp,
   byId,
   date,
@@ -294,7 +296,10 @@ export function Portfolio() {
           <span className="eyebrow">Pitanje dana</span>
           <div className="daily-stats">
             <div>
-              <strong>{daily.streak}</strong>
+              <strong className="streak">
+                <Icon name="flame" />
+                {daily.streak}
+              </strong>
               <span>Uzastopni dani</span>
             </div>
             <div>
@@ -385,6 +390,7 @@ export function Room({ room: r }) {
         <p className="prose">{r.body}</p>
         <Design project={r} />
         {r.feedback && <p className="idea-response">Savet kompanije · {r.feedback}</p>}
+        {!student && <PortfolioBrief portfolios={r.portfolios} students={students} />}
         <Revision room={r} />
         {!student && r.revision && !r.reviewedAt && (
           <button className="secondary" onClick={() => run({ action: 'reviewRevision', id: r.id })}>

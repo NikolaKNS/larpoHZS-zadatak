@@ -117,6 +117,8 @@ test('seed catalog is real companies and Nordeus has the largest share', () => {
   assert.equal(catalog.offers[1].selective, true);
   assert.equal(catalog.offers[2].pairs, true);
   assert.equal(catalog.offers[2].selective, false);
+  const kinds = new Set(catalog.offers.map((offer) => offer.kind));
+  assert.deepEqual([...kinds].sort(), ['event', 'internship', 'workshop']);
   assert.equal(catalog.mentors[0].name, 'Una');
   assert.equal(catalog.mentors[0].specialty, 'Dizajn igara');
   assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(JSON.stringify(catalog)), false);

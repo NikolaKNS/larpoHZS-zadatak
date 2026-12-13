@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { formatDate } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
@@ -30,7 +31,14 @@ export function PortfolioScreen() {
           <Eyebrow>Pitanje dana</Eyebrow>
           <View style={styles.stats}>
             <View style={styles.stat}>
-              <Text style={styles.statNum}>{data.daily.streak}</Text>
+              <View style={styles.statValue}>
+                <Ionicons
+                  name={data.daily.streak > 0 ? 'flame' : 'flame-outline'}
+                  size={22}
+                  color="#e25b12"
+                />
+                <Text style={styles.statNum}>{data.daily.streak}</Text>
+              </View>
               <Text style={styles.statLabel}>Uzastopni dani</Text>
             </View>
             <View style={styles.stat}>
@@ -117,6 +125,7 @@ const styles = StyleSheet.create({
   role: { color: colors.soft, fontWeight: '600' },
   stats: { flexDirection: 'row', gap: 12 },
   stat: { flex: 1, gap: 2 },
+  statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   statNum: { fontSize: 28, fontWeight: '800', color: colors.ink },
   statLabel: { color: colors.soft, fontSize: 14 },
   heading: { fontSize: 22, fontWeight: '800', color: colors.ink },

@@ -105,7 +105,8 @@ async function run() {
     assert.equal(await mentor.getByText('Čeka odgovor').count(), 0);
     await link(mentor, 'Termin i razgovor');
     await click(mentor, 'Označi izmenu kao pregledanu');
-    await link(student, 'Portfolio');
+    await click(student, 'Mina');
+    await student.getByRole('menuitem', { name: 'Portfolio' }).click();
     await student.getByText('Pokaži mi kako').waitFor();
     for (const p of [student, mentor, peer, company]) {
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320);
@@ -115,7 +116,8 @@ async function run() {
     await student.locator('[name=email]').fill('Mina@example.org');
     await student.locator('[name=password]').fill(password);
     await click(student, 'Prijavi se');
-    await link(student, 'Portfolio');
+    await click(student, 'Mina');
+    await student.getByRole('menuitem', { name: 'Portfolio' }).click();
     await student.getByText('Pokaži mi kako').waitFor();
     assert.deepEqual(errors, []);
     console.log(

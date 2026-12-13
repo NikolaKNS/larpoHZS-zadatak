@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { answersLabel, dayLabel } from '../labels';
 import { useKorak } from '../state';
@@ -58,7 +59,7 @@ function StudentDaily({ daily }: { daily: DailyView }) {
         <Tag label={question.topic} />
       </View>
       <View style={styles.stats}>
-        <Stat value={daily.streak} label="Uzastopni dani" />
+        <Stat value={daily.streak} label="Uzastopni dani" flame />
         <Stat value={daily.correct} label="Tačni odgovori" />
       </View>
       {question.code ? (
@@ -169,10 +170,15 @@ function MentorDaily({ rows }: { rows: DailyReportRow[] }) {
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+function Stat({ value, label, flame = false }: { value: number; label: string; flame?: boolean }) {
   return (
     <View style={styles.stat}>
-      <Text style={styles.statNum}>{value}</Text>
+      <View style={styles.statValue}>
+        {flame ? (
+          <Ionicons name={value > 0 ? 'flame' : 'flame-outline'} size={22} color="#e25b12" />
+        ) : null}
+        <Text style={styles.statNum}>{value}</Text>
+      </View>
       <Text style={styles.muted}>{label}</Text>
     </View>
   );
@@ -185,6 +191,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.soft, fontSize: 14, lineHeight: 20 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stats: { flexDirection: 'row', gap: 12 },
+  statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   stat: {
     flex: 1,
     backgroundColor: colors.white,
