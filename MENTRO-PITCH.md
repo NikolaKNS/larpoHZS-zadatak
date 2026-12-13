@@ -147,9 +147,11 @@ Recimo da Iva šest dana zaredom odgovara tačno. Sutra može da dostigne treći
 
 ### Slajd 8 | 07:45–08:15 Šta smo tehnički proverili?
 
-Veb i mobilna aplikacija koriste isti Node.js server. On proverava pristup i preko WebSocket veze šalje poruke timu i mentorki.
+Veb i mobilna aplikacija koriste isti Node.js server. Lokalno smo ga testirali do hiljadu istovremenih zahteva. Svi su prošli, ali su pri najvećem opterećenju neki odgovori trajali duže od četiri sekunde.
 
-Odvojeno smo lokalno proverili objave takmičenja. Svaki od 101 povezanog testnog naloga primio je svih 20 objava. To je 2.020 ažuriranja bez greške.
+Zato smo posebno proverili i dostavu objava. Povezali smo hiljadu različitih naloga preko WebSocket veze. Svaki je primio svih dvadeset objava takmičenja.
+
+> [Rezultati testova](BENCHMARK.md), 13. decembar 2026. ApacheBench koristi jedan nalog po ulozi. Prikazujemo najveći p95 za učenički i kompanijski API u tri ponavljanja. Kapacitet u produkciji tek treba proveriti. Veb koristi React, a mobilna aplikacija React Native i Expo. Obe koriste SQLite preko servera.
 
 ### Slajd 9 | 08:15–08:50 Prvi partneri i model finansiranja
 

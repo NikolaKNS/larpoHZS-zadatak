@@ -158,6 +158,11 @@ async function run() {
       } else if (i === 7) {
         await slide.getByText('Pitanje dana', { exact: true }).waitFor();
         await slide.getByText(/Pitaj mentora/).waitFor();
+      } else if (i === 8) {
+        await slide.getByText(/ApacheBench.*360\.000 zahteva bez greške/).waitFor();
+        assert.equal(await slide.locator('.test strong').textContent(), '1.000');
+        await slide.getByText(/WebSocket.*1\.000 povezanih naloga/).waitFor();
+        await notes.getByText(/ApacheBench koristi jedan nalog po ulozi/).waitFor();
       } else if (i === 9) {
         await slide.getByText(/sponzorisale radionice.*besplatno/).waitFor();
       } else if (i === 11) {

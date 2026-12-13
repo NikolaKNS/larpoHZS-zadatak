@@ -8,7 +8,8 @@ const { join } = require('node:path');
 const { WebSocket } = require('ws');
 const { createServer } = require('../server');
 
-const users = 101;
+const users = Number(process.argv[2] ?? 101);
+assert(Number.isSafeInteger(users) && users >= 2, 'Expected a company and at least one student');
 const rounds = 20;
 
 async function post(url, body, token) {
