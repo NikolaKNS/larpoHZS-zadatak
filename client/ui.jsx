@@ -1,4 +1,5 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
+import { compressPhoto } from './photo';
 export const State = createContext(null);
 export const useApp = () => useContext(State);
 export const byId = (list, id) => list.find((x) => x.id === Number(id));
@@ -40,6 +41,87 @@ export function Monogram({ name }) {
     <span className="software-icon monogram" aria-hidden="true">
       {monogram(name)}
     </span>
+  );
+}
+export function Avatar({ name = '', photo, large = false }) {
+  return (
+    <span className={large ? 'avatar large' : 'avatar'} aria-hidden="true">
+      {photo ? <img alt="" src={photo} /> : name[0] || ''}
+    </span>
+  );
+}
+export function People({ ids, people }) {
+  const list = ids.filter(Boolean).map((id) => byId(people, id)).filter(Boolean);
+  return (
+    <span className="people">
+      {list.map((person, index) => (
+        <span className="person-slot" key={person.id}>
+          {index > 0 ? <span className="person-join">i</span> : null}
+          <span className="person">
+            <Avatar name={person.name} photo={person.photo} />
+            {person.name}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+export function personByName(name, students, mentors) {
+  return (
+    students.find((person) => person.name === name) || mentors.find((person) => person.name === name)
+  );
+}
+export function PhotoControls({ photo }) {
+  const { run } = useApp();
+  const input = useRef(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  async function onFile(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    setPending(true);
+    setError('');
+    try {
+      const next = await compressPhoto(file);
+      await run({ action: 'profilePhoto', photo: next });
+    } catch (err) {
+      setError(err.message || 'Slika nije sačuvana.');
+    }
+    setPending(false);
+  }
+  return (
+    <div className="photo-controls">
+      <div className="row">
+        <button type="button" className="secondary" disabled={pending} onClick={() => input.current?.click()}>
+          <Icon name="camera" />
+          {photo ? 'Promeni sliku' : 'Dodaj sliku'}
+        </button>
+        {photo ? (
+          <button
+            type="button"
+            className="secondary"
+            disabled={pending}
+            onClick={() => run({ action: 'profilePhoto', photo: '' })}
+          >
+            Ukloni sliku
+          </button>
+        ) : null}
+      </div>
+      <input
+        ref={input}
+        className="photo-file"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        onChange={onFile}
+      />
+      <small>Slika nije obavezna.</small>
+      {error ? (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 export function Link({ href, children }) {

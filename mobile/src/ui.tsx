@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { pickProfilePhoto } from './photo';
 import { useKorak } from './state';
 import type { Person, PortfolioSnapshot } from './types';
 import { cardShadow, colors } from './theme';
@@ -19,6 +22,83 @@ export function Monogram({ name }: { name: string }) {
   return (
     <View style={styles.monogram}>
       <Text style={styles.monogramText}>{monogram(name)}</Text>
+    </View>
+  );
+}
+
+function svgMarkup(photo: string) {
+  const payload = photo.slice(photo.indexOf(',') + 1);
+  try {
+    return decodeURIComponent(payload);
+  } catch {
+    return payload;
+  }
+}
+
+export function Avatar({ name, photo, size = 36 }: { name: string; photo?: string; size?: number }) {
+  const radius = size / 2;
+  return (
+    <View style={[styles.face, { width: size, height: size, borderRadius: radius }]}>
+      {photo?.startsWith('data:image/svg') ? (
+        <SvgXml xml={svgMarkup(photo)} width={size} height={size} />
+      ) : photo ? (
+        <Image source={{ uri: photo }} style={{ width: size, height: size, borderRadius: radius }} />
+      ) : (
+        <Text style={[styles.avatarText, { fontSize: Math.round(size * 0.42) }]}>{name?.[0] || ''}</Text>
+      )}
+    </View>
+  );
+}
+
+export function Faces({ people }: { people: { id: number; name: string; photo?: string }[] }) {
+  const list = people.filter((person) => person?.name);
+  return (
+    <View style={styles.faces}>
+      {list.map((person, index) => (
+        <View key={person.id} style={styles.faceRow}>
+          {index > 0 ? <Text style={styles.faceJoin}>i</Text> : null}
+          <Avatar name={person.name} photo={person.photo} size={28} />
+          <Text style={styles.faceName}>{person.name}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function PhotoControls({ photo }: { photo?: string }) {
+  const { run } = useKorak();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  async function choose() {
+    setPending(true);
+    setError('');
+    try {
+      const next = await pickProfilePhoto();
+      if (next) await run({ action: 'profilePhoto', photo: next });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Slika nije sačuvana.');
+    }
+    setPending(false);
+  }
+  return (
+    <View style={styles.photoBlock}>
+      <Button
+        kind="secondary"
+        label={pending ? 'Čuvam…' : photo ? 'Promeni sliku' : 'Dodaj sliku'}
+        disabled={pending}
+        onPress={() => void choose()}
+        icon={<Ionicons name="camera-outline" size={18} color={colors.ink} />}
+      />
+      {photo ? (
+        <Button
+          kind="secondary"
+          label="Ukloni sliku"
+          disabled={pending}
+          onPress={() => void run({ action: 'profilePhoto', photo: '' })}
+        />
+      ) : null}
+      <Text style={styles.muted}>Slika nije obavezna.</Text>
+      {error ? <Text style={styles.photoError}>{error}</Text> : null}
     </View>
   );
 }
@@ -90,9 +170,7 @@ export function BrandBar() {
           onPress={() => setPicking(true)}
           style={({ pressed }) => [styles.roleChip, pressed && styles.pressed]}
         >
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{data.me.name[0]}</Text>
-          </View>
+          <Avatar name={data.me.name} photo={data.me.photo} size={32} />
           <Text style={styles.roleName}>{data.me.name}</Text>
         </Pressable>
       ) : null}
@@ -145,11 +223,13 @@ export function Button({
   onPress,
   kind = 'primary',
   disabled,
+  icon,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
+  icon?: ReactNode;
 }) {
   return (
     <Pressable
@@ -166,15 +246,18 @@ export function Button({
         pressed && !disabled && styles.pressed,
       ]}
     >
-      <Text
-        style={[
-          styles.buttonText,
-          kind === 'secondary' && styles.secondaryText,
-          kind === 'danger' && styles.dangerText,
-        ]}
-      >
-        {label}
-      </Text>
+      <View style={styles.buttonRow}>
+        {icon}
+        <Text
+          style={[
+            styles.buttonText,
+            kind === 'secondary' && styles.secondaryText,
+            kind === 'danger' && styles.dangerText,
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -306,6 +389,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { color: colors.avatarInk, fontWeight: '700', fontSize: 15 },
+  face: {
+    backgroundColor: colors.avatarBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  faces: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  faceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  faceJoin: { color: colors.soft, fontWeight: '600' },
+  faceName: { color: colors.ink, fontWeight: '700' },
+  photoBlock: { gap: 8, alignItems: 'flex-start' },
+  photoError: { color: colors.alert, fontWeight: '600' },
+  buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   monogram: {
     width: 28,
     height: 28,

@@ -13,6 +13,7 @@ import {
   Form,
   Field,
   MentorSelect,
+  People,
   personLabel,
   RoomLink,
   PublishFields,
@@ -488,10 +489,7 @@ export function Applications({ company }) {
           <article className="panel stack" key={a.id} id={'app-' + a.id}>
             <div className="between">
               <strong>
-                {[a.studentId, a.partnerId]
-                  .filter(Boolean)
-                  .map((i) => byId(students, i).name)
-                  .join(' i ')}
+                <People ids={[a.studentId, a.partnerId]} people={students} />
               </strong>
               <span className="tag">{statuses[a.status]}</span>
             </div>

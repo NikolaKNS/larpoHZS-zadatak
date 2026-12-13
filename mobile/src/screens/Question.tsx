@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
 import { answersLabel, dayLabel } from '../labels';
 import { useKorak } from '../state';
 import { byId, type DailyReportRow, type DailyView } from '../types';
-import { Button, Eyebrow, Frame, Panel, Tag, Title } from '../ui';
+import { Streak } from '../flame';
+import { Avatar, Button, Eyebrow, Frame, Panel, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
 const letters = ['A', 'B', 'C', 'D'];
@@ -59,7 +59,9 @@ function StudentDaily({ daily }: { daily: DailyView }) {
         <Tag label={question.topic} />
       </View>
       <View style={styles.stats}>
-        <Stat value={daily.streak} label="Uzastopni dani" flame />
+        <View style={styles.stat}>
+          <Streak streak={daily.streak} />
+        </View>
         <Stat value={daily.correct} label="Tačni odgovori" />
       </View>
       {question.code ? (
@@ -156,7 +158,14 @@ function MentorDaily({ rows }: { rows: DailyReportRow[] }) {
       ) : (
         rows.map((row) => (
           <Panel key={row.studentId}>
-            <Text style={styles.subhead}>{byId(data?.students, row.studentId)?.name || 'Učenik'}</Text>
+            <View style={styles.person}>
+              <Avatar
+                name={byId(data?.students, row.studentId)?.name || 'Učenik'}
+                photo={byId(data?.students, row.studentId)?.photo}
+                size={32}
+              />
+              <Text style={styles.subhead}>{byId(data?.students, row.studentId)?.name || 'Učenik'}</Text>
+            </View>
             {row.recent.length === 0 ? <Text style={styles.body}>Nema odgovora u poslednjih sedam dana.</Text> : null}
             {row.recent.map((entry) => (
               <Text key={entry.date} style={styles.body}>
@@ -170,15 +179,10 @@ function MentorDaily({ rows }: { rows: DailyReportRow[] }) {
   );
 }
 
-function Stat({ value, label, flame = false }: { value: number; label: string; flame?: boolean }) {
+function Stat({ value, label }: { value: number; label: string }) {
   return (
     <View style={styles.stat}>
-      <View style={styles.statValue}>
-        {flame ? (
-          <Ionicons name={value > 0 ? 'flame' : 'flame-outline'} size={22} color="#e25b12" />
-        ) : null}
-        <Text style={styles.statNum}>{value}</Text>
-      </View>
+      <Text style={styles.statNum}>{value}</Text>
       <Text style={styles.muted}>{label}</Text>
     </View>
   );
@@ -192,6 +196,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stats: { flexDirection: 'row', gap: 12 },
   statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stat: {
     flex: 1,
     backgroundColor: colors.white,

@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Glass } from 'glisse';
-import { State, useApp, Icon, byId } from './ui';
+import { State, useApp, Icon, byId, Avatar, PhotoControls } from './ui';
 import { signIn, useSession } from './session';
 import LineWaves from './line-waves';
 import { Feed, Apply, Applications, Publish } from './offers';
@@ -193,9 +193,7 @@ function Header() {
               aria-controls="account-menu"
               onClick={() => setAccountOpen((open) => !open)}
             >
-              <span className="avatar" aria-hidden="true">
-                {me.name[0]}
-              </span>
+              <Avatar name={me.name} photo={me.photo} />
               <span className="account-name">{me.name}</span>
               <Icon name="down" />
             </button>
@@ -262,7 +260,13 @@ function AccountSettings() {
           {account.demo !== false && 'Demo nalog · '}
           {roles[me.role]}
         </span>
-        <h2>{me.name}</h2>
+        <div className="profile-identity">
+          <Avatar name={me.name} photo={me.photo} large />
+          <div className="stack">
+            <h2>{me.name}</h2>
+            {(me.role === 'students' || me.role === 'mentors') && <PhotoControls photo={me.photo} />}
+          </div>
+        </div>
         {affiliation && <strong>Kompanija · {affiliation.name}</strong>}
         {account?.email && <p className="muted">{account.email}</p>}
         {me.role === 'students' && (
@@ -454,6 +458,7 @@ function DemoEntry({ busy, enter }) {
         </select>
       </label>
       <button className="secondary" disabled={busy || !key}>
+        {selected?.photo ? <Avatar name={selected.name} photo={selected.photo} /> : null}
         Nastavi kao {selected ? demoLabel(selected) : 'nalog'}
       </button>
       <p className="gate-or">ili imejl</p>

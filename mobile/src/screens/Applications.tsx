@@ -1,9 +1,9 @@
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
-import { formatDate, names, statuses, unavailable } from '../labels';
+import { formatDate, statuses, unavailable } from '../labels';
 import { useKorak } from '../state';
 import { byId, type Application } from '../types';
-import { Button, Frame, Panel, Tag, Title } from '../ui';
+import { Button, Faces, Frame, Panel, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
 export function ApplicationsScreen() {
@@ -61,9 +61,11 @@ function ApplicationCard({
   return (
     <Panel>
       <View style={styles.row}>
-        <Text style={styles.team}>
-          {names(data.students, [application.studentId, application.partnerId])}
-        </Text>
+        <Faces
+          people={[application.studentId, application.partnerId]
+            .map((id) => byId(data.students, id))
+            .filter((person): person is NonNullable<typeof person> => !!person)}
+        />
         <Tag label={statuses[application.status]} tone={application.status} />
       </View>
       <Text style={styles.heading}>{offer.title}</Text>

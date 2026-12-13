@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { statuses } from '../labels';
 import { useKorak } from '../state';
 import { byId, type Application } from '../types';
-import { Button, Choice, Field, Frame, Panel, PortfolioList, Tag, Title } from '../ui';
+import { Avatar, Button, Choice, Faces, Field, Frame, Panel, PortfolioList, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
 export function CompanyHome() {
@@ -47,8 +47,8 @@ function ReviewCard({ application }: { application: Application }) {
   const mentors = data.mentors.filter((mentor) => mentor.companyId === data.me.id);
   const team = [application.studentId, application.partnerId]
     .filter((id): id is number => !!id)
-    .map((id) => byId(data.students, id)?.name || 'Učenik')
-    .join(' i ');
+    .map((id) => byId(data.students, id))
+    .filter((person): person is NonNullable<typeof person> => !!person);
 
   async function act(body: Parameters<typeof run>[0]) {
     if (busy) return;
@@ -60,7 +60,7 @@ function ReviewCard({ application }: { application: Application }) {
   return (
     <Panel>
       <View style={styles.row}>
-        <Text style={styles.team}>{team}</Text>
+        <Faces people={team} />
         <Tag label={statuses[application.status]} tone={application.status} />
       </View>
       <Text style={styles.offer}>{offer.title}</Text>
@@ -80,7 +80,11 @@ function ReviewCard({ application }: { application: Application }) {
           {openNotes
             ? application.notes?.map((note) => (
                 <View key={note.id} style={styles.note}>
-                  <Text style={styles.team}>{byId(data.mentors, note.mentorId)?.name}</Text>
+                  <Faces
+                    people={[byId(data.mentors, note.mentorId)].filter(
+                      (person): person is NonNullable<typeof person> => !!person,
+                    )}
+                  />
                   {note.text ? <Text style={styles.answer}>{note.text}</Text> : null}
                 </View>
               ))

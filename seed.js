@@ -629,4 +629,33 @@ seed.competitions = [
   },
 ];
 
+function portrait(n) {
+  const bg = ['#d9c7ff', '#c7ddff', '#ffe0b8', '#cfeedd', '#ffd0dc', '#d7d4ff', '#ffe7a8', '#c9ebe3'][n % 8];
+  const skin = ['#f3d2b3', '#e8b896', '#c98a62', '#f6e0cc', '#d7a57a'][n % 5];
+  const hair = ['#2b241c', '#5a3a28', '#1d1a17', '#8a5a32', '#3d2b4f'][n % 5];
+  const shirt = ['#6238ea', '#1f8cff', '#12644d', '#ad2646', '#ff7429'][n % 5];
+  const cuts = [
+    'M14 27c2-13 8-19 18-19s16 6 18 19c-5-7-10-9-18-9s-13 2-18 9z',
+    'M16 18c1-8 7-12 16-12s15 4 16 12v5H16z',
+    'M18 16c3-7 9-11 14-11s11 4 14 11c1 5-2 8-6 8H24c-4 0-7-3-6-8z',
+  ];
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+    '<rect width="64" height="64" fill="' + bg + '"/>' +
+    '<circle cx="32" cy="48" r="22" fill="' + shirt + '"/>' +
+    '<circle cx="32" cy="28" r="13" fill="' + skin + '"/>' +
+    '<path d="' + cuts[n % 3] + '" fill="' + hair + '"/>' +
+    '<circle cx="27" cy="28" r="1.4" fill="#241c16"/>' +
+    '<circle cx="37" cy="28" r="1.4" fill="#241c16"/>' +
+    '</svg>';
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
+seed.students.forEach((person, index) => {
+  person.photo = portrait(index + 1);
+});
+seed.mentors.forEach((person, index) => {
+  person.photo = portrait(index + 11);
+});
+
 module.exports = seed;

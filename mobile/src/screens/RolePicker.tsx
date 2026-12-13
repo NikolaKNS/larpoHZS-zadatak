@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { roleLabels } from '../labels';
 import { useKorak } from '../state';
-import { Button } from '../ui';
+import { Avatar, Button } from '../ui';
 import { colors } from '../theme';
 
 export function RolePicker() {
@@ -65,6 +65,7 @@ export function RolePicker() {
                 <PersonCard
                   key={person.key}
                   name={person.name}
+                  photo={person.photo}
                   detail="Učenik · prijave, termin i portfolio"
                   active={roleKey === person.key}
                   busy={pending === person.key}
@@ -91,6 +92,7 @@ export function RolePicker() {
                 <PersonCard
                   key={person.key}
                   name={person.name}
+                  photo={person.photo}
                   detail={`${person.specialty} · ${person.companyName || 'Kompanija'}`}
                   active={roleKey === person.key}
                   busy={pending === person.key}
@@ -140,6 +142,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 function PersonCard({
   name,
+  photo,
   detail,
   active,
   busy,
@@ -147,6 +150,7 @@ function PersonCard({
   onPress,
 }: {
   name: string;
+  photo?: string;
   detail: string;
   active: boolean;
   busy: boolean;
@@ -166,9 +170,7 @@ function PersonCard({
         disabled && !busy && styles.dimmed,
       ]}
     >
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{name[0]}</Text>
-      </View>
+      <Avatar name={name} photo={photo} size={44} />
       <View style={styles.personText}>
         <Text style={styles.personName}>{name}</Text>
         <Text style={styles.personDetail}>{detail}</Text>

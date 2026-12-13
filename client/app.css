@@ -1167,11 +1167,129 @@ button.daily-option.is-wrong {
   align-items: center;
   gap: 6px;
 }
-.streak svg {
-  width: 22px;
-  height: 22px;
-  color: #e25b12;
-  stroke: #e25b12;
+.streak-block {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.daily-stats .streak-block,
+.row .streak-block {
+  justify-items: start;
+}
+.streak-caption {
+  display: grid;
+  gap: 1px;
+}
+.streak-level {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.streak-hint {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--soft);
+}
+svg.flame-icon {
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+}
+svg.flame-icon path {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+svg.flame-icon.flame-0 path {
+  fill: none;
+  stroke: #b7b4c2;
+  stroke-width: 3.2;
+}
+svg.flame-icon.flame-1 path {
+  fill: none;
+  stroke: #1b1929;
+  stroke-width: 3.2;
+}
+svg.flame-icon.flame-2 path {
+  fill: #111111;
+  stroke: none;
+}
+svg.flame-icon.flame-3 path.outer {
+  fill: #f86800;
+  stroke: none;
+}
+svg.flame-icon.flame-3 path.inner {
+  fill: #f8d000;
+  stroke: none;
+}
+html[data-theme='dark'] svg.flame-icon.flame-1 path {
+  stroke: #f4f1ff;
+}
+html[data-theme='dark'] svg.flame-icon.flame-2 path {
+  fill: #f4f1ff;
+}
+html[data-theme='dark'] svg.flame-icon.flame-0 path {
+  stroke: #8d8a98;
+}
+.avatar {
+  overflow: hidden;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.people {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.person-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.person .avatar,
+.people .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+.person-join {
+  color: var(--soft);
+  font-weight: 650;
+}
+.photo-controls {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.photo-controls small,
+.photo-editor small {
+  color: var(--soft);
+  font-weight: 600;
+}
+.photo-editor input.photo-file,
+.photo-controls input.photo-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+.demo-entry .secondary .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
 }
 .gate {
   position: relative;

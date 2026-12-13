@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
-import { formatDate, names } from '../labels';
+import { formatDate } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
-import { BackLink, BrandBar, Button, Choice, Field, Frame, Panel, PortfolioList, Tag } from '../ui';
+import { Avatar, BackLink, BrandBar, Button, Choice, Faces, Field, Frame, Panel, PortfolioList, Tag } from '../ui';
 import { colors } from '../theme';
 
 type RoomRoute = RouteProp<{ Room: { roomId: number } }, 'Room'>;
@@ -61,8 +61,17 @@ export function RoomScreen() {
         <Text style={styles.heading}>{room.title}</Text>
         <Text style={styles.body}>{room.body}</Text>
         {!student ? <PortfolioList portfolios={room.portfolios} students={data.students} /> : null}
-        <Text style={styles.meta}>Tim · {names(data.students, room.students)}</Text>
-        <Text style={styles.mentor}>Mentor · {mentor?.name || 'Mentor'}</Text>
+        <Text style={styles.meta}>Tim</Text>
+        <Faces
+          people={room.students
+            .map((id) => byId(data.students, id))
+            .filter((person): person is NonNullable<typeof person> => !!person)}
+        />
+        <View style={styles.person}>
+          <Text style={styles.mentor}>Mentor</Text>
+          <Avatar name={mentor?.name || 'Mentor'} photo={mentor?.photo} size={28} />
+          <Text style={styles.mentor}>{mentor?.name || 'Mentor'}</Text>
+        </View>
         {mentor ? <Text style={styles.meta}>{mentor.specialty}</Text> : null}
         {room.time ? (
           <Tag
@@ -112,7 +121,17 @@ export function RoomScreen() {
             const mine = message.author === data.me.name;
             return (
               <View key={`${message.date}-${index}`} style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
-                <Text style={styles.author}>{message.author}</Text>
+                <View style={styles.person}>
+                  <Avatar
+                    name={message.author}
+                    photo={
+                      data.students.find((person) => person.name === message.author)?.photo ||
+                      data.mentors.find((person) => person.name === message.author)?.photo
+                    }
+                    size={24}
+                  />
+                  <Text style={styles.author}>{message.author}</Text>
+                </View>
                 <Text style={styles.body}>{message.text}</Text>
                 <Text style={styles.time}>{formatDate(message.date)}</Text>
               </View>
@@ -227,5 +246,6 @@ const styles = StyleSheet.create({
   mine: { backgroundColor: colors.pale, alignSelf: 'flex-end' },
   theirs: { backgroundColor: colors.paper, alignSelf: 'flex-start' },
   author: { fontWeight: '700', color: colors.ink },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   time: { color: colors.soft, fontSize: 12 },
 });
