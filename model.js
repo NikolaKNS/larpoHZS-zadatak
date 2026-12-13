@@ -144,6 +144,43 @@ function designResult(project) {
   };
 }
 
+function inRoom(room, me) {
+  return (
+    (me.role === 'students' && room?.students.includes(me.id)) ||
+    (me.role === 'mentors' && room?.mentorId === me.id)
+  );
+}
+
+// Handoffs belong to individual students. A new assignment grants access only
+// to earlier, completed mentorships, never the original room or its teammates.
+function previousComments(db, room) {
+  if (!room.assignedAt || room.completed) return [];
+  return db.rooms
+    .filter((source) =>
+      source.id < room.id && source.completed && source.completed < room.assignedAt,
+    )
+    .flatMap((source) =>
+      (source.mentorComments ?? [])
+        .filter((comment) => room.students.includes(comment.studentId))
+        .map((comment) => ({ ...comment, mentorId: source.mentorId })),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function appendMessage(room, me, text, date) {
+  room.messages.push({ author: me.name, authorId: me.id, role: me.role, text: field(text), date });
+}
+
+function unreadCount(messages, seen, me) {
+  let unread = 0;
+  for (let i = seen; i < messages.length; i++) {
+    const { role, authorId } = messages[i];
+    // Messages predating read tracking have no reliable author ID. Keep them as history.
+    if (authorId != null && (role !== me.role || authorId !== me.id)) unread++;
+  }
+  return unread;
+}
+
 function snapshot(db, me) {
   const { role, id } = me;
   const student = role === 'students',
@@ -178,9 +215,7 @@ function snapshot(db, me) {
   const requests = db.requests.filter((r) =>
     student ? r.studentId === id : company && r.companyId === id,
   );
-  const rooms = db.rooms.filter((r) =>
-    student ? r.students.includes(id) : role === 'mentors' && r.mentorId === id,
-  );
+  const rooms = db.rooms.filter((r) => inRoom(r, me));
   return {
     me,
     students: db.students.map((s) => ({ id: s.id, name: s.name, ...withFace(s) })),
@@ -194,7 +229,12 @@ function snapshot(db, me) {
     applications: visibleApplications,
     notes: student ? notes.map(({ id, mentorId, date }) => ({ id, mentorId, date })) : notes,
     rooms: rooms.map((record) => {
-      const room = visibleRecord(record);
+      const { readThrough, mentorComments, ...room } = visibleRecord(record);
+      if (role === 'mentors') {
+        room.mentorComments = mentorComments ?? [];
+        room.previousComments = previousComments(db, room);
+      }
+      room.unread = unreadCount(room.messages, readThrough?.[me.key] ?? 0, me);
       const source = requests.find((r) => r.roomId === room.id);
       const project = find(db.projects, room.projectId ?? source?.projectId);
       return project ? { ...room, question: project.question, ...designResult(project) } : room;
@@ -243,8 +283,9 @@ function mutate(db, me, b) {
       company && mentor?.companyId === id && schedule(db, mentor).available,
       'Mentor nema slobodnih termina.',
     );
-    return add(db.rooms, { mentorId: mentor.id, students, title, body, ...context, messages: [] })
-      .id;
+    return add(db.rooms, {
+      mentorId: mentor.id, students, title, body, ...context, assignedAt: now, messages: [],
+    }).id;
   }
   function publish(list, details) {
     check(company && live(b), 'Proveri rok za prijavu.');
@@ -399,6 +440,18 @@ function mutate(db, me, b) {
       check(student && a?.studentId === id);
       a.shareNotes = false;
       break;
+    case 'mentorComment': {
+      const { studentId } = b;
+      check(role === 'mentors' && room?.mentorId === id && room.completed);
+      check(room.students.includes(studentId));
+      const text = field(b.text, 600);
+      const comments = (room.mentorComments ??= []);
+      const existing = comments.find((item) => item.studentId === studentId);
+      check(existing?.text === b.previous, 'Komentar je promenjen. Proveri sačuvani tekst.');
+      if (existing) Object.assign(existing, { text, date: now });
+      else comments.push({ studentId, text, date: now });
+      break;
+    }
     case 'note': {
       const studentId = Number(b.studentId);
       check(
@@ -581,34 +634,38 @@ function mutate(db, me, b) {
       check(role === 'mentors' && room?.mentorId === id && room.revision);
       room.reviewedAt = now;
       break;
+    case 'readMessages': {
+      check(inRoom(room, me));
+      check(Number.isInteger(b.count) && b.count >= 0 && b.count <= room.messages.length);
+      // A delayed acknowledgement from another tab must not mark messages unread again.
+      const reads = (room.readThrough ??= {});
+      reads[me.key] = Math.max(reads[me.key] ?? 0, b.count);
+      break;
+    }
     case 'message':
+      check(inRoom(room, me));
+      appendMessage(room, me, b.text, now);
+      break;
     case 'revise': {
-      const member = student && room?.students.includes(id);
-      const mentor = role === 'mentors' && room?.mentorId === id;
-      check((member || mentor) && (room.confirmed || room.chatOpen));
-      if (b.action === 'message') {
-        room.messages.push({ author: me.name, role, text: field(b.text), date: now });
+      check(student && inRoom(room, me) && (room.confirmed || room.chatOpen) && !room.revision);
+      room.revisedAt = now;
+      if (b.first !== undefined || b.second !== undefined) {
+        const original = find(db.projects, room.projectId)?.design;
+        check(original);
+        const first = field(b.first, 32);
+        const second = field(b.second, 32);
+        check(
+          first.toLowerCase() !== second.toLowerCase(),
+          'Dugmad treba da imaju različite nazive.',
+        );
+        check(first !== original.first || second !== original.second, 'Izmeni bar jedno dugme.');
+        room.revisedDesign = { first, second };
+        if (original.scene) room.revisedDesign.scene = original.scene;
+        room.revision = first + ' / ' + second;
       } else {
-        check(member && !room.revision);
-        room.revisedAt = now;
-        if (b.first !== undefined || b.second !== undefined) {
-          const original = find(db.projects, room.projectId)?.design;
-          check(original);
-          const first = field(b.first, 32);
-          const second = field(b.second, 32);
-          check(
-            first.toLowerCase() !== second.toLowerCase(),
-            'Dugmad treba da imaju različite nazive.',
-          );
-          check(first !== original.first || second !== original.second, 'Izmeni bar jedno dugme.');
-          room.revisedDesign = { first, second };
-          if (original.scene) room.revisedDesign.scene = original.scene;
-          room.revision = first + ' / ' + second;
-        } else {
-          room.revision = field(b.revision);
-        }
-        room.reason = field(b.reason);
+        room.revision = field(b.revision);
       }
+      room.reason = field(b.reason);
       break;
     }
     case 'daily': {
@@ -634,17 +691,13 @@ function mutate(db, me, b) {
       break;
     }
     case 'askMentor': {
-      check(student);
-      check(
-        (room?.confirmed || room?.chatOpen) && room.students.includes(id),
-        'Nemaš potvrđen razgovor sa mentorom.',
-      );
+      check(student && inRoom(room, me), 'Nemaš pristup ovom razgovoru sa mentorom.');
       const date = belgradeToday();
       const q = questionFor(date);
       const mine = db.dailyAnswers.find((entry) => entry.studentId === id && entry.date === date);
       const text = mentorQuestionText(q, date, mine ? mine.choice : null);
       check(text.length <= 1200, 'Pitanje je predugačko za poruku.');
-      room.messages.push({ author: me.name, role, text, date: now });
+      appendMessage(room, me, text, now);
       break;
     }
     default:

@@ -8,6 +8,7 @@ import { signIn, useSession } from './session';
 import LineWaves from './line-waves';
 import { Feed, Apply, Applications, Publish } from './offers';
 import { Ideas, Pitch, Contest, Portfolio, Room, Mentor } from './work';
+import { Messages } from './messages';
 import { Challenge } from './challenge';
 import { Daily } from './daily';
 
@@ -56,9 +57,9 @@ function useTheme() {
   return useContext(ThemeContext);
 }
 
-function AuthReveal({ open, className = '', children }) {
+function AuthReveal({ open, children }) {
   return (
-    <div className={className ? `auth-reveal ${className}` : 'auth-reveal'} data-open={open ? 'true' : 'false'}>
+    <div className="auth-reveal" data-open={open ? 'true' : 'false'}>
       <div className="auth-reveal-body" inert={open ? undefined : true}>
         {children}
       </div>
@@ -74,50 +75,37 @@ function MentroMark() {
     </svg>
   );
 }
-function GoogleMark() {
-  return (
-    <svg className="google-g" viewBox="0 0 48 48" aria-hidden="true">
-      <path
-        className="g-y"
-        d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
-      />
-      <path
-        className="g-r"
-        d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
-      />
-      <path
-        className="g-g"
-        d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
-      />
-      <path
-        className="g-b"
-        d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"
-      />
-    </svg>
-  );
-}
+const messagesLink = ['/messages', 'messages', 'Poruke'];
 const links = {
   students: [
     ['/', 'discover', 'Otkrij'],
     ['/saved', 'save', 'Sačuvano'],
     ['/applications', 'send', 'Moje prijave'],
     ['/ideas', 'bulb', 'Ideje'],
+    messagesLink,
   ],
   companies: [
     ['/company', 'case', 'Prilike'],
     ['/ideas', 'bulb', 'Ideje'],
   ],
-  mentors: [['/mentor', 'users', 'Mentorstvo']],
+  mentors: [['/mentor', 'users', 'Mentorstvo'], messagesLink],
 };
 function Header() {
-  const { me, logout } = useApp();
+  const { me, logout, rooms } = useApp();
+  useEffect(() => {
+    document.title = me.name + ' · Mentro';
+    return () => {
+      document.title = 'Mentro';
+    };
+  }, [me.name]);
+  const unread = rooms.reduce((sum, room) => sum + room.unread, 0);
   const path = currentPath();
   const nav = links[me.role];
   function activeSection() {
     if (path === '/' || path === '/daily' || path.startsWith('/apply/')) return nav[0][0];
     if (path === '/challenge' || path.startsWith('/ideas/')) return '/ideas';
     if (path === '/company/new') return '/company';
-    if (path.startsWith('/mentoring/') && me.role === 'mentors') return '/mentor';
+    if (path.startsWith('/mentoring/')) return '/messages';
     return path;
   }
   const section = activeSection();
@@ -175,12 +163,17 @@ function Header() {
             <a
               key={href}
               href={href}
-              aria-label={title}
+              aria-label={href === '/messages' && unread ? title + ' · Nepročitano ' + unread : title}
               aria-current={section === href ? (path === href ? 'page' : 'location') : undefined}
             >
               <Icon name={icon} />
               <span className="nav-title">{title}</span>
               {href === '/applications' && <span className="nav-short">Prijave</span>}
+              {href === '/messages' && unread > 0 && (
+                <span className="unread-count" aria-hidden="true">
+                  {unread > 9 ? '9+' : unread}
+                </span>
+              )}
             </a>
           ))}
         </nav>
@@ -328,6 +321,7 @@ function Page() {
   const id = path.split('/').pop();
   const student = me.role === 'students',
     company = me.role === 'companies';
+  if (path === '/messages' && !company) return <Messages />;
   if (path.startsWith('/mentoring/') && byId(rooms, id)) return <Room room={byId(rooms, id)} />;
   if (path.startsWith('/apply/') && byId(offers, id)) return <Apply offer={byId(offers, id)} />;
   if (student) {
@@ -551,12 +545,6 @@ function Login({ onEnter }) {
             {message}
           </p>
         )}
-        <AuthReveal open={mode === 'login'} className="auth-reveal-google">
-          <button type="button" className="secondary gate-google" aria-disabled="true">
-            <GoogleMark />
-            Nastavi sa Google
-          </button>
-        </AuthReveal>
       </Glass>
     </main>
   );

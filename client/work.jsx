@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
 import { Design, TestInvite, TestInbox, Screen } from './challenge';
 import { Inbox, Meeting } from './meetings';
+import { Chat } from './chat';
+import { MentorComments } from './mentor-comments';
 import { Streak } from './flame';
 import { StudentProfile } from './profile';
 import {
   Avatar,
   Notes,
   People,
-  personByName,
+  Icon,
   PortfolioBrief,
   useApp,
   byId,
@@ -380,11 +382,52 @@ export function Room({ room: r }) {
   const { me, mentors, run, notes, students } = useApp();
   const mentor = byId(mentors, r.mentorId);
   const student = me.role === 'students';
+  const partner = student && r.students.find((id) => id !== me.id);
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
-    <section className="narrow stack">
-      <h1>Termin i razgovor</h1>
-      <Panel>
-        <h2>{r.title}</h2>
+    <section className="wrap stack room">
+      <h1>{r.title}</h1>
+      <div className="between">
+        <strong className="people">
+          {student ? (
+            <>
+              <span className="person">
+                Mentor · <Avatar name={mentor.name} photo={mentor.photo} />
+                {mentor.name}
+              </span>
+              {partner && <People ids={[partner]} people={students} />}
+            </>
+          ) : (
+            <>
+              {r.students.length > 1 ? 'Tim · ' : 'Učenik · '}
+              <People ids={r.students} people={students} />
+            </>
+          )}
+        </strong>
+        <div className="row room-links">
+          <a className="link" href="#chat">
+            <Icon name="messages" /> Razgovor
+          </a>
+          <a className="link" href="#meeting">
+            <Icon name="date" /> Sastanak
+          </a>
+          <a className="link" href="#work">
+            Rad ↓
+          </a>
+        </div>
+      </div>
+      {!student && <MentorComments key={r.id} room={r} />}
+      <div className="room-grid">
+        <Chat key={r.id} room={r} />
+        <Panel id="meeting" className="room-meeting">
+          <h2>Sastanak</h2>
+          <Meeting room={r} mentor={mentor} />
+        </Panel>
+      </div>
+      <Panel id="work">
+        <h2>Rad tima</h2>
         {r.question && <strong>{r.question}</strong>}
         <p className="prose">{r.body}</p>
         <Design project={r} />
@@ -396,59 +439,32 @@ export function Room({ room: r }) {
             Označi izmenu kao pregledanu
           </button>
         )}
-        <strong className="people">
-          {student ? (
-            <span className="person">
-              Mentor · <Avatar name={mentor.name} photo={mentor.photo} />
-              {mentor.name}
-            </span>
-          ) : (
-            <>
-              {r.students.length > 1 ? 'Tim · ' : 'Učenik · '}
-              <People ids={r.students} people={students} />
-            </>
-          )}
-        </strong>
-        <Meeting room={r} mentor={mentor} />
       </Panel>
       {(r.confirmed || r.chatOpen) && (
         <>
-          <Panel>
-            {r.messages.map((m, i) => (
-              <div key={i}>
-                <strong className="person">
-                  <Avatar name={m.author} photo={personByName(m.author, students, mentors)?.photo} />
-                  {m.author}
-                  {m.role === 'mentors' && ' · Mentor'}
-                </strong>{' '}
-                <small>{date(m.date)}</small>
-                <p className="prose">{m.text}</p>
-              </div>
-            ))}
-            <Form action="message" id={r.id}>
-              <Field name="text">Poruka</Field>
-              <button>Pošalji</button>
-            </Form>
-          </Panel>
-          {!student &&
-            r.revision &&
-            r.students.map((id) => (
-              <Panel key={id}>
-                <h3 className="person">
-                  <Avatar name={byId(students, id).name} photo={byId(students, id).photo} />
-                  {byId(students, id).name}
-                </h3>
-                {notes.some((n) => n.roomId === r.id && n.studentId === id) ? (
-                  <Notes items={notes.filter((n) => n.roomId === r.id && n.studentId === id)} />
-                ) : (
-                  <Form action="note" id={r.id}>
-                    <input name="studentId" type="hidden" value={id} />
-                    <Field name="text">Zapažanje</Field>
-                    <button>Sačuvaj zapažanje</button>
-                  </Form>
-                )}
-              </Panel>
-            ))}
+          {!student && r.revision && (
+            <details>
+              <summary>Zapažanja za prijave</summary>
+              <p className="muted">Učenik može da podeli ova zapažanja sa kompanijom prilikom prijave.</p>
+              {r.students.map((id) => (
+                <Panel key={id}>
+                  <h3 className="person">
+                    <Avatar name={byId(students, id).name} photo={byId(students, id).photo} />
+                    {byId(students, id).name}
+                  </h3>
+                  {notes.some((n) => n.roomId === r.id && n.studentId === id) ? (
+                    <Notes items={notes.filter((n) => n.roomId === r.id && n.studentId === id)} />
+                  ) : (
+                    <Form action="note" id={r.id}>
+                      <input name="studentId" type="hidden" value={id} />
+                      <Field name="text">Zapažanje</Field>
+                      <button>Sačuvaj zapažanje</button>
+                    </Form>
+                  )}
+                </Panel>
+              ))}
+            </details>
+          )}
           {student && !r.revision && (
             <Panel>
               <Form action="revise" id={r.id}>

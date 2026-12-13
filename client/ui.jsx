@@ -66,11 +66,6 @@ export function People({ ids, people }) {
     </span>
   );
 }
-export function personByName(name, students, mentors) {
-  return (
-    students.find((person) => person.name === name) || mentors.find((person) => person.name === name)
-  );
-}
 export function PhotoControls({ photo }) {
   const { run } = useApp();
   const input = useRef(null);

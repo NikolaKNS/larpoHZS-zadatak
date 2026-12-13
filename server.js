@@ -19,7 +19,10 @@ const interFiles = path.join(__dirname, 'node_modules', '@fontsource-variable', 
 for (const file of ['inter-latin-opsz-normal.woff2', 'inter-latin-ext-opsz-normal.woff2']) {
   assets.set('/static/' + file, ['font/woff2', fs.readFileSync(path.join(interFiles, file))]);
 }
-assets.set('/app.css', ['text/css', fs.readFileSync(path.join(root, 'app.css'))]);
+const styles = ['app.css', 'chat.css', 'meetings.css']
+  .map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
+  .join('\n');
+assets.set('/app.css', ['text/css', styles]);
 function bundle() {
   return require('esbuild').buildSync({
     entryPoints: [path.join(root, 'main.jsx')],
@@ -80,7 +83,7 @@ function createServer(file, options) {
       if (get && url === '/app.js') return send(200, js, 'text/javascript');
       if (
         get &&
-        /^\/(daily|applications|profile|settings|ideas(\/new|\/competitions\/new)?|challenge|saved|apply\/\d+|company(\/new)?|mentor|mentoring\/\d+)?$/.test(
+        /^\/(daily|applications|profile|settings|ideas(\/new|\/competitions\/new)?|challenge|saved|apply\/\d+|company(\/new)?|messages|mentor|mentoring\/\d+)?$/.test(
           url,
         )
       )

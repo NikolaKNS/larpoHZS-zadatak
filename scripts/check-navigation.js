@@ -22,16 +22,13 @@ async function run() {
       'Registracija',
     ]);
     assert.equal(await button('Prijava').getAttribute('aria-pressed'), 'true');
-    const google = button('Nastavi sa Google');
-    assert.equal(await google.getAttribute('type'), 'button');
-    assert.equal(await google.getAttribute('aria-disabled'), 'true');
+    assert.equal(await button('Nastavi sa Google').count(), 0);
     const authRequests = [];
     page.on('request', (request) => {
       if (request.url() === origin + '/api/auth') authRequests.push(request.method());
     });
     await page.getByLabel('Imejl adresa').fill('unknown@example.org');
     await page.getByLabel('Lozinka').fill(require('node:crypto').randomUUID());
-    await google.click({ force: true });
     assert.equal(page.url(), origin + '/');
     assert.deepEqual(authRequests, []);
     await button('Prijavi se').click();
@@ -39,6 +36,7 @@ async function run() {
     assert.deepEqual(authRequests, ['POST']);
     await openAs(page, origin, 'students-1');
     await page.getByRole('navigation').waitFor();
+    assert.equal(await page.title(), 'Mina · Mentro');
     for (const width of [320, 390, 560, 561, 780, 781, 1024, 1366]) {
       await page.setViewportSize({ width, height: 780 });
       const fits = await page.locator('nav').evaluate(async (nav) => {

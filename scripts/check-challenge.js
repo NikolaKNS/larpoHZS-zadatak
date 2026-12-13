@@ -95,13 +95,13 @@ async function run() {
     await company.locator('[name=mentorId]').selectOption({ index: 1 });
     await click(company, 'Dodeli mentora');
     await link(student, 'Termin i razgovor');
-    await student.getByLabel('Slobodni termini').waitFor();
+    await student.getByRole('group', { name: 'Slobodni termini' }).waitFor();
     await mentor.getByLabel('Početak termina').fill('2099-01-11T15:00');
     await click(mentor, 'Dodaj termin');
     await mentor.getByRole('button', { name: 'Ukloni' }).first().click();
     await student.getByText(/Izabrani termin više nije dostupan/).waitFor();
     assert.ok(await button(student, 'Predloži termin').isDisabled());
-    await student.getByLabel('Slobodni termini').selectOption({ index: 1 });
+    await student.getByRole('radio').first().check();
     await click(student, 'Predloži termin');
     await mentor.getByText('Potvrdi termin', { exact: true }).waitFor();
     await link(mentor, 'Termin i razgovor');

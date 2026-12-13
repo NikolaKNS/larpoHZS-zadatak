@@ -45,7 +45,6 @@ export function Daily() {
   if (!daily) return null;
   const q = daily.question;
   const mine = daily.mine;
-  const mentorRooms = rooms.filter((room) => room.confirmed || room.chatOpen);
   async function submit(e) {
     e.preventDefault();
     if (choice == null || pending || mine) return;
@@ -125,18 +124,18 @@ export function Daily() {
           ))}
         </Panel>
       )}
-      {mentorRooms.length > 0 && (
+      {rooms.length > 0 && (
         <div className="stack">
           <p className="muted">
             {mine
               ? 'Pitanje i tvoj odgovor biće vidljivi svima u izabranom razgovoru.'
               : 'Pitanje će biti vidljivo svima u izabranom razgovoru.'}
           </p>
-          {mentorRooms.map((room) =>
+          {rooms.map((room) =>
             sent.includes(room.id) ? (
               <p role="status" key={room.id}>
                 Pitanje je poslato.{' '}
-                <a className="link" href={'/mentoring/' + room.id}>
+                <a className="link" href={'/mentoring/' + room.id + '#chat'}>
                   Otvori razgovor · {room.title}
                 </a>
               </p>

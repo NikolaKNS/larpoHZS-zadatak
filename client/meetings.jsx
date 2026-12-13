@@ -1,15 +1,26 @@
 import { useState } from 'react';
 import { byId, date, Icon, Panel, People, RoomLink, useApp } from './ui';
 
-const slotLabel = (time) => (Number.isFinite(Date.parse(time)) ? date(time) : time);
+const halfHour = 30 * 60 * 1000;
+const belgrade = { timeZone: 'Europe/Belgrade' };
+const day = new Intl.DateTimeFormat('sr-Latn-RS', {
+  ...belgrade,
+  weekday: 'long',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+const clock = new Intl.DateTimeFormat('sr-Latn-RS', { ...belgrade, timeStyle: 'short' });
+export const slotLabel = (time) => (Number.isFinite(Date.parse(time)) ? date(time) : time);
 const needsApproval = (r) => !r.confirmed && Date.parse(r.time) > Date.now();
 const waiting = (r) => !r.confirmed && !needsApproval(r);
 
-function status(room) {
+export function status(room, student = false) {
   if (room.completed) return 'Završeno';
   if (room.confirmed) return 'Potvrđeno';
   if (room.cancelled) return 'Otkazano';
-  if (needsApproval(room)) return 'Čeka tvoju potvrdu';
+  if (needsApproval(room)) return student ? 'Čeka se potvrda mentora' : 'Čeka tvoju potvrdu';
+  if (student) return 'Predloži termin';
   return room.time ? 'Potreban je novi predlog' : 'Čeka se predlog termina';
 }
 
@@ -25,12 +36,15 @@ export function NextSteps() {
     }
   }
   for (const r of rooms) {
-    const last = r.messages.at(-1);
     let label;
-    if (waiting(r)) label = r.cancelled ? 'Termin otkazan' : 'Predloži termin';
-    else if (last?.role === 'mentors') label = 'Odgovor mentora';
+    const meeting = !r.unread && waiting(r);
+    if (r.unread) label = r.unread === 1 ? 'Nova poruka' : 'Nove poruke';
+    else if (meeting) label = r.cancelled ? 'Termin otkazan' : 'Predloži termin';
     else if (r.confirmed && !r.completed && !r.revision) label = 'Nastavi razgovor';
-    if (label) actions.push([label + ' · ' + r.title, '/mentoring/' + r.id]);
+    if (label) {
+      const href = '/mentoring/' + r.id + (meeting ? '#meeting' : '#chat');
+      actions.push([label + ' · ' + r.title, href]);
+    }
   }
   for (const p of projects) {
     const advice = requests.some((r) => r.projectId === p.id && r.feedback && !r.roomId);
@@ -58,19 +72,40 @@ export function NextSteps() {
   );
 }
 
+// Suggestions, like the custom input, use the mentor's local clock.
+function suggestions(mentor, rooms) {
+  const taken = [...mentor.free, ...rooms.filter((r) => !r.completed).map((r) => r.time)];
+  const options = [];
+  for (const offset of [0, 1]) {
+    for (const hour of [15, 16, 17, 18]) {
+      const start = new Date();
+      start.setDate(start.getDate() + offset);
+      start.setHours(hour, 0, 0, 0);
+      if (start <= Date.now() || taken.some((t) => Math.abs(Date.parse(t) - start) < halfHour))
+        continue;
+      options.push({
+        time: start.toISOString(),
+        label: (offset ? 'Sutra ' : 'Danas ') + hour + ':00',
+      });
+    }
+  }
+  return options.slice(0, 3);
+}
+
 export function Availability({ expanded, setExpanded }) {
-  const { mentors, me, run } = useApp();
+  const { mentors, me, run, rooms } = useApp();
   const mentor = byId(mentors, me.id);
+  const quick = suggestions(mentor, rooms);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  async function change(action, time) {
+  async function change(action, time, custom = false) {
     if (busy) return;
     setBusy(true);
     setNotice('');
     if (await run({ action, time })) {
       setNotice((action === 'addSlot' ? 'Dodat termin · ' : 'Uklonjen termin · ') + date(time));
-      if (action === 'addSlot') setValue('');
+      if (custom) setValue('');
     }
     setBusy(false);
   }
@@ -83,11 +118,29 @@ export function Availability({ expanded, setExpanded }) {
     >
       <summary>Moji termini · Slobodno {mentor.free.length}</summary>
       <div className="stack">
+        {!!quick.length && (
+          <div className="quick-slots">
+            <strong>Dodaj jednim klikom</strong>
+            <small>30 minuta · lokalno vreme</small>
+            <div className="row">
+              {quick.map(({ time, label }) => (
+                <button
+                  className="secondary"
+                  key={time}
+                  disabled={busy}
+                  onClick={() => change('addSlot', time)}
+                >
+                  + {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <form
-          className="stack"
+          className="slot-form"
           onSubmit={(e) => {
             e.preventDefault();
-            change('addSlot', new Date(value).toISOString());
+            change('addSlot', new Date(value).toISOString(), true);
           }}
         >
           <label>
@@ -99,10 +152,10 @@ export function Availability({ expanded, setExpanded }) {
               onChange={(e) => setValue(e.target.value)}
             />
           </label>
-          <small>Trajanje je 30 minuta. {value && 'Beograd · ' + date(value)}</small>
           <button className="primary" disabled={busy}>
             Dodaj termin
           </button>
+          <small>Trajanje je 30 minuta. {value && 'Beograd · ' + date(value)}</small>
         </form>
         {notice && <p role="status">{notice}</p>}
         {mentor.free.length > 0 && <strong>Slobodni termini · Beograd</strong>}
@@ -134,7 +187,7 @@ function flags(room, mentor) {
     waiting(room) &&
       (!mentor.free.length || (room.cancelled && !mentor.available)) &&
       'Potreban termin',
-    needsApproval(room) && 'Potvrdi termin',
+    needsApproval(room) && 'Nov predlog',
     last?.role === 'students' && 'Čeka odgovor',
     room.revision && !room.reviewedAt && 'Nova izmena',
   ].filter(Boolean);
@@ -143,7 +196,7 @@ function flags(room, mentor) {
 export function Inbox() {
   const { rooms, students, mentors, me } = useApp();
   const mentor = byId(mentors, me.id);
-  const [expanded, setExpanded] = useState(!mentor.free.length);
+  const [expanded, setExpanded] = useState(!mentor.free.length || location.hash === '#availability');
   const [pending, setPending] = useState(false);
   const items = rooms
     .map((room) => ({
@@ -207,12 +260,21 @@ export function Inbox() {
                 </div>
               )}
               {r.revision && !r.reviewedAt && <p className="message-preview">{r.revision}</p>}
+              {(r.completed || r.previousComments.length > 0) && (
+                <a className="link" href={'/mentoring/' + r.id + '#comments'}>
+                  {r.completed ? 'Komentari za buduće mentore' : 'Komentari prethodnih mentora'}
+                  <Icon name="arrow" />
+                </a>
+              )}
               {tasks.includes('Potreban termin') && (
                 <a className="link" href="#availability" onClick={() => setExpanded(true)}>
                   Dodaj termin za tim ↑
                 </a>
               )}
-              <RoomLink id={r.id} />
+              <div className="row meeting-actions">
+                {needsApproval(r) && <Approve room={r} />}
+                <RoomLink id={r.id} />
+              </div>
             </Panel>
           );
         })}
@@ -220,48 +282,101 @@ export function Inbox() {
   );
 }
 
+function Approve({ room }) {
+  const { run } = useApp();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      className="primary"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        await run({ action: 'approve', id: room.id, time: room.time });
+        setBusy(false);
+      }}
+    >
+      <Icon name="check" />
+      Potvrdi termin
+    </button>
+  );
+}
+
+function SlotOptions({ slots, selected, select }) {
+  const days = new Map();
+  for (const time of slots) {
+    const label = day.format(Date.parse(time));
+    if (!days.has(label)) days.set(label, []);
+    days.get(label).push(time);
+  }
+  return (
+    <fieldset className="slot-options" aria-label="Slobodni termini">
+      <div className="between">
+        <strong>Slobodni termini</strong>
+        <small>30 minuta · Beograd</small>
+      </div>
+      <div className="slot-days">
+        {[...days].map(([label, times]) => (
+          <div className="slot-day" key={label}>
+            <span>
+              <Icon name="date" />
+              {label}
+            </span>
+            <div className="row">
+              {times.map((time) => (
+                <label key={time} className="slot-choice">
+                  <input
+                    type="radio"
+                    name="time"
+                    value={time}
+                    aria-label={date(time)}
+                    checked={selected === time}
+                    onChange={() => select(time)}
+                  />
+                  <span>
+                    {selected === time && <Icon name="check" />}
+                    {clock.format(Date.parse(time))}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 function Booking({ room, mentor }) {
   const { run } = useApp();
   const [busy, setBusy] = useState(false);
-  const [selected, select] = useState(mentor.free[0] || '');
+  const [selected, select] = useState(mentor.free[0]);
   const lost = selected && !mentor.free.includes(selected);
   const needsNewSlot = room.cancelled || (room.confirmed && !(Date.parse(room.time) > Date.now()));
   if (!mentor.free.length || (needsNewSlot && !mentor.available)) {
-    return room.time && !waiting(room) ? null : <p>Trenutno nema slobodnih termina.</p>;
+    return room.time && !waiting(room) ? null : (
+      <p className="muted" role="status">
+        Trenutno nema slobodnih termina. Predloži vreme mentoru u razgovoru.
+      </p>
+    );
   }
   const form = (
     <form
       className="stack"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (busy) return;
+        if (busy || !selected || lost) return;
         if (
           room.confirmed &&
           !confirm('Stari termin se oslobađa, a novi čeka potvrdu mentora. Nastavi?')
         )
           return;
-        const time = e.currentTarget.elements.time.value;
         setBusy(true);
-        await run({ action: 'book', id: room.id, time, previous: room.time ?? null });
+        await run({ action: 'book', id: room.id, time: selected, previous: room.time ?? null });
         setBusy(false);
       }}
     >
-      <label>
-        Slobodni termini · Beograd
-        <select
-          required
-          name="time"
-          value={lost ? '' : selected}
-          onChange={(e) => select(e.target.value)}
-        >
-          {(lost || !selected) && <option value="">Izaberi termin</option>}
-          {mentor.free.map((t) => (
-            <option value={t} key={t}>
-              {date(t)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SlotOptions slots={mentor.free} selected={selected} select={select} />
+      {mentor.free.length > 2 && selected && !lost && <small>Izabrano · {date(selected)}</small>}
       {lost && <p role="status">Izabrani termin više nije dostupan. Izaberi drugi.</p>}
       <button className="primary" disabled={busy || !!lost || !selected}>
         {room.time ? 'Promeni predlog' : 'Predloži termin'}
@@ -269,12 +384,79 @@ function Booking({ room, mentor }) {
     </form>
   );
   return room.time && !waiting(room) ? (
-    <details key={room.time}>
+    <details className="change-slot" key={room.time}>
       <summary>{room.confirmed ? 'Promeni termin' : 'Predloži drugi termin'}</summary>
       {form}
     </details>
   ) : (
     form
+  );
+}
+
+function CalendarLink({ room }) {
+  const start = Date.parse(room.time);
+  if (!Number.isFinite(start)) return null;
+  const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const title = room.title.replace(/[\r\n]+/g, ' ').replace(/[\\,;]/g, '\\$&');
+  // Keep iCalendar lines under 75 bytes, including multibyte Serbian characters.
+  const summary = 'SUMMARY:Mentro · ' + title;
+  const event = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Mentro//Mentorstvo//SR',
+    'BEGIN:VEVENT',
+    'UID:mentro-' + room.id + '@' + location.hostname,
+    'DTSTAMP:' + stamp(Date.now()),
+    'DTSTART:' + stamp(start),
+    'DTEND:' + stamp(start + halfHour),
+    new TextEncoder().encode(summary).length > 75
+      ? summary.match(/[\s\S]{1,18}/gu).join('\r\n ')
+      : summary,
+    'URL:' + location.origin + '/mentoring/' + room.id,
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ].join('\r\n');
+  return (
+    <a
+      className="link calendar-link"
+      href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(event.toWellFormed())}
+      download={'mentro-' + room.id + '.ics'}
+    >
+      <Icon name="date" />
+      Dodaj u kalendar
+    </a>
+  );
+}
+
+function FinishMeeting({ room }) {
+  const { run } = useApp();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function finish() {
+    setBusy(true);
+    const ok = await run({ action: 'completeMeeting', id: room.id, time: room.time });
+    if (ok) {
+      requestAnimationFrame(() => document.getElementById('comments')?.scrollIntoView());
+    } else setBusy(false);
+  }
+  return confirming ? (
+    <>
+      <p className="muted">
+        Razgovor ostaje otvoren. Budući termin se oslobađa. Posle završetka možeš da
+        napišeš komentar za buduće mentore svakog učenika.
+      </p>
+      <button className="primary" disabled={busy} onClick={finish}>
+        Potvrdi završetak
+      </button>
+      <button className="secondary" disabled={busy} onClick={() => setConfirming(false)}>
+        Nazad
+      </button>
+    </>
+  ) : (
+    <button className="primary" onClick={() => setConfirming(true)}>
+      Završi sastanak
+    </button>
   );
 }
 
@@ -285,46 +467,47 @@ export function Meeting({ room: r, mentor }) {
   return (
     <>
       {r.time && (
-        <span className="tag">
-          {slotLabel(r.time)} ·{' '}
-          {r.completed
-            ? 'Završeno'
-            : r.confirmed
-              ? 'Potvrđeno'
-              : needsApproval(r)
-                ? 'Predloženo'
-                : 'Potreban novi termin'}
-        </span>
+        <div className="meeting-time" role="status">
+          <strong>
+            {slotLabel(r.time)} ·{' '}
+            {r.completed
+              ? 'Završeno'
+              : r.confirmed
+                ? 'Potvrđeno'
+                : needsApproval(r)
+                  ? 'Predloženo'
+                  : 'Potreban novi termin'}
+          </strong>
+          <small>30 minuta · Beograd</small>
+          {r.confirmed && !r.completed && <CalendarLink room={r} />}
+        </div>
       )}
-      {r.cancelled && <p className="notice">Otkazan termin · {slotLabel(r.cancelled.time)}</p>}
+      {r.cancelled && <p role="status">Otkazan termin · {slotLabel(r.cancelled.time)}</p>}
+      {!student && r.completed && (
+        <a href="#comments" className="link">Komentari za buduće mentore ↑</a>
+      )}
       {!r.completed && (
         <>
           {student ? (
             <>
-              {needsApproval(r) && (
-                <p role="status">
-                  Čeka se potvrda mentora.{!r.chatOpen && ' Razgovor se otvara nakon potvrde.'}
-                </p>
-              )}
-              <Booking key={r.time} room={r} mentor={mentor} />
+              {needsApproval(r) && <p role="status">Čeka se potvrda mentora.</p>}
+              <Booking key={r.id + '-' + r.time} room={r} mentor={mentor} />
             </>
           ) : needsApproval(r) ? (
-            <button className="primary" onClick={() => act('approve')}>
-              Potvrdi termin
-            </button>
+            <Approve room={r} />
           ) : r.confirmed ? (
-            <button
-              className="primary"
-              onClick={() =>
-                confirm(
-                  'Završi sastanak? Ako je termin u budućnosti, oslobađa se. Razgovor ostaje dostupan.',
-                ) && act('completeMeeting')
-              }
-            >
-              Završi sastanak
-            </button>
+            <FinishMeeting key={r.time} room={r} />
           ) : (
-            <p>Čeka se predlog termina učenika.</p>
+            <p className="muted">
+              {mentor.free.length && (!r.cancelled || mentor.available)
+                ? 'Čeka se predlog termina učenika.'
+                : 'Dodaj slobodan termin da bi tim mogao da ga izabere.'}
+            </p>
+          )}
+          {!student && (
+            <a className="link" href="/mentor#availability">
+              Moji termini <Icon name="arrow" />
+            </a>
           )}
           {r.time && (
             <button

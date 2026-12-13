@@ -85,6 +85,7 @@ test('React entry points, bookmarks and original JSON survive restart', async (t
   for (const route of [
     '/',
     '/daily',
+    '/messages',
     '/settings',
     '/profile',
     '/static/inter-latin-opsz-normal.woff2',
@@ -120,7 +121,7 @@ test('pair consent, company review, mentor booking and private revision', async 
   await api('companies-2', 'accept', { id: 1, mentorId: 2 }, 400);
   await api(company, 'accept', { id: 1, mentorId: 1 });
   assert.equal((await api(mina)).offers[0].left, 6);
-  await api(mina, 'message', { id: 1, text: 'Pre termina' }, 400);
+  await api(mina, 'revise', { id: 1, revision: 'Pre termina', reason: 'Test' }, 400);
   const [first, next] = (await api(mina)).mentors[0].free;
   await api(mina, 'book', { id: 1, time: first });
   await api(vuk, 'book', { id: 1, time: next, previous: null }, 400);
@@ -142,6 +143,44 @@ test('pair consent, company review, mentor booking and private revision', async 
   assert.equal((await api('companies-2')).applications[0].notes[0].text, 'Dobar plan');
   await api(mina, 'revoke', { id: 2 });
   assert.equal((await api('companies-2')).applications[0].notes, undefined);
+});
+test('assigned teams chat before booking and keep private read positions across restarts', async (t) => {
+  const { api, restart } = await demo(t);
+  await api(mina, 'apply', { id: 1, answer: 'Plan', partner: 2 });
+  await api(vuk, 'confirm', { id: 1 });
+  await api(company, 'accept', { id: 1, mentorId: 1 });
+  const room = async (key) => (await api(key)).rooms[0];
+  const read = async (key, count) => (await api(key, 'readMessages', { id: 1, count })).rooms[0];
+  await api(mina, 'message', { id: 1, text: '  Zdravo!  ', authorId: 2, role: 'mentors' });
+  assert.equal((await room(mina)).unread, 0);
+  const incoming = await room(mentor);
+  assert.equal(incoming.unread, 1);
+  assert.equal(incoming.messages[0].authorId, 1);
+  assert.equal(incoming.messages[0].role, 'students');
+  assert.equal(incoming.messages[0].text, 'Zdravo!');
+  await api(mentor, 'message', { id: 1, text: 'Kad vam odgovara?' });
+  assert.equal((await room(mina)).unread, 1);
+  assert.equal((await room(mentor)).unread, 1);
+  assert.equal((await room(vuk)).unread, 2);
+  for (const count of [3, -1, 0.5, '2', null]) {
+    await api(vuk, 'readMessages', { id: 1, count }, 400);
+  }
+  assert.equal((await read(vuk, 1)).unread, 1);
+  assert.equal((await read(vuk, 2)).unread, 0);
+  assert.equal((await read(vuk, 1)).unread, 0);
+  await api(vuk, 'message', { id: 1, text: 'Sutra!' });
+  await restart();
+  assert.equal((await room(vuk)).unread, 0);
+  assert.equal((await room(mina)).unread, 2);
+  assert.equal((await room(mentor)).unread, 2);
+  for (const key of [mina, vuk, mentor]) assert.equal((await room(key)).readThrough, undefined);
+  for (const key of [company, 'students-3', 'mentors-2']) {
+    assert.deepEqual((await api(key)).rooms, []);
+    await api(key, 'message', { id: 1, text: 'Zdravo' }, 400);
+    await api(key, 'readMessages', { id: 1, count: 1 }, 400);
+  }
+  await api(mina, 'message', { id: 1, text: '   ' }, 400);
+  await api(mentor, 'message', { id: 1, text: 'X'.repeat(1201) }, 400);
 });
 test('only a committed team or solo entry retires competing invitations on that offer', async (t) => {
   const { api } = await demo(t);
@@ -271,7 +310,7 @@ test('daily question is answered once and keeps streak and class stats', async (
   assert.equal((await api(mina)).daily.streak, 3);
   assert.equal((await api(vuk)).daily.mine.correct, false);
 });
-test('mentor sees assigned daily results and can be asked in a confirmed room', async (t) => {
+test('mentor sees assigned daily results and can be asked immediately after assignment', async (t) => {
   const { api } = await demo(t);
   const { questionFor, belgradeToday, mentorQuestionText } = require('../daily');
   const today = belgradeToday();
@@ -281,8 +320,10 @@ test('mentor sees assigned daily results and can be asked in a confirmed room', 
   await api(mina, 'apply', { id: 1, answer: 'Plan', partner: 2 });
   await api(vuk, 'confirm', { id: 1 });
   await api(company, 'accept', { id: 1, mentorId: 1 });
-  await api(mina, 'askMentor', { id: 1 }, 400);
+  const asked = await api(mina, 'askMentor', { id: 1 });
   const report = await api(mentor);
+  assert.equal(report.rooms[0].unread, 1);
+  assert.equal(report.rooms[0].messages[0].authorId, 1);
   assert.deepEqual(
     report.dailyReport.map((row) => row.studentId),
     [1, 2],
@@ -293,9 +334,6 @@ test('mentor sees assigned daily results and can be asked in a confirmed room', 
   assert.deepEqual(report.dailyReport[1].recent, []);
   assert.equal((await api('mentors-2')).dailyReport.length, 0);
 
-  await api(mina, 'book', { id: 1, time: (await api(mina)).mentors[0].free[0] });
-  await api(mentor, 'approve', { id: 1 });
-  const asked = await api(mina, 'askMentor', { id: 1 });
   const expected = mentorQuestionText(q, today, q.answer);
   assert.equal(asked.rooms[0].messages.at(-1).text, expected);
   assert.equal((await api(mentor)).rooms[0].messages.at(-1).author, 'Mina');
@@ -383,6 +421,12 @@ test('an application delivers the portfolio to the company and mentor live', asy
   await api(company, 'accept', { id: 1, mentorId: 1 });
   const mentorView = await mentorUpdate;
   assert.equal(mentorView.rooms[0].portfolios[0].bio, 'Pravim igre');
+  const chatUpdate = Promise.all([next(mentorSock), next(companySock)]);
+  await api(mina, 'message', { id: 1, text: 'Možemo li sutra?' });
+  const [assigned, host] = await chatUpdate;
+  assert.equal(assigned.rooms[0].messages[0].text, 'Možemo li sutra?');
+  assert.equal(assigned.rooms[0].unread, 1);
+  assert.deepEqual(host.rooms, []);
   companySock.close();
   mentorSock.close();
 });
@@ -661,4 +705,53 @@ test('a profile banner is a preset or a small jpeg and updates live', async (t) 
   const mentor = await api('mentors-1', 'profileBanner', { banner: 'preset:forest' });
   assert.equal(mentor.me.banner, 'preset:forest');
   assert.equal(mentor.mentors.find((person) => person.id === 1).banner, 'preset:forest');
+});
+
+test('only later mentors of the same student see completed mentorship comments', async (t) => {
+  const { api, restart } = await demo(t);
+  const next = 'mentors-2';
+  const { free } = (await api(mentor)).mentors[0];
+  await api(mina, 'apply', { id: 1, answer: 'Plan', partner: 2 });
+  await api(vuk, 'confirm', { id: 1 });
+  await api(company, 'accept', { id: 1, mentorId: 1 });
+  const comment = { id: 1, studentId: 1, text: 'Pomaže joj primer.' };
+  await api(mina, 'book', { id: 1, time: free[0] });
+  await api(mentor, 'approve', { id: 1, time: free[0] });
+  await api(mentor, 'mentorComment', comment, 400);
+  // A concurrent assignment cannot see comments made after it started.
+  await api(mina, 'apply', { id: 2, answer: 'Web' });
+  await api('companies-2', 'accept', { id: 2, mentorId: 2 });
+  await api(mentor, 'completeMeeting', { id: 1, time: free[0] });
+  for (const key of [mina, vuk, company, next]) await api(key, 'mentorComment', comment, 400);
+  for (const invalid of [{ studentId: true }, { studentId: 3 }, { text: '  ' }, { text: 'x'.repeat(601) }]) {
+    await api(mentor, 'mentorComment', { ...comment, ...invalid }, 400);
+  }
+  await api(mentor, 'mentorComment', comment);
+  await api(mentor, 'mentorComment', comment, 400);
+  const other = 'Traži detaljna objašnjenja.';
+  await api(mentor, 'mentorComment', { ...comment, studentId: 2, text: other });
+  await restart();
+  assert.equal((await api(mentor)).rooms[0].mentorComments.length, 2);
+  for (const key of [mina, vuk, next, company, 'mentors-3']) {
+    const data = JSON.stringify(await api(key));
+    assert.ok(!data.includes(comment.text) && !data.includes(other));
+  }
+  await api(mina, 'idea', { title: 'Ideja', body: 'Plan', question: 'Kako?', companyId: 2 });
+  await api('companies-2', 'reply', { id: 1, feedback: 'Savet', mentorId: 2 });
+  const [parallel, later] = (await api(next)).rooms;
+  assert.deepEqual(parallel.previousComments, []);
+  assert.equal(later.previousComments.length, 1);
+  assert.equal(later.previousComments[0].text, comment.text);
+  assert.equal(later.previousComments[0].mentorId, 1);
+  assert.ok(!JSON.stringify(await api(next)).includes(other));
+  const edited = { ...comment, previous: comment.text, text: 'Pomažu joj pitanja.' };
+  await api(mentor, 'mentorComment', edited);
+  await api(mentor, 'mentorComment', edited, 400);
+  assert.equal((await api(next)).rooms[1].previousComments[0].text, edited.text);
+  await api(mina, 'apply', { id: 4, answer: 'Test', shareNotes: true });
+  assert.ok(!JSON.stringify(await api(company)).includes(edited.text));
+  await api(mina, 'book', { id: later.id, time: free[1] });
+  await api(next, 'approve', { id: later.id, time: free[1] });
+  await api(next, 'completeMeeting', { id: later.id, time: free[1] });
+  assert.deepEqual((await api(next)).rooms[1].previousComments, []);
 });

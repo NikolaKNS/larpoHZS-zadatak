@@ -258,6 +258,7 @@ test('startup replaces invented-company offers and keeps unrelated user data', a
   assert.equal(view.requests.length, 1);
   assert.equal(view.requests[0].competitionId, 1);
   assert.equal(view.rooms[0].messages[0].text, 'Zdravo');
+  assert.equal(view.rooms[0].unread, 0);
 
   const stored = new DatabaseSync(file);
   const state = JSON.parse(stored.prepare('SELECT data FROM state').get().data);

@@ -14,7 +14,7 @@ Kompanija tako upoznaje mlade kroz rad i čuje predloge kojih se njen tim možda
 
 ## Plan nastupa | 10 minuta sa demonstracijom
 
-Otvorite prezentaciju u pregledaču. Taster **N** otvara beleške i sat, a **F** uključuje ceo ekran. Demonstracija u četiri kartice traje od **02:10 do 06:10**. Na slajdu 4 pređite u aplikaciju. Posle portfolija vratite se na slajd 5.
+Otvorite prezentaciju u pregledaču. Taster **N** otvara beleške i sat, a **F** uključuje ceo ekran. Demonstracija u pet kartica traje od **02:10 do 06:10**. Na slajdu 4 pređite u aplikaciju. Posle portfolija vratite se na slajd 5.
 
 | Vreme | Slajd | Tema |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Pogledajmo prijavu Ive i Filipa. Svi nalozi su izmišljeni.
 
 ### 02:10–06:10 Demonstracija uživo
 
-> Ostavite slajd 4 otvoren. Pređite u pripremljen prozor sa četiri kartice. Jedna osoba govori, druga upravlja aplikacijom.
+> Ostavite slajd 4 otvoren. Pređite u pripremljen prozor sa pet kartica. Jedna osoba govori, druga upravlja aplikacijom.
 
 #### 02:10 Prvi pokušaj
 
@@ -89,17 +89,17 @@ Zašto baš njih? Odredili su kada se pomoć pojavljuje i ostavili igračima izb
 
 #### 03:20 Tarinih pola sata
 
-> Iva iz **Moje prijave** otvara **Termin i razgovor**. Bira slobodan termin od 30 minuta i klikne na **Predloži termin**. Tara u odeljku **Mentorstvo** pokazuje filter **Čeka me**. Otvorite **Termin i razgovor**, pokažite prvi predlog i kliknite na **Potvrdi termin**.
+> Iva iz **Moje prijave** otvara **Termin i razgovor**. Bira drugi slobodan termin od 30 minuta i klikne na **Predloži termin**. Tara u odeljku **Mentorstvo** uključuje filter **Čeka me**. Otvorite **Termin i razgovor**, pokažite prvi predlog i kliknite na **Potvrdi termin**.
 
 Kad Iva predloži termin, Mentro ga čuva za njen tim dok Tara ne odgovori.
 
 Ako Tara vodi više timova, pod „Čeka me“ vidi ko čeka potvrdu, kome duguje odgovor i čiju izmenu treba da pogleda.
 
-Ovde već ima zadatak i prvi pokušaj. Čim potvrdi termin, mogu da razgovaraju, čak i pre sastanka.
+Ovde već ima zadatak i prvi pokušaj. Razgovor je otvoren od trenutka dodele mentora. Kad Tara potvrdi termin, tim može da ga doda u kalendar.
 
 #### 04:00 Pitanje koje menja rešenje
 
-> Filip iz **Moje prijave** otvara **Termin i razgovor**. Pošaljite sledeće dve poruke kao Filip i Tara. Pročitajte ih naglas.
+> Filip otvara **Poruke** i bira **Započni razgovor** za „Poslednja vrata“. Pošaljite sledeće dve poruke kao Filip i Tara. Pročitajte ih naglas.
 
 **Filip** „Ako ja zatražim šifru, videće je i Iva. Šta ako ona želi još jedan pokušaj?“
 
@@ -107,9 +107,9 @@ Ovde već ima zadatak i prvi pokušaj. Čim potvrdi termin, mogu da razgovaraju,
 
 > Pokažite poruku na Ivinom ekranu. Sačekajte tri sekunde pre objašnjenja.
 
-Zamislite da ste na korak od rešenja. Neko pored vas pritisne „Pokaži šifru“. Vrata su otvorena. Da li biste imali osećaj da ste rešili zagonetku?
+Ako neko drugi zatraži šifru, da li biste imali osećaj da ste rešili zagonetku?
 
-#### 04:55 Odluka tima
+#### 04:36 Odluka tima
 
 > Iva unosi dve rečenice u **Izmenjeno rešenje**, zatim obrazloženje u **Zašto?** i bira **Sačuvaj u portfolio**.
 
@@ -117,9 +117,27 @@ Zamislite da ste na korak od rešenja. Neko pored vas pritisne „Pokaži šifru
 
 „Tako niko ne može da pokvari drugom pokušaj. Zajedno otkrivaju pravilo i preostale tri cifre.“
 
+#### 04:59 Kraj radionice
+
+> Tara bira **Završi sastanak** pa **Potvrdi završetak**. Uz svako ime posebno kliknite **Sačuvaj komentar**.
+
+Prelazimo na kraj radionice. Tara zapisuje šta je primetila o svakom učeniku.
+
+> Iva · „Iva najbolje napreduje uz kratka pitanja.“ Filip · „Filip proverava kako odluka utiče na tim.“
+
+Kad Iva sledeći put zatraži pomoć, njena nova mentorka već zna kako da započne razgovor.
+
+#### 05:30 Sledeće mentorstvo
+
+> Studio otvara **Ideje** i za „Trag bez zvuka“ bira Ninu i **Dodeli mentora**. Nina u petoj kartici bira **Komentari prethodnih mentora**.
+
+Nina sada radi samo sa Ivom. Vidi Tarin komentar za Ivu. Filipov komentar i prethodni razgovor ostaju van ove sobe.
+
+#### 05:50 Portfolio
+
 > Filip u meniju sa svojim imenom otvara **Portfolio**. Spustite se do naslova radionice. Ostavite obe verzije i razlog na ekranu nekoliko sekundi.
 
-Pogledajte šta su promenili. U prvoj verziji tim može da preskoči zagonetku. U drugoj dobija mali trag. Da vidimo da li je i vama dovoljan.
+Pogledajte obe verzije. Umesto cele šifre tim sada nudi mali trag. Da li je i vama dovoljan?
 
 > U 06:10 vratite se u prozor prezentacije i pređite na slajd 5.
 
@@ -139,7 +157,7 @@ Studio je pitao kada da ponudi pomoć. Filip je primetio da jedan igrač može d
 
 ### Slajd 6 | 06:55–07:20 Prednost u odnosu na postojeće alate
 
-U grupnom četu Tara bi tražila poslednju verziju među porukama. Ovde odmah vidi koji tim čeka njen osvrt i šta je promenio. A kad Ivu sledeći put neko pita šta ume, ona ima rad koji može da pokaže.
+U grupnom četu Tara bi tražila poslednju verziju među porukama. Ovde vidi koji tim čeka njen osvrt i šta je promenio. Njen komentar pomaže Nini da prilagodi sledeći razgovor Ivi. A kad Ivu sledeći put neko pita šta ume, ona ima rad koji može da pokaže.
 
 ### Slajd 7 | 07:20–07:45 Razlog za povratak
 
@@ -185,21 +203,23 @@ Pozivamo Nordeus fondaciju i FON da nas povežu sa jednom školom i dve kompanij
 
 ## Priprema za demonstraciju uživo
 
+[Uputstvo za osobu koja upravlja aplikacijom](MENTRO-DEMO.md) sadrži vremena, redosled kartica, tekst za unos i komande za automatsku pripremu. Za ručnu pripremu prati korake ispod.
+
 Otvorite beleške na drugom ekranu pre povezivanja projektora. Strelice menjaju slajd iz oba prozora. U glavnom prozoru F uključuje ceo ekran, N otvara beleške. Pokrenite sat na početku govora. Demonstracija počinje na četvrtom slajdu. Sat nastavlja da radi dok koristite aplikaciju.
 
 1. Uz Node.js 24 ili noviji prvo instalirajte zavisnosti sa `npm ci`. Iz korena projekta pokrenite `KORAK_DEMO=0 KORAK_DB_FILE=proba-1.sqlite3 npm start`. Za svaku probu upotrebite novo ime baze. Tim može da sačuva samo jednu izmenu po razgovoru.
 
-2. Otvorite [lokalni Mentro](http://127.0.0.1:8011/) u četiri zasebne kartice. Preko **Registracija** napravite izmišljene naloge redom za Ivu i Filipa kao učenike i Studio Kadar kao kompaniju. U meniju studija otvorite **Moj nalog**, zatim **Pozovi mentora**. Kod unesite pri registraciji Tare kao mentora u četvrtoj kartici.
+2. Otvorite [lokalni Mentro](http://127.0.0.1:8011/) u pet zasebnih kartica. Preko **Registracija** napravite izmišljene naloge redom za Ivu i Filipa kao učenike i Studio Kadar kao kompaniju. U meniju studija otvorite **Moj nalog**, zatim **Pozovi mentora**. Isti kod unesite pri registraciji mentorki Tare u četvrtoj kartici i Nine u petoj.
 
-3. Tara u odeljku **Mentorstvo** otvara **Moji termini** i dodaje dva buduća termina od 30 minuta bez preklapanja.
+3. Tara u odeljku **Mentorstvo** otvara **Moji termini** i dodaje dva buduća termina od 30 minuta bez preklapanja. Nina dodaje jedan. Iva preko „Ideje“ šalje studiju predlog „Trag bez zvuka“ o svetlu koje treperi u ritmu zvučnog traga. Studio šalje savet „Isprobaj igru sa isključenim zvukom.“ bez dodele mentora. Ninu dodelite tek u 05:40.
 
 4. Studio otvara **Prilike** i bira **Nova prilika**. Naslov je „Poslednja vrata“, tema „Dizajn igara“, vrsta „Radionica“. U polje **Opis** upišite „Na vratima piše SAT, VRATA, MOST, PROZOR. Ekipa traži šifru od četiri cifre i svi gledaju isti ekran.“ Unesite budući rok, lokaciju, termin i bar dva mesta. Kao pogodnost upišite razgovor sa mentorom. Uključite **Prijave u paru**.
 
 5. Obavezno popunite **Pitanje za selekciju** da bi studio mogao da bira tim. „Igrači su tri puta pogrešili. Ostalo je 30 sekundi. Kada biste im ponudili pomoć i kakvu?“ Kliknite na **Objavi**.
 
-6. Preko **Pregled i link za učenike** kopirajte link u Ivinu karticu. Unesite „Posle treće greške ponudili bismo dva dugmeta, ‘Pokušaj ponovo’ i ‘Pokaži šifru’, da tim stigne do izlaza.“ Sačekajte nastup pre slanja. Filip otvara **Moje prijave**, studio **Prilike**, Tara **Mentorstvo**.
+6. Preko **Pregled i link za učenike** kopirajte link u Ivinu karticu. Unesite „Posle treće greške ponudili bismo dva dugmeta, ‘Pokušaj ponovo’ i ‘Pokaži šifru’, da tim stigne do izlaza.“ Sačekajte nastup pre slanja. Filip otvara **Moje prijave**, studio **Prilike**, Tara i Nina **Mentorstvo**.
 
-**Rezervni plan.** Pre nastupa u drugom terminalu pokrenite `PORT=8012 KORAK_DEMO=0 KORAK_DB_FILE=rezerva-1.sqlite3 npm start`. Svaki put izaberite novu bazu i za rezervu. U zasebnom prozoru na [portu 8012](http://127.0.0.1:8012/) ponovite pripremu u četiri kartice. Tamo pošaljite i potvrdite prijavu para, pa prihvatite tim i dodelite Taru. Ostavite termin slobodan. Glavna proba na portu 8011 tako počinje s praznim portfolijima. Ako prijava zapne, recite da prelazite na unapred prihvaćenu prijavu, otvorite rezervni prozor i nastavite od koraka za 03:20. Ako aplikacija stane, usmeno objasnite primer uz slajd 5. Ne koristite snimak demonstracije.
+**Rezervni plan.** Pre nastupa u drugom terminalu pokrenite `PORT=8012 KORAK_DEMO=0 KORAK_DB_FILE=rezerva-1.sqlite3 npm start`. Svaki put izaberite novu bazu i za rezervu. U zasebnom prozoru na [portu 8012](http://127.0.0.1:8012/) ponovite pripremu u pet kartica. Tamo pošaljite i potvrdite prijavu para, pa prihvatite tim i dodelite Taru. Ostavite termin slobodan. Ivina samostalna ideja ostaje bez mentora do kraja radionice. Ako prijava zapne, recite da prelazite na unapred prihvaćenu prijavu, otvorite rezervni prozor i nastavite od koraka za 03:20. Ako aplikacija stane, usmeno objasnite primer uz slajd 5. Ne koristite snimak demonstracije.
 
 ## Pitanja žirija posle desetog minuta
 
@@ -242,6 +262,10 @@ To tek treba da proverimo. Pratili bismo koliko dana tokom jedne nedelje svaki u
 ### Zašto Mentro kad već imamo kalendar i grupni čet?
 
 Tara otvara termin uz konkretan pokušaj tima. Kada Iva sačuva izmenu, Tara vidi i obrazloženje, a „Čeka me“ joj pokazuje da je novi rad spreman za pregled. Tim zadržava obe verzije u portfoliju. Tako i sledeći razgovor može da počne od poslednje odluke učenika.
+
+### Ko vidi komentar o učeniku?
+
+Tara može da pročita i izmeni svoj komentar. Kada Nina preuzme Ivin sledeći projekat, vidi komentar o Ivi dok traje to mentorstvo. Ne vidi Filipov komentar. Učenici i kompanije nemaju pristup tim komentarima. Zapažanja koja učenik može da podeli uz prijavu pišu se odvojeno.
 
 ### Šta ste proverili sa učenicima?
 

@@ -32,6 +32,11 @@ async function run() {
       assert.match(await input.evaluate((el) => el.validationMessage), message);
     }
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('.cover-art input[type=file]').setInputFiles('client/static/qa.webp');
+    await mirror.locator('.cover-art img').waitFor();
+    assert.ok((await mirror.locator('.cover-art img').getAttribute('src')).length <= 24000);
+    await click('Podrazumevana');
+    await mirror.locator('.cover-art img').waitFor({ state: 'detached' });
     await click('Uredi profil');
     await page.getByLabel('Škola').fill('Gimnazija');
     await page.getByLabel('O meni').fill('Pravim igre.');
