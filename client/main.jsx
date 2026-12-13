@@ -456,7 +456,7 @@ function DemoEntry({ busy, enter }) {
       <button className="secondary" disabled={busy || !key}>
         Nastavi kao {selected ? demoLabel(selected) : 'nalog'}
       </button>
-      <p className="gate-or">ili</p>
+      <p className="gate-or">ili imejl</p>
     </form>
   );
 }

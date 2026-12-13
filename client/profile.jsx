@@ -97,7 +97,7 @@ function About() {
       </div>
       {editing ? (
         <Editor action="profile" onClose={() => setEditing(false)}>
-          <small>Ova polja i lični projekti se ne šalju uz prijavu.</small>
+          <small>Škola, biografija, tagovi, interesovanja i projekti idu uz prijavu.</small>
           <label>
             Škola
             <input name="school" autoFocus defaultValue={profile.school} maxLength={120} />
