@@ -24,9 +24,9 @@ Open **Prilike** without an account. Use a continuous vertical feed that loads m
 
 | Sample card | What the student sees | Primary action and immediate result |
 | --- | --- | --- |
-| **Praksa · Web tim** · Most Softver | *„Šta ako veza pukne dok šalješ domaći?”* Remote, two weeks, solo, two places. A developer mentors each intern. | **Odgovori i prijavi se** opens a short question. After sending, the company reviews the answer for the web internship. |
-| **Događaj · Lov na bagove** · Most Softver | Find a bug in a sample app and show a developer how to reproduce it. Belgrade, 60 minutes, 20 seats, solo or in pairs. | **Rezerviši mesto** confirms a solo seat immediately if the student is signed in, eligible and space remains. No task. |
-| **Radionica · Dizajn video-igara** · Nordeus | *„Izgubio si 2:1. Odmah revanš ili prvo savet?”* Online, solo or in pairs, two selected entries. Each gets a 30-minute design review. | **Odgovori i prijavi se** starts the 2:1 challenge. The studio selects two solutions for mentoring. |
+| **Praksa · Veb proizvod** · Vega IT | *„Koji problem stranica rešava i kako bi proverio/la da je jasna?”* Novi Sad, four weeks, solo. A developer mentors each intern. | **Odgovori i prijavi se** opens a short question. After sending, the company reviews the answer for the web internship. |
+| **Događaj · Proba igre pre objave** · Nordeus | Play a sample sports game, write down what fails and how to reproduce it. Belgrade, one evening, solo or in pairs. | **Rezerviši mesto** confirms a seat immediately if the student is signed in, eligible and space remains. No task. |
+| **Radionica · Dizajn prvog minuta igre** · Nordeus | *„Koji problem igra rešava i kako izgleda prvi minut?”* Belgrade, solo or in pairs. Selected entries get a design review. | **Odgovori i prijavi se** opens the game-design question. The studio selects solutions for mentoring. |
 
 Every published card shows the verified host, location or remote format, dates, deadline, eligibility, time commitment, solo/team rules and whether selection is required. Show pay or cost, the exact benefit and any conditions before commitment. Keep the full brief, selection criteria and decision date one tap away.
 
@@ -38,7 +38,7 @@ Every published card shows the verified host, location or remote format, dates, 
 
 Each company gives applicants for the same role one untimed, 5–10 minute task. No résumé, previous mentorship, code, pitch video or existing project is required.
 
-For the **web internship**, Most Softver asks *„Veza puca dok šalješ domaći, deset sekundi pre roka. Šta bi prikazao učeniku i kako bi sprečio da izgubi rad?”* The reviewer looks for a way to preserve the file and tell the student whether it arrived. A few sentences can show both.
+For the **web internship**, Vega IT asks *„Koji problem stranica rešava i kako bi proverio/la da je jasna?”* The reviewer looks for a real user, a small page and a way to check that a beginner understands it. A few sentences can show both.
 
 For the **design workshop**, Nordeus can reuse the exercise in the demo.
 
@@ -57,7 +57,7 @@ In **Ideje**, a student can start with their own problem and ask a company a spe
 
 A company can also run a single-round competition. A blank topic accepts all ideas. A named topic sets a theme for human review. Publish the criteria, reward and deadline before entries open. For the MVP each student may enter one idea per competition. The company chooses one winner after closing submissions, and entrants see their individual results. Any entrant can receive mentoring. Direct requests remain open independently of competitions.
 
-The demo pairs **Prvi minut igre** from Nordeus with **Ideja bez granica** from Most Softver. In the first, design a mobile game's opening minute. Describe the player's first move, the game's response and how to test whether a beginner understands the goal. The second accepts any idea, including a sketch, and asks how to test it.
+The demo pairs **Prvi minut igre** from Nordeus with **Jasna stranica** from Vega IT. In the first, design a mobile game's opening minute. Describe the player's first move, the game's response and how to test whether a beginner understands the goal. The second asks how a beginner checks that a page is understandable.
 
 ## Company workflow
 

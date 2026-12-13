@@ -4,7 +4,7 @@ Expo (React Native, TypeScript) client for the same Node API as the web app. The
 
 What works:
 
-- Demo role picker (Mina, Vuk, student Una, Nordeus, Most Softver, mentor Una, Luka — from `GET /api/auth`)
+- Demo role picker (Mina, Vuk, student Una, Nordeus, Vega IT and the other seeded companies and mentors — from `GET /api/auth`)
 - **Otkrij**: swipe right to save or left to skip. The info button flips the card. Apply from the back.
 - Apply, pair invite, **Moje prijave**, propose and confirm a mentor slot, team room chat, revise the solution
 - Mentor: assigned teams and slot confirmation

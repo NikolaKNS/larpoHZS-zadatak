@@ -26,6 +26,22 @@ export function Icon({ name }) {
     </svg>
   );
 }
+export function monogram(name) {
+  return String(name)
+    .split(/[\s-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toLocaleUpperCase('sr-Latn');
+}
+export function Monogram({ name }) {
+  return (
+    <span className="software-icon monogram" aria-hidden="true">
+      {monogram(name)}
+    </span>
+  );
+}
 export function Link({ href, children }) {
   return (
     <a className="button primary" href={href}>

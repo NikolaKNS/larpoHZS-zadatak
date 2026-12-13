@@ -3,6 +3,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { randomBytes, createHash, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const { prepare, actor, snapshot, mutate, Invalid } = require('./model');
+const { migrateLegacyCatalog } = require('./catalog');
 const seed = require('./seed');
 
 const derive = promisify(scrypt);
@@ -19,6 +20,40 @@ function digest(token) {
 }
 function invite(role) {
   return role === 'companies' ? randomBytes(8).toString('hex').toUpperCase() : null;
+}
+
+function applyRekeys(db, rekeys) {
+  if (!rekeys.length) return;
+  db.exec('PRAGMA foreign_keys = OFF');
+  const updateAccount = db.prepare('UPDATE accounts SET key = ? WHERE key = ?');
+  const updateSession = db.prepare('UPDATE sessions SET key = ? WHERE key = ?');
+  for (const { role, from, to } of rekeys) {
+    const oldKey = role + '-' + from;
+    const newKey = role + '-' + to;
+    updateSession.run(newKey, oldKey);
+    updateAccount.run(newKey, oldKey);
+  }
+  db.exec('PRAGMA foreign_keys = ON');
+}
+
+function syncDemoAccounts(db, data) {
+  const removeSessions = db.prepare('DELETE FROM sessions WHERE key = ?');
+  const removeAccount = db.prepare('DELETE FROM accounts WHERE key = ?');
+  for (const { key } of db.prepare('SELECT key FROM accounts WHERE email IS NULL').all()) {
+    const [role, n] = key.split('-');
+    const id = Number(n);
+    if (!roles.includes(role) || !seed[role].some((person) => person.id === id)) {
+      removeSessions.run(key);
+      removeAccount.run(key);
+    }
+  }
+  const insert = db.prepare('INSERT OR IGNORE INTO accounts (key, invite) VALUES (?, ?)');
+  for (const role of roles) {
+    for (const { id, name } of seed[role]) {
+      if (data[role].some((person) => person.id === id && person.name === name))
+        insert.run(role + '-' + id, invite(role));
+    }
+  }
 }
 
 function openDatabase(file, { demo = true, legacyFile } = {}) {
@@ -54,28 +89,26 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
       db.exec('DELETE FROM sessions WHERE key IN (SELECT key FROM accounts WHERE email IS NULL)');
     const existing = db.prepare('SELECT data FROM state').get();
     if (existing) {
-      const data = JSON.parse(existing.data);
-      if (data.mentors.some((m) => !m.slots)) {
-        db.prepare('UPDATE state SET data = ?, version = version + 1').run(
-          JSON.stringify(prepare(data)),
-        );
+      const migrated = migrateLegacyCatalog(JSON.parse(existing.data));
+      const missingSlots = migrated.data.mentors.some((mentor) => !mentor.slots);
+      const prepared = prepare(migrated.data);
+      if (migrated.changed || missingSlots) {
+        db.prepare('UPDATE state SET data = ?, version = version + 1').run(JSON.stringify(prepared));
       }
+      applyRekeys(db, migrated.rekeys);
+      syncDemoAccounts(db, prepared);
       return;
     }
-    const data = prepare(
+    const imported =
       legacyFile && fs.existsSync(legacyFile)
         ? JSON.parse(fs.readFileSync(legacyFile, 'utf8'))
-        : undefined,
-    );
+        : undefined;
+    const migrated = migrateLegacyCatalog(imported);
+    const data = prepare(migrated.data);
     db.prepare('INSERT INTO state VALUES (1, 0, ?)').run(JSON.stringify(data));
+    applyRekeys(db, migrated.rekeys);
     // Only original demo profiles get passwordless access, even when importing JSON.
-    const insert = db.prepare('INSERT INTO accounts (key, invite) VALUES (?, ?)');
-    for (const role of roles) {
-      for (const { id, name } of seed[role]) {
-        if (data[role].some((p) => p.id === id && p.name === name))
-          insert.run(role + '-' + id, invite(role));
-      }
-    }
+    syncDemoAccounts(db, data);
   }
   try {
     db.exec('PRAGMA busy_timeout = 5000');

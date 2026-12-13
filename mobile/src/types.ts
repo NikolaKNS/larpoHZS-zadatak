@@ -4,6 +4,8 @@ export type Me = { role: Role; id: number; name: string; key: string };
 
 export type Person = { id: number; name: string };
 
+export type Company = Person & { website?: string };
+
 export type Mentor = Person & {
   companyId: number;
   specialty: string;
@@ -149,7 +151,7 @@ export type Snapshot = {
   me: Me;
   students: Person[];
   saved: number[];
-  companies: Person[];
+  companies: Company[];
   mentors: Mentor[];
   offers: Offer[];
   applications: Application[];

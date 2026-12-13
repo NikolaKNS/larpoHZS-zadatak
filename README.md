@@ -57,7 +57,7 @@ Explore game development, web development and software testing in Serbian, regis
 
 **Use fictional data on loopback only.** Anyone can switch to any demo role. Access checks separate the selected roles but the picker provides no identity verification. Simulated employers, self-reported eligibility and local messages are for rehearsal only. There is no external communication, live video, real payment, adult verification or production supervision.
 
-The **Nordeus** role hosts the sample game design workshop and mobile game competition. These are fictional HZS 9 examples using the company name with permission. No submission leaves the local app. **Most Softver** is a fictional company hosting a web internship, the **Lov na bagove** testing event and an open-topic competition.
+Demo offers use real companies that operate in Serbia, including Nordeus, Vega IT, Levi9, HTEC, Two Desperados, 3Lateral, RT-RK, Tenderly, FishingBooker, Things Solver, Quantox and Eton Digital. Nordeus has the largest share. The programs, mentors and competitions are rehearsal examples for HZS 9, not live job postings. No submission leaves the local app.
 
 ## Additional checks
 

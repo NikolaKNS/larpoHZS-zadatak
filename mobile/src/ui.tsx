@@ -4,6 +4,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKorak } from './state';
 import { cardShadow, colors } from './theme';
 
+export function monogram(name: string) {
+  return name
+    .split(/[\s-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toLocaleUpperCase('sr-Latn');
+}
+
+export function Monogram({ name }: { name: string }) {
+  return (
+    <View style={styles.monogram}>
+      <Text style={styles.monogramText}>{monogram(name)}</Text>
+    </View>
+  );
+}
+
 export function BrandBar() {
   const insets = useSafeAreaInsets();
   const { data, setPicking } = useKorak();
@@ -233,6 +251,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { color: colors.avatarInk, fontWeight: '700', fontSize: 15 },
+  monogram: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  monogramText: { color: '#ffdb59', fontWeight: '800', fontSize: 11, letterSpacing: -0.4 },
   roleName: { fontWeight: '700', color: colors.ink, fontSize: 15 },
   scroll: { padding: 16, paddingBottom: 36, gap: 14 },
   panel: {

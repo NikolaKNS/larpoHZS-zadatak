@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check database.js && node --check model.js && node --check daily.js && node -e \"require('./server').bundle()\"",
+    "check": "node --check server.js && node --check database.js && node --check model.js && node --check daily.js && node --check catalog.js && node --check seed.js && node -e \"require('./server').bundle()\"",
     "test": "node --test"
   },
   "engines": {

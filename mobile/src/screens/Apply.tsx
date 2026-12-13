@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type NavigationProp, type ParamListBase, type RouteProp } from '@react-navigation/native';
 import { formatDate, kinds, statuses, unavailable } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
-import { BackLink, Button, Choice, Eyebrow, Field, Frame, Muted, Panel, Title } from '../ui';
+import { BackLink, Button, Choice, Eyebrow, Field, Frame, Monogram, Muted, Panel, Title } from '../ui';
 import { colors } from '../theme';
 
 type ApplyRoute = RouteProp<{ Apply: { offerId: number } }, 'Apply'>;
@@ -32,7 +32,8 @@ export function ApplyScreen() {
     );
   }
 
-  const host = byId(data.companies, offer.companyId)?.name || 'Kompanija';
+  const company = byId(data.companies, offer.companyId);
+  const host = company?.name || 'Kompanija';
   const current = data.applications.find(
     (application) => application.offerId === offer.id && application.status !== 'withdrawn',
   );
@@ -66,7 +67,15 @@ export function ApplyScreen() {
     <Frame>
       <BackLink onPress={() => navigation.goBack()} label="Otkrij" />
       <Panel>
-        <Eyebrow>{`${host} · ${kinds[offer.kind]}`}</Eyebrow>
+        <View style={styles.hostRow}>
+          <Monogram name={host} />
+          <Eyebrow>{`${host} · ${kinds[offer.kind]}`}</Eyebrow>
+        </View>
+        {company?.website ? (
+          <Text style={styles.site} onPress={() => Linking.openURL(company.website!).catch(() => {})}>
+            Sajt kompanije
+          </Text>
+        ) : null}
         <Title>{offer.title}</Title>
         <Muted>{offer.description}</Muted>
         <Text style={styles.meta}>
@@ -156,6 +165,8 @@ export function ApplyScreen() {
 }
 
 const styles = StyleSheet.create({
+  hostRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  site: { color: colors.purple, fontWeight: '700' },
   meta: { color: colors.ink, fontSize: 15 },
   benefit: { fontWeight: '700', color: colors.ink, fontSize: 16 },
   notice: {
