@@ -387,7 +387,7 @@ function mentorDaily(db, mentorId) {
   return ids.map((studentId) => ({
     studentId,
     recent: db.dailyAnswers
-      .filter((entry) => entry.studentId === studentId && window.has(entry.date))
+      .filter((entry) => entry.studentId === studentId && window.has(entry.date) && !entry.demo)
       .slice()
       .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
       .map((entry) => ({

@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Glass } from 'glisse';
-import { State, useApp, Icon, byId } from './ui';
+import { State, useApp, Icon, byId, Avatar, PhotoControls } from './ui';
 import { signIn, useSession } from './session';
 import LineWaves from './line-waves';
 import { Feed, Apply, Applications, Publish } from './offers';
@@ -100,7 +100,6 @@ const links = {
     ['/saved', 'save', 'Sačuvano'],
     ['/applications', 'send', 'Moje prijave'],
     ['/ideas', 'bulb', 'Ideje'],
-    ['/profile', 'case', 'Portfolio'],
   ],
   companies: [
     ['/company', 'case', 'Prilike'],
@@ -194,9 +193,7 @@ function Header() {
               aria-controls="account-menu"
               onClick={() => setAccountOpen((open) => !open)}
             >
-              <span className="avatar" aria-hidden="true">
-                {me.name[0]}
-              </span>
+              <Avatar name={me.name} photo={me.photo} />
               <span className="account-name">{me.name}</span>
               <Icon name="down" />
             </button>
@@ -263,9 +260,13 @@ function AccountSettings() {
           {account.demo !== false && 'Demo nalog · '}
           {roles[me.role]}
         </span>
-        <h2>
-          {me.name} · #{me.id}
-        </h2>
+        <div className="profile-identity">
+          <Avatar name={me.name} photo={me.photo} large />
+          <div className="stack">
+            <h2>{me.name}</h2>
+            {(me.role === 'students' || me.role === 'mentors') && <PhotoControls photo={me.photo} />}
+          </div>
+        </div>
         {affiliation && <strong>Kompanija · {affiliation.name}</strong>}
         {account?.email && <p className="muted">{account.email}</p>}
         {me.role === 'students' && (
@@ -401,6 +402,70 @@ function PasswordForm({ mode, busy, enter }) {
   );
 }
 
+const roleOrder = ['students', 'companies', 'mentors'];
+const roleGroup = { students: 'Učenici', companies: 'Kompanije', mentors: 'Mentori' };
+
+function demoLabel(account) {
+  if (account.role === 'companies') return account.name;
+  if (account.role === 'mentors') return account.name + ' · ' + account.companyName;
+  return account.name;
+}
+
+function DemoEntry({ busy, enter }) {
+  const [accounts, setAccounts] = useState([]);
+  const [key, setKey] = useState('');
+  useEffect(() => {
+    let live = true;
+    fetch('/api/auth')
+      .then((response) => response.json())
+      .then((data) => {
+        if (!live) return;
+        const list = Array.isArray(data.demoAccounts) ? data.demoAccounts : [];
+        setAccounts(list);
+        setKey((list.find((account) => account.key === 'students-1') || list[0])?.key || '');
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!accounts.length) return null;
+  const selected = accounts.find((account) => account.key === key);
+  return (
+    <form
+      className="stack demo-entry"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (key) enter({ action: 'demo', key });
+      }}
+    >
+      <label>
+        Probni nalog
+        <select value={key} onChange={(event) => setKey(event.target.value)}>
+          {roleOrder.map((role) => {
+            const group = accounts.filter((account) => account.role === role);
+            if (!group.length) return null;
+            return (
+              <optgroup key={role} label={roleGroup[role]}>
+                {group.map((account) => (
+                  <option key={account.key} value={account.key}>
+                    {demoLabel(account)}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
+        </select>
+      </label>
+      <button className="secondary" disabled={busy || !key}>
+        {selected?.photo ? <Avatar name={selected.name} photo={selected.photo} /> : null}
+        Nastavi kao {selected ? demoLabel(selected) : 'nalog'}
+      </button>
+      <p className="gate-or">ili imejl</p>
+    </form>
+  );
+}
+
 function Login({ onEnter }) {
   const { theme } = useTheme();
   const dark = theme === 'dark';
@@ -443,11 +508,7 @@ function Login({ onEnter }) {
         variant="regular"
         data-theme={dark ? 'dark' : 'light'}
         className="gate-card"
-        style={{
-          '--lg-glass': dark ? 'rgb(22 20 36 / 0.34)' : 'rgb(255 255 255 / 0.08)',
-          '--lg-blur': '4px',
-          borderRadius: 28,
-        }}
+        style={{ borderRadius: 28 }}
       >
         <div className="mentro-lockup">
           <MentroMark />
@@ -470,6 +531,7 @@ function Login({ onEnter }) {
             </button>
           ))}
         </div>
+        {mode === 'login' && <DemoEntry busy={busy} enter={enter} />}
         <PasswordForm mode={mode} busy={busy} enter={enter} />
         {message && (
           <p className="gate-status" role="status">
@@ -509,7 +571,7 @@ function App() {
                 {' '}
                 ·{' '}
                 <a className="link" href="/challenge">
-                  Izazov 2:1
+                  Revanš ili savet
                 </a>
               </>
             )}

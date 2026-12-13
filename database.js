@@ -91,8 +91,11 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
     if (existing) {
       const migrated = migrateLegacyCatalog(JSON.parse(existing.data));
       const missingSlots = migrated.data.mentors.some((mentor) => !mentor.slots);
+      const hadPortraits = migrated.data.portraitsApplied === true;
+      const answersBefore = JSON.stringify(migrated.data.dailyAnswers || null);
       const prepared = prepare(migrated.data);
-      if (migrated.changed || missingSlots) {
+      const answersAfter = JSON.stringify(prepared.dailyAnswers || null);
+      if (migrated.changed || missingSlots || !hadPortraits || answersBefore !== answersAfter) {
         db.prepare('UPDATE state SET data = ?, version = version + 1').run(JSON.stringify(prepared));
       }
       applyRekeys(db, migrated.rekeys);
@@ -123,11 +126,17 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
         .prepare('SELECT key FROM accounts WHERE email IS NULL')
         .all()
         .map(({ key }) => {
-          const { role, name, id } = actor(seed, key);
-          if (role !== 'mentors') return { role, name, key };
-          const { specialty, companyId } = seed.mentors.find((m) => m.id === id);
+          const person = actor(seed, key);
+          const account = {
+            role: person.role,
+            name: person.name,
+            key,
+            ...(person.photo ? { photo: person.photo } : {}),
+          };
+          if (person.role !== 'mentors') return account;
+          const { specialty, companyId } = seed.mentors.find((m) => m.id === person.id);
           const companyName = seed.companies.find((c) => c.id === companyId).name;
-          return { role, name, key, specialty, companyName };
+          return { ...account, specialty, companyName };
         })
     : [];
   const inactive = new Set(
@@ -218,7 +227,7 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
       write.run(JSON.stringify(data));
       row.version++;
     }
-    const result = snapshot(data, me);
+    const result = snapshot(data, actor(data, user.key));
     if (!demo) {
       // Keep historical references readable but hide unavailable demo recipients.
       for (const role of roles) {

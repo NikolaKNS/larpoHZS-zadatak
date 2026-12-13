@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useKorak } from '../state';
 import { byId } from '../types';
-import { Button, Frame, Panel, Title } from '../ui';
+import { Avatar, Button, Frame, Panel, PhotoControls, Title } from '../ui';
 import { colors } from '../theme';
 
 export function RoleHome() {
@@ -21,10 +21,9 @@ export function RoleHome() {
   return (
     <Frame>
       <View style={styles.hero}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{data.me.name[0]}</Text>
-        </View>
+        <Avatar name={data.me.name} photo={data.me.photo} size={72} />
         <Title>{data.me.name}</Title>
+        {data.me.role === 'mentors' ? <PhotoControls photo={data.me.photo} /> : null}
         <Text style={styles.detail}>{detail}</Text>
       </View>
       <Panel>

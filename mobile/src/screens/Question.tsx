@@ -4,7 +4,8 @@ import { useNavigation, type NavigationProp, type ParamListBase } from '@react-n
 import { answersLabel, dayLabel } from '../labels';
 import { useKorak } from '../state';
 import { byId, type DailyReportRow, type DailyView } from '../types';
-import { Button, Eyebrow, Frame, Panel, Tag, Title } from '../ui';
+import { Streak } from '../flame';
+import { Avatar, Button, Eyebrow, Frame, Panel, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
 const letters = ['A', 'B', 'C', 'D'];
@@ -58,7 +59,9 @@ function StudentDaily({ daily }: { daily: DailyView }) {
         <Tag label={question.topic} />
       </View>
       <View style={styles.stats}>
-        <Stat value={daily.streak} label="Uzastopni dani" />
+        <View style={styles.stat}>
+          <Streak streak={daily.streak} />
+        </View>
         <Stat value={daily.correct} label="Tačni odgovori" />
       </View>
       {question.code ? (
@@ -155,7 +158,14 @@ function MentorDaily({ rows }: { rows: DailyReportRow[] }) {
       ) : (
         rows.map((row) => (
           <Panel key={row.studentId}>
-            <Text style={styles.subhead}>{byId(data?.students, row.studentId)?.name || 'Učenik'}</Text>
+            <View style={styles.person}>
+              <Avatar
+                name={byId(data?.students, row.studentId)?.name || 'Učenik'}
+                photo={byId(data?.students, row.studentId)?.photo}
+                size={32}
+              />
+              <Text style={styles.subhead}>{byId(data?.students, row.studentId)?.name || 'Učenik'}</Text>
+            </View>
             {row.recent.length === 0 ? <Text style={styles.body}>Nema odgovora u poslednjih sedam dana.</Text> : null}
             {row.recent.map((entry) => (
               <Text key={entry.date} style={styles.body}>
@@ -185,6 +195,8 @@ const styles = StyleSheet.create({
   muted: { color: colors.soft, fontSize: 14, lineHeight: 20 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stats: { flexDirection: 'row', gap: 12 },
+  statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stat: {
     flex: 1,
     backgroundColor: colors.white,

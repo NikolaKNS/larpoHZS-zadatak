@@ -2,11 +2,19 @@ const seed = require('./seed');
 const { sampleSlots, schedule, changeSlots, changeMeeting } = require('./scheduling');
 const {
   belgradeToday,
+  shiftDate,
   questionFor,
   dailyView,
   mentorDaily,
   mentorQuestionText,
 } = require('./daily');
+const PHOTO_MAX = 24000;
+const JPEG_PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+const DEMO_STREAK_DAYS = [
+  [1, 8],
+  [2, 4],
+  [3, 1],
+];
 class Invalid extends Error {}
 function check(ok, message = 'Ova radnja nije dostupna. Osveži stranicu.') {
   if (!ok) throw new Invalid(message);
@@ -28,6 +36,17 @@ function labels(values) {
     if (!result.some((item) => item.toLowerCase() === label.toLowerCase())) result.push(label);
   }
   return result;
+}
+function portfolioOf(student) {
+  const profile = profileFor(student);
+  return {
+    studentId: student.id,
+    school: profile.school,
+    bio: profile.bio,
+    tags: profile.tags,
+    interests: profile.interests,
+    projects: profile.projects.map(({ id, title, body, url }) => ({ id, title, body, url })),
+  };
 }
 function profileFor({ bio = '', school = '', tags = [], interests = '', profileProjects = [] }) {
   // Seed and legacy students store interests as a comma-separated string.
@@ -60,13 +79,46 @@ function prepare(data = structuredClone(seed)) {
   for (const mentor of data.mentors) {
     mentor.slots ??= seed.mentors.some((m) => m.id === mentor.id) ? sampleSlots() : [];
   }
+  applyPortraits(data);
+  refreshDemoStreaks(data);
   return data;
+}
+function applyPortraits(data) {
+  if (data.portraitsApplied) return;
+  for (const role of ['students', 'mentors']) {
+    for (const seeded of seed[role]) {
+      const person = data[role]?.find((item) => item.id === seeded.id && item.name === seeded.name);
+      if (person && person.photo == null && seeded.photo) person.photo = seeded.photo;
+    }
+  }
+  data.portraitsApplied = true;
+}
+function refreshDemoStreaks(data) {
+  const current = data.dailyAnswers || [];
+  const answered = new Set(current.filter((entry) => !entry.demo).map((entry) => entry.studentId));
+  const today = belgradeToday();
+  const kept = current.filter((entry) => answered.has(entry.studentId));
+  const fresh = DEMO_STREAK_DAYS.filter(([studentId]) => !answered.has(studentId)).flatMap(
+    ([studentId, days]) =>
+      Array.from({ length: days }, (_, index) => ({
+        studentId,
+        date: shiftDate(today, -(index + 1)),
+        questionId: 'q01',
+        choice: 0,
+        correct: true,
+        demo: true,
+      })),
+  );
+  data.dailyAnswers = [...kept, ...fresh];
+}
+function withPhoto(person) {
+  return person.photo ? { photo: person.photo } : {};
 }
 function actor(db, key) {
   const [role, n] = key.split('-');
   const person = ['students', 'companies', 'mentors'].includes(role) && find(db[role], n);
   check(person, 'Nepoznata uloga');
-  return { role, id: person.id, name: person.name, key };
+  return { role, id: person.id, name: person.name, key, ...withPhoto(person) };
 }
 function designResult(project) {
   const { design, test } = project;
@@ -108,12 +160,12 @@ function snapshot(db, me) {
   );
   return {
     me,
-    students: db.students.map((s) => ({ id: s.id, name: s.name })),
+    students: db.students.map((s) => ({ id: s.id, name: s.name, ...withPhoto(s) })),
     saved: student ? find(db.students, id).saved : [],
     companies: db.companies,
     mentors: db.mentors.map((mentor) => {
-      const { slots, ...profile } = mentor;
-      return { ...profile, ...schedule(db, mentor) };
+      const { slots, photo, ...profile } = mentor;
+      return { ...profile, ...withPhoto({ photo }), ...schedule(db, mentor) };
     }),
     offers: db.offers.map((o) => ({ ...o, left: o.capacity - used(db, o) })),
     applications: visibleApplications,
@@ -201,6 +253,9 @@ function mutate(db, me, b) {
     // Only a committed application supersedes other pending invitations.
     for (const invite of conflicts) invite.status = 'withdrawn';
     entry.status = o.selective ? 'submitted' : 'registered';
+    entry.portfolios = members(entry).map((studentId) =>
+      portfolioOf(find(db.students, studentId)),
+    );
   }
   switch (b.action) {
     case 'profile': {
@@ -211,6 +266,20 @@ function mutate(db, me, b) {
         tags: labels(b.tags),
         interests: labels(b.interests),
       });
+      break;
+    }
+    case 'profilePhoto': {
+      check(student || role === 'mentors');
+      const person = find(student ? db.students : db.mentors, id);
+      if (b.photo == null || b.photo === '') {
+        person.photo = '';
+        break;
+      }
+      check(
+        typeof b.photo === 'string' && b.photo.length <= PHOTO_MAX && JPEG_PHOTO.test(b.photo),
+        'Slika je prevelika ili nije JPEG.',
+      );
+      person.photo = b.photo;
       break;
     }
     case 'profileProject':
@@ -340,7 +409,10 @@ function mutate(db, me, b) {
       check(company && o?.companyId === id && a.status === 'submitted');
       if (b.action === 'accept') {
         check(used(db, o) + members(a).length <= o.capacity, 'Nema dovoljno mesta.');
-        a.roomId = assign(members(a), o.title, a.answer, { question: o.question });
+        a.roomId = assign(members(a), o.title, a.answer, {
+          question: o.question,
+          portfolios: a.portfolios,
+        });
         a.status = 'accepted';
       } else {
         a.feedback = field(b.feedback);

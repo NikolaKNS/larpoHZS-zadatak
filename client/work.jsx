@@ -1,9 +1,14 @@
 import { useEffect } from 'react';
 import { Design, TestInvite, TestInbox, Screen } from './challenge';
 import { Inbox, Meeting } from './meetings';
+import { Streak } from './flame';
 import { StudentProfile } from './profile';
 import {
+  Avatar,
   Notes,
+  People,
+  personByName,
+  PortfolioBrief,
   useApp,
   byId,
   date,
@@ -294,8 +299,7 @@ export function Portfolio() {
           <span className="eyebrow">Pitanje dana</span>
           <div className="daily-stats">
             <div>
-              <strong>{daily.streak}</strong>
-              <span>Uzastopni dani</span>
+              <Streak streak={daily.streak} />
             </div>
             <div>
               <strong>{daily.correct}</strong>
@@ -385,17 +389,25 @@ export function Room({ room: r }) {
         <p className="prose">{r.body}</p>
         <Design project={r} />
         {r.feedback && <p className="idea-response">Savet kompanije · {r.feedback}</p>}
+        {!student && <PortfolioBrief portfolios={r.portfolios} students={students} />}
         <Revision room={r} />
         {!student && r.revision && !r.reviewedAt && (
           <button className="secondary" onClick={() => run({ action: 'reviewRevision', id: r.id })}>
             Označi izmenu kao pregledanu
           </button>
         )}
-        <strong>
-          {student
-            ? 'Mentor · ' + mentor.name
-            : (r.students.length > 1 ? 'Tim · ' : 'Učenik · ') +
-              r.students.map((id) => byId(students, id).name).join(' i ')}
+        <strong className="people">
+          {student ? (
+            <span className="person">
+              Mentor · <Avatar name={mentor.name} photo={mentor.photo} />
+              {mentor.name}
+            </span>
+          ) : (
+            <>
+              {r.students.length > 1 ? 'Tim · ' : 'Učenik · '}
+              <People ids={r.students} people={students} />
+            </>
+          )}
         </strong>
         <Meeting room={r} mentor={mentor} />
       </Panel>
@@ -404,7 +416,8 @@ export function Room({ room: r }) {
           <Panel>
             {r.messages.map((m, i) => (
               <div key={i}>
-                <strong>
+                <strong className="person">
+                  <Avatar name={m.author} photo={personByName(m.author, students, mentors)?.photo} />
                   {m.author}
                   {m.role === 'mentors' && ' · Mentor'}
                 </strong>{' '}
@@ -421,7 +434,10 @@ export function Room({ room: r }) {
             r.revision &&
             r.students.map((id) => (
               <Panel key={id}>
-                <h3>{byId(students, id).name}</h3>
+                <h3 className="person">
+                  <Avatar name={byId(students, id).name} photo={byId(students, id).photo} />
+                  {byId(students, id).name}
+                </h3>
                 {notes.some((n) => n.roomId === r.id && n.studentId === id) ? (
                   <Notes items={notes.filter((n) => n.roomId === r.id && n.studentId === id)} />
                 ) : (

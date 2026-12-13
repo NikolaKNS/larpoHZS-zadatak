@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { byId, date, Icon, Panel, RoomLink, useApp } from './ui';
+import { byId, date, Icon, Panel, People, RoomLink, useApp } from './ui';
 
 const slotLabel = (time) => (Number.isFinite(Date.parse(time)) ? date(time) : time);
 const needsApproval = (r) => !r.confirmed && Date.parse(r.time) > Date.now();
@@ -191,7 +191,9 @@ export function Inbox() {
                 </div>
               )}
               <h2>{r.title}</h2>
-              <strong>{r.students.map((id) => byId(students, id).name).join(' i ')}</strong>
+              <strong>
+                <People ids={r.students} people={students} />
+              </strong>
               <p>
                 {r.time && slotLabel(r.time) + ' · '}
                 {status(r)}

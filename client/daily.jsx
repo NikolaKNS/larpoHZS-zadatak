@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Streak } from './flame';
 import { useApp, byId, dayLabel, Icon, Panel } from './ui';
 
 const letters = ['A', 'B', 'C', 'D'];
@@ -26,8 +27,7 @@ export function DailyCard() {
         </p>
       </div>
       <div className="daily-side">
-        <strong>{daily.streak}</strong>
-        <span>Uzastopni dani</span>
+        <Streak streak={daily.streak} />
         <span className="button primary">
           {daily.mine ? 'Rezultat' : 'Odgovori'} <Icon name="arrow" />
         </span>
@@ -62,7 +62,7 @@ export function Daily() {
       <div className="row">
         <span className="tag">{q.difficulty}</span>
         <span className="tag">{q.topic}</span>
-        <span className="muted">Uzastopni dani: {daily.streak}</span>
+        <Streak streak={daily.streak} />
         <span className="muted">Tačnih odgovora: {daily.correct}</span>
       </div>
       {q.code && (

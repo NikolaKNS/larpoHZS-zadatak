@@ -13,9 +13,11 @@ import {
   Form,
   Field,
   MentorSelect,
+  People,
   personLabel,
   RoomLink,
   PublishFields,
+  PortfolioBrief,
 } from './ui';
 import { ChallengeLink } from './challenge';
 import { NextSteps } from './meetings';
@@ -487,10 +489,7 @@ export function Applications({ company }) {
           <article className="panel stack" key={a.id} id={'app-' + a.id}>
             <div className="between">
               <strong>
-                {[a.studentId, a.partnerId]
-                  .filter(Boolean)
-                  .map((i) => byId(students, i).name)
-                  .join(' i ')}
+                <People ids={[a.studentId, a.partnerId]} people={students} />
               </strong>
               <span className="tag">{statuses[a.status]}</span>
             </div>
@@ -517,6 +516,7 @@ export function Applications({ company }) {
                 <p className="prose">{a.answer}</p>
               </div>
             )}
+            {company && <PortfolioBrief portfolios={a.portfolios} students={students} />}
             {a.shareNotes && a.status === 'submitted' && (
               <button className="secondary" onClick={() => act('revoke')}>
                 Prekini deljenje zapažanja

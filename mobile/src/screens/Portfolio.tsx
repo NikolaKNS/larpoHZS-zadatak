@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { formatDate } from '../labels';
 import { useKorak } from '../state';
 import { byId } from '../types';
-import { Button, Eyebrow, Frame, Panel, Tag, Title } from '../ui';
+import { Streak } from '../flame';
+import { Avatar, Button, Eyebrow, Frame, Panel, PhotoControls, Tag, Title } from '../ui';
 import { colors } from '../theme';
 import { StudentProfile } from './StudentProfile';
 
@@ -16,12 +17,11 @@ export function PortfolioScreen() {
   return (
     <Frame>
       <View style={styles.hero}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{data.me.name[0]}</Text>
-        </View>
+        <Avatar name={data.me.name} photo={data.me.photo} size={72} />
         <View style={styles.heroText}>
           <Title>{data.me.name}</Title>
           <Text style={styles.role}>Portfolio · učenik</Text>
+          <PhotoControls photo={data.me.photo} />
         </View>
       </View>
       {data.profile ? <StudentProfile key={data.me.key} profile={data.profile} /> : null}
@@ -30,8 +30,7 @@ export function PortfolioScreen() {
           <Eyebrow>Pitanje dana</Eyebrow>
           <View style={styles.stats}>
             <View style={styles.stat}>
-              <Text style={styles.statNum}>{data.daily.streak}</Text>
-              <Text style={styles.statLabel}>Uzastopni dani</Text>
+              <Streak streak={data.daily.streak} />
             </View>
             <View style={styles.stat}>
               <Text style={styles.statNum}>{data.daily.correct}</Text>
@@ -117,6 +116,7 @@ const styles = StyleSheet.create({
   role: { color: colors.soft, fontWeight: '600' },
   stats: { flexDirection: 'row', gap: 12 },
   stat: { flex: 1, gap: 2 },
+  statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   statNum: { fontSize: 28, fontWeight: '800', color: colors.ink },
   statLabel: { color: colors.soft, fontSize: 14 },
   heading: { fontSize: 22, fontWeight: '800', color: colors.ink },

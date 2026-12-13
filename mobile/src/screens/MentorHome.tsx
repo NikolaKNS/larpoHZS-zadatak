@@ -1,8 +1,8 @@
 import { Text, View, StyleSheet } from 'react-native';
 import { useNavigation, type NavigationProp, type ParamListBase } from '@react-navigation/native';
-import { names } from '../labels';
 import { useKorak } from '../state';
-import { Button, Frame, Panel, Tag, Title } from '../ui';
+import { byId } from '../types';
+import { Button, Faces, Frame, Panel, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
 export function MentorHome() {
@@ -22,9 +22,12 @@ export function MentorHome() {
         data.rooms.map((room) => (
           <Panel key={room.id}>
             <Text style={styles.heading}>{room.title}</Text>
-            <Text style={styles.meta}>
-              {names(data.students, room.students)} · {room.time || 'Čeka se predlog termina'}
-            </Text>
+            <Faces
+              people={room.students
+                .map((id) => byId(data.students, id))
+                .filter((person): person is NonNullable<typeof person> => !!person)}
+            />
+            <Text style={styles.meta}>{room.time || 'Čeka se predlog termina'}</Text>
             {room.time ? (
               <Tag label={room.confirmed ? 'Potvrđeno' : 'Predloženo'} tone={room.confirmed ? 'confirmed' : 'proposed'} />
             ) : null}

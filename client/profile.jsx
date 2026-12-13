@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icon, Panel, useApp } from './ui';
+import { Avatar, Icon, Panel, PhotoControls, useApp } from './ui';
 
 function validProjectLink(value) {
   if (!/^https?:\/\//i.test(value)) return false;
@@ -84,10 +84,11 @@ function About() {
     <Panel>
       <div className="between profile-header">
         <div className="profile-identity">
-          <span className="avatar large" aria-hidden="true">
-            {me.name[0]}
-          </span>
-          <h2>{me.name}</h2>
+          <Avatar name={me.name} photo={me.photo} large />
+          <div className="stack">
+            <h2>{me.name}</h2>
+            <PhotoControls photo={me.photo} />
+          </div>
         </div>
         {!editing && (
           <button className="secondary" onClick={() => setEditing(true)}>
@@ -97,7 +98,7 @@ function About() {
       </div>
       {editing ? (
         <Editor action="profile" onClose={() => setEditing(false)}>
-          <small>Ova polja i lični projekti se ne šalju uz prijavu.</small>
+          <small>Škola, biografija, tagovi, interesovanja i projekti idu uz prijavu.</small>
           <label>
             Škola
             <input name="school" autoFocus defaultValue={profile.school} maxLength={120} />

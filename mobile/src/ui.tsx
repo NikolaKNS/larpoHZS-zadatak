@@ -1,7 +1,11 @@
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { SvgXml } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { pickProfilePhoto } from './photo';
 import { useKorak } from './state';
+import type { Person, PortfolioSnapshot } from './types';
 import { cardShadow, colors } from './theme';
 
 export function monogram(name: string) {
@@ -22,6 +26,137 @@ export function Monogram({ name }: { name: string }) {
   );
 }
 
+function svgMarkup(photo: string) {
+  const payload = photo.slice(photo.indexOf(',') + 1);
+  try {
+    return decodeURIComponent(payload);
+  } catch {
+    return payload;
+  }
+}
+
+export function Avatar({ name, photo, size = 36 }: { name: string; photo?: string; size?: number }) {
+  const radius = size / 2;
+  return (
+    <View style={[styles.face, { width: size, height: size, borderRadius: radius }]}>
+      {photo?.startsWith('data:image/svg') ? (
+        <SvgXml xml={svgMarkup(photo)} width={size} height={size} />
+      ) : photo ? (
+        <Image source={{ uri: photo }} style={{ width: size, height: size, borderRadius: radius }} />
+      ) : (
+        <Text style={[styles.avatarText, { fontSize: Math.round(size * 0.42) }]}>{name?.[0] || ''}</Text>
+      )}
+    </View>
+  );
+}
+
+export function Faces({ people }: { people: { id: number; name: string; photo?: string }[] }) {
+  const list = people.filter((person) => person?.name);
+  return (
+    <View style={styles.faces}>
+      {list.map((person, index) => (
+        <View key={person.id} style={styles.faceRow}>
+          {index > 0 ? <Text style={styles.faceJoin}>i</Text> : null}
+          <Avatar name={person.name} photo={person.photo} size={28} />
+          <Text style={styles.faceName}>{person.name}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function PhotoControls({ photo }: { photo?: string }) {
+  const { run } = useKorak();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  async function choose() {
+    setPending(true);
+    setError('');
+    try {
+      const next = await pickProfilePhoto();
+      if (next) await run({ action: 'profilePhoto', photo: next });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Slika nije sačuvana.');
+    }
+    setPending(false);
+  }
+  return (
+    <View style={styles.photoBlock}>
+      <Button
+        kind="secondary"
+        label={pending ? 'Čuvam…' : photo ? 'Promeni sliku' : 'Dodaj sliku'}
+        disabled={pending}
+        onPress={() => void choose()}
+        icon={<Ionicons name="camera-outline" size={18} color={colors.ink} />}
+      />
+      {photo ? (
+        <Button
+          kind="secondary"
+          label="Ukloni sliku"
+          disabled={pending}
+          onPress={() => void run({ action: 'profilePhoto', photo: '' })}
+        />
+      ) : null}
+      <Text style={styles.muted}>Slika nije obavezna.</Text>
+      {error ? <Text style={styles.photoError}>{error}</Text> : null}
+    </View>
+  );
+}
+
+export function PortfolioList({
+  portfolios,
+  students,
+}: {
+  portfolios?: PortfolioSnapshot[];
+  students: Person[];
+}) {
+  if (!portfolios?.length) return null;
+  return (
+    <View style={styles.portfolioList}>
+      {portfolios.map((item) => {
+        const name = students.find((person) => person.id === item.studentId)?.name;
+        const empty =
+          !item.school &&
+          !item.bio &&
+          !item.tags?.length &&
+          !item.interests?.length &&
+          !item.projects?.length;
+        return (
+          <View key={item.studentId} style={styles.portfolio}>
+            <Text style={styles.portfolioTitle}>Portfolio{name ? ' · ' + name : ''}</Text>
+            {empty ? (
+              <Text style={styles.portfolioBody}>Škola, interesovanja i projekti nisu uneti.</Text>
+            ) : (
+              <>
+                {item.school ? <Text style={styles.portfolioBody}>{item.school}</Text> : null}
+                {item.bio ? <Text style={styles.portfolioBody}>{item.bio}</Text> : null}
+                {item.tags?.length ? (
+                  <Text style={styles.portfolioBody}>Veštine · {item.tags.join(', ')}</Text>
+                ) : null}
+                {item.interests?.length ? (
+                  <Text style={styles.portfolioBody}>Interesovanja · {item.interests.join(', ')}</Text>
+                ) : null}
+                {item.projects?.map((project) => (
+                  <Text key={project.id} style={styles.portfolioBody}>
+                    {project.title}
+                    {project.body ? ' · ' + project.body : ''}
+                    {project.url ? (
+                      <Text style={styles.portfolioLink} onPress={() => Linking.openURL(project.url).catch(() => {})}>
+                        {' '}
+                        Otvori projekat
+                      </Text>
+                    ) : null}
+                  </Text>
+                ))}
+              </>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export function BrandBar() {
   const insets = useSafeAreaInsets();
   const { data, setPicking } = useKorak();
@@ -35,9 +170,7 @@ export function BrandBar() {
           onPress={() => setPicking(true)}
           style={({ pressed }) => [styles.roleChip, pressed && styles.pressed]}
         >
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{data.me.name[0]}</Text>
-          </View>
+          <Avatar name={data.me.name} photo={data.me.photo} size={32} />
           <Text style={styles.roleName}>{data.me.name}</Text>
         </Pressable>
       ) : null}
@@ -90,11 +223,13 @@ export function Button({
   onPress,
   kind = 'primary',
   disabled,
+  icon,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'secondary' | 'danger';
   disabled?: boolean;
+  icon?: ReactNode;
 }) {
   return (
     <Pressable
@@ -111,15 +246,18 @@ export function Button({
         pressed && !disabled && styles.pressed,
       ]}
     >
-      <Text
-        style={[
-          styles.buttonText,
-          kind === 'secondary' && styles.secondaryText,
-          kind === 'danger' && styles.dangerText,
-        ]}
-      >
-        {label}
-      </Text>
+      <View style={styles.buttonRow}>
+        {icon}
+        <Text
+          style={[
+            styles.buttonText,
+            kind === 'secondary' && styles.secondaryText,
+            kind === 'danger' && styles.dangerText,
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -251,6 +389,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: { color: colors.avatarInk, fontWeight: '700', fontSize: 15 },
+  face: {
+    backgroundColor: colors.avatarBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  faces: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  faceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  faceJoin: { color: colors.soft, fontWeight: '600' },
+  faceName: { color: colors.ink, fontWeight: '700' },
+  photoBlock: { gap: 8, alignItems: 'flex-start' },
+  photoError: { color: colors.alert, fontWeight: '600' },
+  buttonRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   monogram: {
     width: 28,
     height: 28,
@@ -260,6 +411,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   monogramText: { color: '#ffdb59', fontWeight: '800', fontSize: 11, letterSpacing: -0.4 },
+  portfolioList: { gap: 8 },
+  portfolio: {
+    gap: 4,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: colors.paper,
+  },
+  portfolioTitle: { fontWeight: '800', color: colors.ink },
+  portfolioBody: { color: colors.ink, lineHeight: 20 },
+  portfolioLink: { color: colors.purple, fontWeight: '700' },
   roleName: { fontWeight: '700', color: colors.ink, fontSize: 15 },
   scroll: { padding: 16, paddingBottom: 36, gap: 14 },
   panel: {

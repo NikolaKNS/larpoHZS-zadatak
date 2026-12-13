@@ -323,6 +323,47 @@ test('Expo accepts Bearer auth and legacy identity claims cannot switch accounts
   assert.deepEqual((await api(vuk)).saved, []);
 });
 
+test('an application delivers the portfolio to the company and mentor live', async (t) => {
+  const { api, url, session } = await demo(t);
+  await api(mina, 'profile', {
+    school: 'Gimnazija',
+    bio: 'Pravim igre',
+    tags: ['Unity'],
+    interests: ['igre'],
+  });
+  await api(mina, 'profileProject', {
+    title: 'Skica',
+    body: 'Lik',
+    url: 'https://example.org/skica',
+  });
+  async function open(key) {
+    const socket = new WebSocket(url.replace('http:', 'ws:') + '/api/live');
+    await once(socket, 'open');
+    socket.send(await session(key));
+    return socket;
+  }
+  async function next(socket) {
+    const [data] = await once(socket, 'message');
+    return JSON.parse(data);
+  }
+  const companySock = await open(company);
+  assert.equal((await next(companySock)).applications.length, 0);
+  const update = next(companySock);
+  await api(mina, 'apply', { id: 1, answer: 'Plan' });
+  const live = await update;
+  assert.equal(live.applications[0].portfolios[0].school, 'Gimnazija');
+  assert.equal(live.applications[0].portfolios[0].bio, 'Pravim igre');
+  assert.equal(live.applications[0].portfolios[0].projects[0].title, 'Skica');
+  assert.equal((await api(vuk)).applications.length, 0);
+  const mentorSock = await open(mentor);
+  await next(mentorSock);
+  const mentorUpdate = next(mentorSock);
+  await api(company, 'accept', { id: 1, mentorId: 1 });
+  const mentorView = await mentorUpdate;
+  assert.equal(mentorView.rooms[0].portfolios[0].bio, 'Pravim igre');
+  companySock.close();
+  mentorSock.close();
+});
 test('live updates respect pair consent and session revocation', { timeout: 10000 }, async (t) => {
   const { api, url, session, auth } = await demo(t);
   async function open(token) {
@@ -376,22 +417,28 @@ test('registration refreshes other sessions and cannot create a demo shortcut', 
   assert.ok(!JSON.stringify(data).includes(credentials.email));
   const { demoAccounts } = await (await fetch(url + '/api/auth')).json();
   assert.ok(!demoAccounts.some((a) => a.key === registered.me.key));
+  const minaAccount = demoAccounts.find((a) => a.key === mina);
+  const mentorAccount = demoAccounts.find((a) => a.key === mentor);
+  assert.match(minaAccount.photo, /^data:image\/svg\+xml,/);
+  assert.match(mentorAccount.photo, /^data:image\/svg\+xml,/);
   assert.deepEqual(
-    demoAccounts.find((a) => a.key === mina),
+    { ...minaAccount, photo: undefined },
     {
       key: mina,
       role: 'students',
       name: 'Mina',
+      photo: undefined,
     },
   );
   assert.deepEqual(
-    demoAccounts.find((a) => a.key === mentor),
+    { ...mentorAccount, photo: undefined },
     {
       key: mentor,
       role: 'mentors',
       name: 'Una',
       specialty: 'Dizajn igara',
       companyName: 'Nordeus',
+      photo: undefined,
     },
   );
   await auth({ action: 'demo', key: registered.me.key }, null, 400);
@@ -504,4 +551,49 @@ test('rescheduling an elapsed meeting preserves the last opening for the waiting
   await api(mina, 'book', { id: 1, time: future, previous: past }, 400);
   await api(vuk, 'book', { id: 2, time: future });
   assert.equal((await api(mentor)).rooms[1].time, future);
+});
+
+test('optional profile photo updates live and demo streaks show three levels', async (t) => {
+  const { streakLevel, streakHint } = require('../streak');
+  const { api, url, session, restart } = await demo(t);
+  const minaView = await api(mina);
+  assert.equal(minaView.daily.streak, 8);
+  assert.equal(streakLevel(minaView.daily.streak), 3);
+  assert.equal(streakHint(8), 'Najviši nivo');
+  assert.equal((await api(vuk)).daily.streak, 4);
+  assert.equal(streakLevel(4), 2);
+  assert.equal(streakHint(4), 'Još 3 dana do nivoa 3');
+  assert.equal((await api('students-3')).daily.streak, 1);
+  assert.equal(streakLevel(1), 1);
+  assert.equal(streakHint(0), 'Odgovori danas za nivo 1');
+  assert.match(minaView.me.photo, /^data:image\/svg\+xml,/);
+  assert.match(minaView.students.find((student) => student.id === 1).photo, /^data:image\/svg\+xml,/);
+  assert.match((await api(mentor)).me.photo, /^data:image\/svg\+xml,/);
+  assert.equal((await api(company)).me.photo, undefined);
+
+  const jpeg = 'data:image/jpeg;base64,' + Buffer.from('korak-photo').toString('base64');
+  await api(company, 'profilePhoto', { photo: jpeg }, 400);
+  await api(mina, 'profilePhoto', { photo: 'data:image/png;base64,aaaa' }, 400);
+  await api(mina, 'profilePhoto', { photo: 'data:image/jpeg;base64,' + 'A'.repeat(25000) }, 400);
+
+  const socket = new WebSocket(url.replace('http:', 'ws:') + '/api/live');
+  await once(socket, 'open');
+  socket.send(await session(company));
+  await once(socket, 'message');
+  const update = once(socket, 'message');
+  const saved = await api(mina, 'profilePhoto', { photo: jpeg });
+  assert.equal(saved.me.photo, jpeg);
+  const companyView = JSON.parse((await update)[0]);
+  assert.equal(companyView.students.find((student) => student.id === 1).photo, jpeg);
+  const mentorView = await api(mentor);
+  assert.equal(mentorView.students.find((student) => student.id === 1).photo, jpeg);
+  socket.close();
+
+  const cleared = await api(mina, 'profilePhoto', { photo: '' });
+  assert.equal(cleared.me.photo, undefined);
+  assert.equal(cleared.students.find((student) => student.id === 1).photo, undefined);
+  await restart();
+  const again = await api(mina);
+  assert.equal(again.me.photo, undefined);
+  assert.equal(again.daily.streak, 8);
 });

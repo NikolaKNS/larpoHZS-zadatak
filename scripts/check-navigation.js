@@ -50,7 +50,9 @@ async function run() {
       });
       assert.ok(fits, 'Navigation must fit at ' + width + 'px');
     }
-    await page.getByRole('link', { name: 'Portfolio', exact: true }).click();
+    await button('Mina').click();
+    await menuItem('Portfolio').click();
+    await page.getByRole('heading', { name: 'Portfolio' }).waitFor();
     await button('Mina').click();
     await page.keyboard.press('Escape');
     assert.equal(await button('Mina').getAttribute('aria-expanded'), 'false');

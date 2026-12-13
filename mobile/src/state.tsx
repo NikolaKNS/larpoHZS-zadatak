@@ -3,7 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BASE_STORAGE_KEY, defaultBaseUrl, errorMessage, request, subscribe, Unauthorized } from './api';
 import type { ActionBody, Me, Snapshot } from './types';
 
-type DemoAccount = Pick<Me, 'role' | 'key' | 'name'> & { specialty?: string; companyName?: string };
+type DemoAccount = Pick<Me, 'role' | 'key' | 'name' | 'photo'> & {
+  specialty?: string;
+  companyName?: string;
+};
 
 type KorakContextValue = {
   data: Snapshot | null;
