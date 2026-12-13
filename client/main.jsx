@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { useState, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Glass } from 'glisse';
 import { State, useApp, Icon, byId } from './ui';
 import { signIn, useSession } from './session';
@@ -11,6 +11,58 @@ import { Daily } from './daily';
 
 const currentPath = () => location.pathname.replace(/\/$/, '') || '/';
 const roles = { students: 'Učenik', companies: 'Kompanija', mentors: 'Mentor' };
+const themeKey = 'mentro.theme';
+const ThemeContext = createContext({ theme: 'light', toggleTheme: () => {} });
+
+function storedTheme() {
+  try {
+    const saved = localStorage.getItem(themeKey);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    /* private mode */
+  }
+  return null;
+}
+
+function systemTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function ThemeProvider({ children }) {
+  const [choice, setChoice] = useState(storedTheme);
+  const [system, setSystem] = useState(systemTheme);
+  const theme = choice || system;
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  }, [theme]);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setSystem(media.matches ? 'dark' : 'light');
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(themeKey, next);
+    setChoice(next);
+  }
+  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;
+}
+
+function useTheme() {
+  return useContext(ThemeContext);
+}
+
+function AuthReveal({ open, className = '', children }) {
+  return (
+    <div className={className ? `auth-reveal ${className}` : 'auth-reveal'} data-open={open ? 'true' : 'false'}>
+      <div className="auth-reveal-body" inert={open ? undefined : true}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function MentroMark() {
   return (
@@ -178,12 +230,35 @@ function Header() {
 }
 function AccountSettings() {
   const { me, account, logout, inviteCode, mentors, companies } = useApp();
+  const { theme, toggleTheme } = useTheme();
+  const dark = theme === 'dark';
   const roster = mentors.filter((m) => m.companyId === me.id);
   const affiliation = me.role === 'mentors' && byId(companies, byId(mentors, me.id).companyId);
   return (
     <div className="narrow stack">
       <h1>Moj nalog</h1>
       <section className="panel stack">
+        <div className="theme-setting">
+          <div>
+            <p className="theme-label" id="theme-label">
+              Tamna tema
+            </p>
+            <p className="muted" id="theme-state">
+              {dark ? 'Uključeno' : 'Isključeno'}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="theme-switch"
+            role="switch"
+            aria-checked={dark}
+            aria-labelledby="theme-label"
+            aria-describedby="theme-state"
+            onClick={toggleTheme}
+          >
+            <span className="theme-switch-thumb" aria-hidden="true" />
+          </button>
+        </div>
         <span className="eyebrow">
           {account.demo !== false && 'Demo nalog · '}
           {roles[me.role]}
@@ -269,6 +344,7 @@ function Page() {
 function PasswordForm({ mode, busy, enter }) {
   const [role, setRole] = useState('students');
   const register = mode === 'register';
+  const mentor = register && role === 'mentors';
   return (
     <form
       className="stack credentials"
@@ -277,31 +353,29 @@ function PasswordForm({ mode, busy, enter }) {
         enter({ action: mode, ...Object.fromEntries(new FormData(event.currentTarget)) });
       }}
     >
-      {register && (
-        <>
+      <AuthReveal open={register}>
+        <label>
+          Uloga
+          <select name="role" value={role} disabled={!register} onChange={(e) => setRole(e.target.value)}>
+            {Object.entries(roles).map(([key, label]) => (
+              <option value={key} key={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {role === 'companies' ? 'Naziv kompanije' : 'Ime'}
+          <input name="name" maxLength={60} autoComplete="name" required={register} disabled={!register} />
+        </label>
+        <AuthReveal open={mentor}>
           <label>
-            Uloga
-            <select name="role" value={role} onChange={(e) => setRole(e.target.value)}>
-              {Object.entries(roles).map(([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            Pozivni kod kompanije
+            <input name="inviteCode" required={mentor} disabled={!mentor} autoComplete="off" />
+            <small>Kompanija ga nalazi u odeljku Moj nalog.</small>
           </label>
-          <label>
-            {role === 'companies' ? 'Naziv kompanije' : 'Ime'}
-            <input name="name" maxLength={60} autoComplete="name" required />
-          </label>
-          {role === 'mentors' && (
-            <label>
-              Pozivni kod kompanije
-              <input name="inviteCode" required autoComplete="off" />
-              <small>Kompanija ga nalazi u odeljku Moj nalog.</small>
-            </label>
-          )}
-        </>
-      )}
+        </AuthReveal>
+      </AuthReveal>
       <label>
         Imejl adresa
         <input type="email" name="email" maxLength={254} autoComplete="username" required />
@@ -316,10 +390,10 @@ function PasswordForm({ mode, busy, enter }) {
           maxLength={128}
           autoComplete={register ? 'new-password' : 'current-password'}
         />
-        {register && (
-          <small>Najmanje 8 znakova. Za lokalnu probu koristi izmišljene podatke.</small>
-        )}
       </label>
+      <AuthReveal open={register}>
+        <small>Najmanje 8 znakova. Za lokalnu probu koristi izmišljene podatke.</small>
+      </AuthReveal>
       <button className="primary" disabled={busy}>
         {register ? 'Napravi nalog' : 'Prijavi se'}
       </button>
@@ -328,6 +402,8 @@ function PasswordForm({ mode, busy, enter }) {
 }
 
 function Login({ onEnter }) {
+  const { theme } = useTheme();
+  const dark = theme === 'dark';
   const [mode, setMode] = useState('login');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -349,7 +425,7 @@ function Login({ onEnter }) {
     <main className="gate">
       <div className="gate-waves" data-glisse-backdrop="">
         <LineWaves
-          lightMode
+          lightMode={!dark}
           enableMouseInteraction={false}
           clickRipple={false}
           speed={0.3}
@@ -365,10 +441,10 @@ function Login({ onEnter }) {
       </div>
       <Glass
         variant="regular"
-        data-theme="light"
+        data-theme={dark ? 'dark' : 'light'}
         className="gate-card"
         style={{
-          '--lg-glass': 'rgb(255 255 255 / 0.08)',
+          '--lg-glass': dark ? 'rgb(22 20 36 / 0.34)' : 'rgb(255 255 255 / 0.08)',
           '--lg-blur': '4px',
           borderRadius: 28,
         }}
@@ -377,7 +453,8 @@ function Login({ onEnter }) {
           <MentroMark />
           <span>Mentro</span>
         </div>
-        <div className="auth-modes">
+        <div className="auth-modes" data-mode={mode} role="group" aria-label="Prijava ili registracija">
+          <span className="auth-thumb" aria-hidden="true" />
           {Object.entries({ login: 'Prijava', register: 'Registracija' }).map(([value, label]) => (
             <button
               key={value}
@@ -393,18 +470,18 @@ function Login({ onEnter }) {
             </button>
           ))}
         </div>
-        <PasswordForm key={mode} mode={mode} busy={busy} enter={enter} />
+        <PasswordForm mode={mode} busy={busy} enter={enter} />
         {message && (
           <p className="gate-status" role="status">
             {message}
           </p>
         )}
-        {mode === 'login' && (
+        <AuthReveal open={mode === 'login'} className="auth-reveal-google">
           <button type="button" className="secondary gate-google" aria-disabled="true">
             <GoogleMark />
             Nastavi sa Google
           </button>
-        )}
+        </AuthReveal>
       </Glass>
     </main>
   );
@@ -458,4 +535,8 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(
+  <ThemeProvider>
+    <App />
+  </ThemeProvider>,
+);

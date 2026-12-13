@@ -64,7 +64,7 @@ function SwipeCard({ offer, company, website, active, depth, onCommit, flyRef, f
   const details = useRef(null);
 
   useLayoutEffect(() => {
-    if (!flipped) return;
+    if (!flipped || !details.current) return;
     details.current.closest('.deck-block').scrollIntoView({ block: 'start' });
     details.current.focus({ preventScroll: true });
   }, [flipped]);
@@ -91,7 +91,7 @@ function SwipeCard({ offer, company, website, active, depth, onCommit, flyRef, f
 
   return (
     <motion.article
-      className="deck-card"
+      className={'deck-card' + (flipped ? ' is-flipped' : '')}
       data-cursor={active ? 'grab' : undefined}
       aria-hidden={active ? undefined : true}
       aria-label={offer.title}
@@ -112,38 +112,8 @@ function SwipeCard({ offer, company, website, active, depth, onCommit, flyRef, f
       }}
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 25 }}
     >
-      {flipped ? (
-        <section className="deck-back" id="offer-details" aria-label="Detalji prilike">
-          <div className="deck-details" ref={details} tabIndex={0}>
-            <span className="eyebrow">
-              {company} · {offer.topic}
-            </span>
-            {website && (
-              <a className="company-site" href={website} target="_blank" rel="noreferrer">
-                Sajt kompanije
-              </a>
-            )}
-            <h2>{offer.title}</h2>
-            <p className="prose">{offer.description}</p>
-            <OfferFacts offer={offer}>
-              <div>
-                <Icon name="clock" />
-                Prijave do {date(offer.deadline)}
-              </div>
-            </OfferFacts>
-            {offer.question && (
-              <div>
-                <strong>Pitanje za prijavu</strong>
-                <p className="prose">{offer.question}</p>
-              </div>
-            )}
-          </div>
-          <Link href={applied ? '/applications#app-' + applied.id : '/apply/' + offer.id}>
-            {applied ? 'Otvori prijavu' : 'Prijavi se'}
-          </Link>
-        </section>
-      ) : (
-        <div className="deck-front">
+      <div className="deck-scene">
+        <div className="deck-front" aria-hidden={flipped || undefined} inert={flipped || undefined}>
           <img src={'/static/' + offer.art + '.webp'} alt="" draggable="false" />
           <div className="deck-shade" />
           <div className="deck-copy">
@@ -158,7 +128,42 @@ function SwipeCard({ offer, company, website, active, depth, onCommit, flyRef, f
             <p>{offer.description}</p>
           </div>
         </div>
-      )}
+        <section
+          className="deck-back"
+          id="offer-details"
+          aria-label="Detalji prilike"
+          aria-hidden={flipped ? undefined : true}
+          inert={flipped ? undefined : true}
+        >
+          <div className="deck-details" ref={details} tabIndex={flipped ? 0 : -1}>
+            <span className="eyebrow">
+              {company} · {offer.topic}
+            </span>
+            {website && (
+              <a className="company-site" href={website} target="_blank" rel="noreferrer">
+                Sajt kompanije
+              </a>
+            )}
+            <h2>{offer.title}</h2>
+              <p className="prose">{offer.description}</p>
+              <OfferFacts offer={offer}>
+                <div>
+                  <Icon name="clock" />
+                  Prijave do {date(offer.deadline)}
+                </div>
+              </OfferFacts>
+              {offer.question && (
+                <div>
+                  <strong>Pitanje za prijavu</strong>
+                  <p className="prose">{offer.question}</p>
+                </div>
+              )}
+            </div>
+            <Link href={applied ? '/applications#app-' + applied.id : '/apply/' + offer.id}>
+              {applied ? 'Otvori prijavu' : 'Prijavi se'}
+            </Link>
+        </section>
+      </div>
       <motion.span className="deck-stamp skip" style={{ opacity: skipOpacity }} aria-hidden="true">
         PRESKOČI
       </motion.span>
