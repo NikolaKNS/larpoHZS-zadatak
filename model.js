@@ -8,8 +8,10 @@ const {
   mentorDaily,
   mentorQuestionText,
 } = require('./daily');
+const { BANNER_PRESETS } = require('./banners');
 const PHOTO_MAX = 24000;
 const JPEG_PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+const BANNER_PRESET = new RegExp('^preset:(' + BANNER_PRESETS.map((item) => item.id).join('|') + ')$');
 const DEMO_STREAK_DAYS = [
   [1, 8],
   [2, 4],
@@ -80,8 +82,19 @@ function prepare(data = structuredClone(seed)) {
     mentor.slots ??= seed.mentors.some((m) => m.id === mentor.id) ? sampleSlots() : [];
   }
   applyPortraits(data);
+  applyBanners(data);
   refreshDemoStreaks(data);
   return data;
+}
+function applyBanners(data) {
+  if (data.bannersApplied) return;
+  for (const role of ['students', 'mentors', 'companies']) {
+    for (const seeded of seed[role]) {
+      const person = data[role]?.find((item) => item.id === seeded.id && item.name === seeded.name);
+      if (person && person.banner == null && seeded.banner) person.banner = seeded.banner;
+    }
+  }
+  data.bannersApplied = true;
 }
 function applyPortraits(data) {
   if (data.portraitsApplied) return;
@@ -111,14 +124,17 @@ function refreshDemoStreaks(data) {
   );
   data.dailyAnswers = [...kept, ...fresh];
 }
-function withPhoto(person) {
-  return person.photo ? { photo: person.photo } : {};
+function withFace(person) {
+  return {
+    ...(person.photo ? { photo: person.photo } : {}),
+    ...(person.banner ? { banner: person.banner } : {}),
+  };
 }
 function actor(db, key) {
   const [role, n] = key.split('-');
   const person = ['students', 'companies', 'mentors'].includes(role) && find(db[role], n);
   check(person, 'Nepoznata uloga');
-  return { role, id: person.id, name: person.name, key, ...withPhoto(person) };
+  return { role, id: person.id, name: person.name, key, ...withFace(person) };
 }
 function designResult(project) {
   const { design, test } = project;
@@ -160,12 +176,12 @@ function snapshot(db, me) {
   );
   return {
     me,
-    students: db.students.map((s) => ({ id: s.id, name: s.name, ...withPhoto(s) })),
+    students: db.students.map((s) => ({ id: s.id, name: s.name, ...withFace(s) })),
     saved: student ? find(db.students, id).saved : [],
     companies: db.companies,
     mentors: db.mentors.map((mentor) => {
-      const { slots, photo, ...profile } = mentor;
-      return { ...profile, ...withPhoto({ photo }), ...schedule(db, mentor) };
+      const { slots, photo, banner, ...profile } = mentor;
+      return { ...profile, ...withFace({ photo, banner }), ...schedule(db, mentor) };
     }),
     offers: db.offers.map((o) => ({ ...o, left: o.capacity - used(db, o) })),
     applications: visibleApplications,
@@ -280,6 +296,20 @@ function mutate(db, me, b) {
         'Slika je prevelika ili nije JPEG.',
       );
       person.photo = b.photo;
+      break;
+    }
+    case 'profileBanner': {
+      const person = find(db[role], id);
+      if (b.banner == null || b.banner === '') {
+        person.banner = '';
+        break;
+      }
+      check(
+        typeof b.banner === 'string' &&
+          (BANNER_PRESET.test(b.banner) || (b.banner.length <= PHOTO_MAX && JPEG_PHOTO.test(b.banner))),
+        'Naslovna slika je prevelika ili nije JPEG.',
+      );
+      person.banner = b.banner;
       break;
     }
     case 'profileProject':

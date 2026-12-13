@@ -92,10 +92,11 @@ function openDatabase(file, { demo = true, legacyFile } = {}) {
       const migrated = migrateLegacyCatalog(JSON.parse(existing.data));
       const missingSlots = migrated.data.mentors.some((mentor) => !mentor.slots);
       const hadPortraits = migrated.data.portraitsApplied === true;
+      const hadBanners = migrated.data.bannersApplied === true;
       const answersBefore = JSON.stringify(migrated.data.dailyAnswers || null);
       const prepared = prepare(migrated.data);
       const answersAfter = JSON.stringify(prepared.dailyAnswers || null);
-      if (migrated.changed || missingSlots || !hadPortraits || answersBefore !== answersAfter) {
+      if (migrated.changed || missingSlots || !hadPortraits || !hadBanners || answersBefore !== answersAfter) {
         db.prepare('UPDATE state SET data = ?, version = version + 1').run(JSON.stringify(prepared));
       }
       applyRekeys(db, migrated.rekeys);

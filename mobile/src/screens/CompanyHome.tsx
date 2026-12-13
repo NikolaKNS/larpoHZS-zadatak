@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { statuses } from '../labels';
 import { useKorak } from '../state';
 import { byId, type Application } from '../types';
+import { ProfileBanner } from '../banner';
 import { Avatar, Button, Choice, Faces, Field, Frame, Panel, PortfolioList, Tag, Title } from '../ui';
 import { colors } from '../theme';
 
@@ -13,6 +14,11 @@ export function CompanyHome() {
 
   return (
     <Frame>
+      <ProfileBanner
+        name={data.me.name}
+        banner={byId(data.companies, data.me.id)?.banner || data.me.banner}
+        headline="Kompanija"
+      />
       <Title>Pristigle prijave</Title>
       <Text style={styles.lead}>Pročitaj odgovor, dodeli mentora ili odbij uz predlog.</Text>
       {mine.map((offer) => (

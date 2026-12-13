@@ -1,7 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Glass } from 'glisse';
-import { State, useApp, Icon, byId, Avatar, PhotoControls } from './ui';
+import { ProfileHeader } from './banner';
+import { State, useApp, Icon, byId, Avatar } from './ui';
 import { signIn, useSession } from './session';
 import LineWaves from './line-waves';
 import { Feed, Apply, Applications, Publish } from './offers';
@@ -226,7 +227,7 @@ function Header() {
   );
 }
 function AccountSettings() {
-  const { me, account, logout, inviteCode, mentors, companies } = useApp();
+  const { me, account, logout, inviteCode, mentors, companies, profile } = useApp();
   const { theme, toggleTheme } = useTheme();
   const dark = theme === 'dark';
   const roster = mentors.filter((m) => m.companyId === me.id);
@@ -260,14 +261,20 @@ function AccountSettings() {
           {account.demo !== false && 'Demo nalog · '}
           {roles[me.role]}
         </span>
-        <div className="profile-identity">
-          <Avatar name={me.name} photo={me.photo} large />
-          <div className="stack">
-            <h2>{me.name}</h2>
-            {(me.role === 'students' || me.role === 'mentors') && <PhotoControls photo={me.photo} />}
-          </div>
-        </div>
-        {affiliation && <strong>Kompanija · {affiliation.name}</strong>}
+        <ProfileHeader
+          name={me.name}
+          photo={me.photo}
+          banner={me.banner}
+          allowPhoto={me.role !== 'companies'}
+          headline={
+            me.role === 'mentors'
+              ? (byId(mentors, me.id)?.specialty || 'Mentor') +
+                (affiliation ? ' · ' + affiliation.name : '')
+              : me.role === 'students'
+                ? profile?.school || 'Učenik'
+                : 'Kompanija'
+          }
+        />
         {account?.email && <p className="muted">{account.email}</p>}
         {me.role === 'students' && (
           <a className="link" href="/profile">

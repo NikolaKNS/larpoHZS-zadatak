@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Avatar, Icon, Panel, PhotoControls, useApp } from './ui';
+import { ProfileHeader } from './banner';
+import { Icon, Panel, useApp } from './ui';
 
 function validProjectLink(value) {
   if (!/^https?:\/\//i.test(value)) return false;
@@ -81,21 +82,22 @@ function About() {
   const { me, profile } = useApp();
   const [editing, setEditing] = useState(false);
   return (
-    <Panel>
-      <div className="between profile-header">
-        <div className="profile-identity">
-          <Avatar name={me.name} photo={me.photo} large />
-          <div className="stack">
-            <h2>{me.name}</h2>
-            <PhotoControls photo={me.photo} />
-          </div>
-        </div>
-        {!editing && (
-          <button className="secondary" onClick={() => setEditing(true)}>
-            Uredi profil
-          </button>
-        )}
-      </div>
+    <Panel className="cover-card">
+      <ProfileHeader
+        name={me.name}
+        photo={me.photo}
+        banner={me.banner}
+        headline={profile.school || 'Učenik'}
+        allowPhoto
+        extra={
+          !editing && (
+            <button className="secondary" onClick={() => setEditing(true)}>
+              Uredi profil
+            </button>
+          )
+        }
+      />
+      <div className="cover-rest stack">
       {editing ? (
         <Editor action="profile" onClose={() => setEditing(false)}>
           <small>Škola, biografija, tagovi, interesovanja i projekti idu uz prijavu.</small>
@@ -139,12 +141,12 @@ function About() {
         </Editor>
       ) : (
         <>
-          {profile.school && <p className="muted">{profile.school}</p>}
           {profile.bio && <p className="prose">{profile.bio}</p>}
           <Labels title="Tagovi" items={profile.tags} />
           <Labels title="Interesovanja" items={profile.interests} />
         </>
       )}
+      </div>
     </Panel>
   );
 }

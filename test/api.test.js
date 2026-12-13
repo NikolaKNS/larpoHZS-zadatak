@@ -597,3 +597,33 @@ test('optional profile photo updates live and demo streaks show three levels', a
   assert.equal(again.me.photo, undefined);
   assert.equal(again.daily.streak, 8);
 });
+
+test('a profile banner is a preset or a small jpeg and updates live', async (t) => {
+  const { api, url, session } = await demo(t);
+  const minaView = await api(mina);
+  assert.match(minaView.me.banner, /^preset:/);
+  assert.match(minaView.students.find((student) => student.id === 1).banner, /^preset:/);
+  assert.match((await api(company)).me.banner, /^preset:/);
+  await api(mina, 'profileBanner', { banner: 'preset:nope' }, 400);
+  await api(mina, 'profileBanner', { banner: 'data:image/png;base64,aaaa' }, 400);
+  const chosen = await api(mina, 'profileBanner', { banner: 'preset:sea' });
+  assert.equal(chosen.me.banner, 'preset:sea');
+
+  const jpeg = 'data:image/jpeg;base64,' + Buffer.from('korak-banner').toString('base64');
+  const socket = new WebSocket(url.replace('http:', 'ws:') + '/api/live');
+  await once(socket, 'open');
+  socket.send(await session(company));
+  await once(socket, 'message');
+  const update = once(socket, 'message');
+  const saved = await api(mina, 'profileBanner', { banner: jpeg });
+  assert.equal(saved.me.banner, jpeg);
+  const companyView = JSON.parse((await update)[0]);
+  assert.equal(companyView.students.find((student) => student.id === 1).banner, jpeg);
+  socket.close();
+
+  const cleared = await api(company, 'profileBanner', { banner: '' });
+  assert.equal(cleared.me.banner, undefined);
+  const mentor = await api('mentors-1', 'profileBanner', { banner: 'preset:forest' });
+  assert.equal(mentor.me.banner, 'preset:forest');
+  assert.equal(mentor.mentors.find((person) => person.id === 1).banner, 'preset:forest');
+});
