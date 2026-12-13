@@ -1,4 +1,4 @@
-# Korak · Idea audit
+# Mentro · Idea audit
 
 **Recommendation — keep the 2:1 challenge and change what the student does next.** Let them design a tiny part of the game, get a question from a mentor and decide how to improve it. The strongest evidence of motivation would be a newcomer who voluntarily comes back with something they tested.
 
@@ -33,7 +33,7 @@ The student reviewer favored written help even without a shared time. The jury r
 
 **Proposed offer.** One school coordinator handles pairing and unplaced questions. Two mentors each spend 10 minutes preparing and take two teams each. Allow 5 minutes for an initial reply, 30 for the meeting and 5 for follow-up per team. This gives **90 minutes per mentor, three staff-hours total**. Time one mock review before making the offer. Track school effort separately.
 
-[Gejmlab previously offered mentored team projects](https://gejmlab.rs/program/). Korak’s distinctive claim to test is whether a student outside existing game-making clubs takes a first step and returns. Offer lesson three, *Glavna petlja u igrama*, from [Gejmlab’s game design course](https://gejmlab.rs/kursevi/gejm-dizajn/). Invite students to sketch the three actions a player repeats in their own game. Count voluntary submissions separately from course clicks.
+[Gejmlab previously offered mentored team projects](https://gejmlab.rs/program/). Mentro’s distinctive claim to test is whether a student outside existing game-making clubs takes a first step and returns. Offer lesson three, *Glavna petlja u igrama*, from [Gejmlab’s game design course](https://gejmlab.rs/kursevi/gejm-dizajn/). Invite students to sketch the three actions a player repeats in their own game. Count voluntary submissions separately from course clicks.
 
 **A fair first test.** Randomly give each newcomer one opening card. Keep the studio, school access, timing and offer identical. Both lead to the same exercise and optional request for feedback.
 

@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { roleLabels } from '../labels';
 import { useKorak } from '../state';
-import { Avatar, Button } from '../ui';
+import { Avatar, Button, MentroWordmark } from '../ui';
 import { colors } from '../theme';
 
 export function RolePicker() {
@@ -32,7 +32,7 @@ export function RolePicker() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.brand}>❯❯ Korak</Text>
+        <MentroWordmark size={28} />
         <Text style={styles.kicker}>Mentorstvo 2.0 · HZS 9</Text>
         <Text style={styles.title}>Izaberi demo ulogu</Text>
         <Text style={styles.lead}>
@@ -183,7 +183,6 @@ function PersonCard({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { paddingHorizontal: 20, paddingBottom: 28, gap: 14 },
-  brand: { fontSize: 28, fontWeight: '800', letterSpacing: -0.8, color: colors.ink },
   kicker: { color: '#6043c6', fontWeight: '700', letterSpacing: 0.4, marginTop: -6 },
   title: { fontSize: 34, fontWeight: '800', letterSpacing: -1, color: colors.ink, marginTop: 8 },
   lead: { color: colors.soft, fontSize: 16, lineHeight: 23 },

@@ -1,4 +1,4 @@
-# Korak stock photography
+# Mentro stock photography
 
 The app serves local WebP copies of these photographs under the [Unsplash License](https://unsplash.com/license). They illustrate subject areas and do not depict the organizers or their events.
 

@@ -1,10 +1,10 @@
-# Korak · Prakse i događaji za srednjoškolce
+# Mentro · Prakse i događaji za srednjoškolce
 
 **Mentorstvo 2.0 · HZS 9 · MVP plan · 12–13 December 2026 · Europe/Belgrade**
 
 > **Pronađi praksu ili događaj. Pokaži kako razmišljaš.** Za prvu prijavu ti ne treba CV.
 
-Korak gives high school students one place to find internships, workshops and events with software companies. A student can join an open event immediately or answer one short question for a selective opportunity, alone or with a teammate. Companies publish once, choose whom to accept and for which role, and provide the mentors and benefits they advertise. The student's answer becomes the first project on their profile, even if they don't get the place.
+Mentro gives high school students one place to find internships, workshops and events with software companies. A student can join an open event immediately or answer one short question for a selective opportunity, alone or with a teammate. Companies publish once, choose whom to accept and for which role, and provide the mentors and benefits they advertise. The student's answer becomes the first project on their profile, even if they don't get the place.
 
 | Problem to test | What the MVP does | Evidence it helped |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ A coordinator verifies the company and named adults before publication. One comp
 
 ## Portfolio and notes
 
-The profile doubles as a beginner CV. Start with a display name, interests and **Moji projekti**. Include all of the student's saved work in their own view. Let them add school, personal and team projects, including work done outside Korak. Students can apply with a blank profile.
+The profile doubles as a beginner CV. Start with a display name, interests and **Moji projekti**. Include all of the student's saved work in their own view. Let them add school, personal and team projects, including work done outside Mentro. Students can apply with a blank profile.
 
 | View | What belongs there | Who can see it |
 | --- | --- | --- |
