@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Glass } from 'glisse';
 import { ProfileHeader } from './banner';
+import SquishSwitch from './SquishSwitch';
 import { State, useApp, Icon, byId, Avatar } from './ui';
 import { signIn, useSession } from './session';
 import LineWaves from './line-waves';
@@ -245,17 +246,22 @@ function AccountSettings() {
               {dark ? 'Uključeno' : 'Isključeno'}
             </p>
           </div>
-          <button
-            type="button"
-            className="theme-switch"
-            role="switch"
-            aria-checked={dark}
-            aria-labelledby="theme-label"
-            aria-describedby="theme-state"
-            onClick={toggleTheme}
-          >
-            <span className="theme-switch-thumb" aria-hidden="true" />
-          </button>
+          <SquishSwitch
+            checked={dark}
+            onChange={(next) => {
+              if (next !== dark) toggleTheme();
+            }}
+            label="Tamna tema"
+            trackColor="#27272a"
+            trackOnColor="#f5f5f5"
+            width={56}
+            height={28}
+            radius={14}
+            speed={50}
+            stretch={26}
+            hoverScale={1.035}
+            colorDuration={320}
+          />
         </div>
         <span className="eyebrow">
           {account.demo !== false && 'Demo nalog · '}
